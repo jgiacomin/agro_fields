@@ -1073,6 +1073,16 @@ Los cinco casos se cargaron a partir de los antecedentes registrados en la jorna
 - Campanita del Mercado para quien busca (compradores, inmobiliarias, inversores, arrendatarios): novedades de venta, alquiler y arrendamiento, en etapas (Matriz AF-161).
 - Caso de referencia: pronóstico agroclimático de la Bolsa de Cereales de Buenos Aires para el 26/11 al 2/12/2026 (sección 25.28). Ligado a AF-117, AF-092 y AF-143. Revisión del código: "helada" ya existía; se sumó "Calor extremo" a las emergencias (27/11/2026) y el registro de lluvia queda como Matriz AF-160 (🟡 enero).
 
+### Incorporaciones del 30/11/2026
+
+- Caso de referencia: territorio, camión y tren, a partir del informe del usuario sobre la concesión ferroviaria (Belgrano, San Martín y Urquiza) y el territorio inteligente (sección 25.30). Matriz AF-163 "Territorio y logística" (logística trazable propia: dónde están los campos → qué hay y cuánto → cuándo está listo → estación o puerto más cercano → traslado camión + tren registrado). Ligado a AF-131, AF-132, AF-133, AF-117, AF-143 y AF-038.
+- Caso de referencia: costo del ternero destetado (publicidad de un taller con planilla Excel, sección 25.31). Matriz AF-164 "Costo del ternero". Ligado a AF-127, AF-140 y AF-133.
+- Caso de referencia: cheques rechazados en una venta de hacienda (General Alvear, Mendoza), sin nombrar personas (sección 25.32). Sin AF nuevo: AF-141 suma el dato del comisionista o consignatario y el botón "Consultar RUCA" (🔴 enero); el historial de cumplimiento compartido pasa a prioridad en 🟢 marzo.
+- Decisión del Mercado: cambio de dueño del campo cuando se vende el activo (Matriz AF-165, 🔴 junto con la etapa 3 de AF-038 antes del ~15/12).
+- Principios inspiradores: "Todo empezó con alguien trabajando la tierra", José de Egipto y "un árbol bueno da frutos buenos" (sección 25.33). Sin AF nuevo; José de Egipto sale primero con AF-163.
+
+Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como 25.29, 25.30 y 25.31 y los AF como "posible AF-161/162". Como 25.29 ya era miArgentina y GDEBA, y AF-161 y AF-162 ya estaban usados, se numeraron con los siguientes libres.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1562,3 +1572,69 @@ Los cinco casos se cargaron a partir de los antecedentes registrados en la jorna
 | Web pública con "Acceso" (GDEBA) | AF-156: página web con el lema de Virgilio (25.27) |
 
 **Criterio:** menos pantallas y menos botones repetidos; lo importante, a un toque. Las ideas se inspiran en esos sitios, sin copiar su marca ni su diseño.
+
+### 25.30. Territorio, camión y tren (informe del usuario sobre la concesión ferroviaria, noviembre de 2026)
+
+**Fuente:** informe del usuario "Agro Fields V8: concesión ferroviaria, producción agropecuaria y territorio inteligente" (27/11/2026). **Estado:** caso de referencia aprobado el 27-28/11/2026 y anotado el 30/11/2026; no es especificación técnica. Datos de la concesión (ganadores, tramos, fechas) a confirmar con fuente oficial antes de usarlos.
+
+**Idea central (aprobada el 28/11/2026):** si Agro Fields sabe dónde están los campos y qué tienen guardado o listo para salir, puede armar su propia logística trazable con camión, tren y puerto. No se trata de conectarse con apps de fletes.
+
+| Paso de la logística trazable | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Dónde están los campos | Ubicación en el mapa (AF-090) | — | Hecho |
+| Qué hay y cuánto | Stock; rodeos y lotes (GAP-PROD-01) | Granos guardados en silobolsa (AF-132), cosecha (AF-143), hacienda con caravana (AF-104) | 🔴/🟡 enero |
+| Cuándo está listo | Fechas de cosecha y de terminación del lote | Marca "listo para salir" con fecha | 🟡 |
+| Estación de tren o puerto más cercano | — | Capa del mapa con estaciones de carga y puertos, con fuente | 🟢 marzo |
+| Traslado camión + tren registrado | Traslado simple (AF-089), Emergencia ↔ Traslado (AF-131) | Tramos (camión → estación → tren → puerto) en el mismo movimiento, con evidencia de cada tramo | 🟡 enero-febrero en traslados, 🟢 marzo el mapa |
+| Lo que se paga del flete | ¿A dónde va la plata de mi venta? (AF-133) | Costo del flete por tramo, informado (sin fijar tarifas) | 🟡 |
+
+**Socios:** ganadores de la concesión ferroviaria y transportistas, por acuerdo y por vías oficiales. **Inspiración:** José de Egipto (sección 25.33): administrar y guardar en la abundancia para la escasez; sale primero con este tema.
+
+**Criterio:** transporte = servicio transversal (sección de Transporte y Logística); una sola colección de movimientos; Agro Fields informa y registra, no fija tarifas ni reemplaza al transportista. Matriz AF-163.
+
+### 25.31. Costo del ternero destetado (publicidad de taller con planilla Excel, noviembre de 2026)
+
+**Fuente:** publicidad en Facebook de un taller corto con la planilla "Cálculo del costo del ternero destetado" (28/11/2026). **Estado:** caso de referencia aprobado el 28/11/2026 y anotado el 30/11/2026; no es especificación técnica.
+
+**Síntesis:** los productores de cría pagan por aprender a calcular cuánto les cuesta cada ternero que llega al destete. Agro Fields puede hacer esa cuenta sola con datos que el productor ya carga.
+
+| Dato | De dónde sale en Agro Fields | Etapa |
+|---|---|---|
+| % de destete (terneros destetados / vacas en servicio) | Rodeo y eventos (GAP-PROD-01) | 🟡 enero datos preparados |
+| Costo por vaca | Gastos por actividad (GAP-ECO-01) | 🟡 enero |
+| Costo por ternero logrado | Costo total de la cría / terneros destetados | 🟢 marzo |
+| Lo que queda según venta de macho o hembra | Ventas + precio de referencia con fuente y fecha (AF-140, AF-133) | 🟢 marzo |
+
+**Criterio:** tarjeta "Costo del ternero" junto a "Resultado del rodeo" (AF-127), en una sola moneda; sin datos, "Sin información". No es contabilidad; la app calcula e informa, no recomienda vender. Matriz AF-164.
+
+### 25.32. Cheques rechazados en una venta de hacienda (General Alvear, Mendoza, noviembre de 2026)
+
+**Estado:** caso de referencia aprobado el 28/11/2026 y anotado el 30/11/2026; no es especificación técnica. No se nombra a ninguna persona.
+
+**Síntesis:** productores que vendieron hacienda y recibieron cheques que después fueron rechazados. Igual que el caso de Formosa (25.19), muestra que conocer a la otra parte y a quien intermedia baja el riesgo.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Saber quién intermedió la venta | Operación a término (AF-141), registro de clientes (AF-121) | Dato del comisionista o consignatario en la operación | 🔴 enero |
+| Verificar que el intermediario esté inscripto | Botón "Consultar cheques en el Banco Central" (AF-141) | Botón "Consultar RUCA" que abre la consulta oficial | 🔴 enero |
+| Confianza compartida | — | Historial de cumplimiento compartido entre productores (red de cheques) | 🟢 marzo, ahora con prioridad |
+
+**Criterio:** la garantía está en los datos trazables de ambas partes; la app no acusa ni nombra a nadie, solo muestra datos objetivos y abre consultas oficiales. Agro Fields no es garante. Inspiración: "un árbol bueno da frutos buenos" (sección 25.33). Sin AF nuevo: amplía AF-141.
+
+### 25.33. Inspiraciones: la tierra, José de Egipto y los frutos (noviembre de 2026)
+
+**Estado:** principios inspiradores pedidos por el usuario el 27-28/11/2026 y anotados el 30/11/2026; no son especificación técnica. Citas bíblicas según la Vulgata de San Jerónimo.
+
+**"Todo empezó con alguien trabajando la tierra":** la Biblia y la historia coinciden en el lugar. El Edén se ubica junto al Tigris y el Éufrates (Gn 2,14) y Dios pone al hombre allí *"ut operaretur et custodiret illum"*, para que lo trabajara y lo cuidara (Gn 2,15). Caín funda la primera ciudad (Gn 4,17) y el Génesis nombra a Arac, la Uruk de Sumer, en la tierra de Senaar (Gn 10,10): entre esos mismos ríos nacieron la agricultura, las primeras ciudades y la escritura. Idea para la página web: *"No solo contás tu historia, sino la de un pueblo"*: el expediente del campo guarda la memoria de quienes lo trabajaron.
+
+**José de Egipto, administrador:** interpreta los sueños del faraón (siete vacas gordas y siete flacas) y propone guardar el grano en los siete años de abundancia para los siete de hambre (Gn 41,25-36). Es buena administración con datos: saber qué hay, dónde está guardado y cuándo usarlo. Se conecta con territorio y logística (25.30, AF-163), granos guardados (AF-132) y emergencias (AF-092). Sale primero con territorio inteligente.
+
+**"Un árbol bueno da frutos buenos":** *"sic omnis arbor bona fructus bonos facit"* (Mt 7,17) y *"igitur ex fructibus eorum cognoscetis eos"*, por sus frutos los conoceréis (Mt 7,20). Inspira el historial de cumplimiento (AF-141, caso 25.32): a cada uno se lo conoce por lo que cumplió, con datos trazables de ambas partes; la app no acusa.
+
+| Inspiración | Dónde aparece en Agro Fields |
+|---|---|
+| Todo empezó con alguien trabajando la tierra (Gn 2,14-15; 4,17; 10,10) | Página web (AF-156); expediente e historia del territorio (AF-109) |
+| José de Egipto (Gn 41) | Territorio y logística (AF-163), granos guardados (AF-132), emergencias (AF-092) |
+| Un árbol bueno da frutos buenos (Mt 7,17.20) | Historial de cumplimiento (AF-141), "mirar el fruto" (AF-153) |
+
+**Criterio:** inspiración para el tono y los textos de la página web, junto con el lema de Virgilio (25.27) y la parábola del trigo y la cizaña (25.26); no agrega funciones. Las citas se dan con su referencia y traducción simple.
