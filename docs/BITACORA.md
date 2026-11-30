@@ -8410,3 +8410,25 @@ El Mercado no muestra precio, venta o alquiler, ni fotos; confianza y madurez no
 ### Pendiente
 
 * 3b cambio de dueño (AF-165), 3c checks y documentos a pedido (L y K), 3d carga rápida (E: mejoras, negociable, financiación, tranquera cerrada); después AF-161 campanita del Mercado. 🟡 separar en el expediente lo privado del dueño en subcolecciones (hoy el dueño decide quitar al broker; mientras no lo quita, el broker ve el expediente).
+
+# 30/11/2026 - MERC-3B Cambio de dueño del campo (AF-165, rama merc-3b-cambio-dueno)
+
+**Estado: PROBADO EN CHROME, UNIDO A MAIN Y SUBIDO (main = e7b2590).** flutter test 328 + 2 fallas conocidas; reglas 368/368 (9 pruebas nuevas CD-01 a CD-09); reglas publicadas con deploy.
+
+### Código
+
+* `firestore.rules`: código de tipo `cambio_dueno` (solo lo genera el dueño actual); traspaso del campo con ese código (queda `duenoAnterior`; si el dueño anterior era quien publicaba, pasa al nuevo; si hay un broker, sigue); `tieneAutorizacion` solo vale si el permiso lo dio el dueño actual (encargados y profesionales del dueño anterior pierden el acceso solos); el dueño nuevo puede dar de baja (revocar) esos permisos viejos; aviso `campo_vendido` en `avisos_usuario` solo en el mismo batch del cambio; el contacto del aviso publicado pasa al dueño nuevo.
+* `posesion_service.dart`: `generarCambioDueno` y el traspaso (`tomarPosesion` reconoce el tipo); si hay broker reintenta sin cambiar quién publica; da de baja los permisos viejos; auditoría `cambio_dueno`.
+* `detalle_activo_agro_screen.dart`: tarjeta "Pasar a otro dueño" en Administración (solo el dueño), cartel que explica qué pasa y el mismo cartel del código (tocar = copiar solo el código, "Copiar mensaje", WhatsApp).
+* `tomar_posesion_screen.dart`: "¿Compraste este campo?" / "Sí, lo compré" cuando el código es de venta.
+* `avisos_service.dart`: aviso al que vendió "[campo] ya es de su nuevo dueño".
+
+### Prueba
+
+* Juliano pasó "pepe" a Conrado con el código: desapareció de los campos de Juliano, apareció en los de Conrado y Juliano recibió el aviso.
+* Al primer intento dio permission-denied: faltaba publicar las reglas (deploy).
+
+### Pendiente
+
+* 🟡 Si el dueño anterior no está o no colabora: el comprador sube la escritura y decide el admin (junto con AF-153). Mientras tanto, el admin lo resuelve a mano desde la consola de Firebase.
+* Siguen 3c checks y documentos a pedido (L y K) y 3d carga rápida (E).

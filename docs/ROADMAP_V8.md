@@ -3979,3 +3979,9 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ Concepto 25.30 a 25.33 y Matriz AF-163 a AF-165 anotados.
 
 **Pendiente antes del ~15/12:** 3b cambio de dueño (AF-165) → 3c checks y documentos a pedido (L y K) → 3d carga rápida (E) → AF-161 campanita del Mercado; cuenta de Google Play Console (personal) y prueba cerrada con 12+ testers durante 14 días.
+
+## Mercado: cambio de dueño (MERC-3B) — Estado (30/11/2026)
+
+✅ **3b "Pasar a otro dueño" (AF-165)** — probada en Chrome, unida a main (e7b2590); reglas 368/368 publicadas. El comprador canjea el código del dueño, queda con el campo y su historia; el dueño anterior y su personal pierden el acceso; el broker sigue si lo había.
+
+**Pendiente antes del ~15/12:** 3c checks y documentos a pedido (L y K) → 3d carga rápida (E) → AF-161 campanita del Mercado; Play Console y prueba cerrada. 🟡 escritura + admin cuando el dueño anterior no colabora.
