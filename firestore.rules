@@ -130,7 +130,21 @@ service cloud.firestore {
         && get(rutaAutorizacion(activoId, permiso, ambito)).data.fechaInicio <= request.time
         && (get(rutaAutorizacion(activoId, permiso, ambito)).data.get('fechaFin', null) == null
             || get(rutaAutorizacion(activoId, permiso, ambito)).data.fechaFin > request.time)
-        && get(rutaAutorizacion(activoId, permiso, ambito)).data.ambito.get('referenciaId', null) == null;
+        && get(rutaAutorizacion(activoId, permiso, ambito)).data.ambito.get('referenciaId', null) == null
+        // MERC-3B (30/11/2026): si el campo cambia de dueño, los permisos
+        // que dio el dueño anterior dejan de valer solos.
+        && get(rutaAutorizacion(activoId, permiso, ambito)).data.quienOtorga
+             == activoDe(activoId).propietarioId;
+    }
+
+    // MERC-3B (30/11/2026): código de "cambio de dueño" (venta del campo):
+    // válido, sin usar, de este campo, lo canjea quien escribe y lo generó
+    // el dueño actual del campo.
+    function codigoCambioDuenoValido(id, codigo, duenoActual) {
+      let ruta = /databases/$(database)/documents/codigos_posesion/$(codigo);
+      return codigoPosesionValido(id, codigo)
+        && get(ruta).data.get('tipo', '') == 'cambio_dueno'
+        && get(ruta).data.creadoPor == duenoActual;
     }
 
     // -----------------------------------------------------------------
@@ -174,7 +188,8 @@ service cloud.firestore {
                 || request.resource.data.get('publicadorId', '') == request.auth.uid)
             // MERC-3A: nadie nace con un broker "quitado".
             && !('brokerAnterior' in request.resource.data)
-            && !('brokerQuitadoEn' in request.resource.data));
+            && !('brokerQuitadoEn' in request.resource.data)
+            && !('duenoAnterior' in request.resource.data));
 
       // Editar: dueÃ±o o publicador, sin cambiar quiÃ©n es dueÃ±o ni publicador.
       // (La toma de posesiÃ³n del dueÃ±o se harÃ¡ por un flujo aparte.)
@@ -184,7 +199,7 @@ service cloud.firestore {
         || (logueado()
             && parteDeActivo(resource.data)
             && !cambia(['propietarioId', 'publicadorId',
-                        'brokerAnterior', 'brokerQuitadoEn'])
+                        'brokerAnterior', 'brokerQuitadoEn', 'duenoAnterior'])
             && cantidadDocumentos(request.resource.data)
                 >= cantidadDocumentos(resource.data))
         // AF-038 F: toma de posesión. Solo un campo sin dueño, solo para
@@ -209,7 +224,26 @@ service cloud.firestore {
             && request.resource.data.brokerQuitadoEn is timestamp
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['publicadorId', 'brokerAnterior', 'brokerQuitadoEn',
-                           'ultimaActualizacion']));
+                           'ultimaActualizacion']))
+        // MERC-3B (30/11/2026): cambio de dueño (venta del campo). Quien
+        // canjea un código de "cambio de dueño" que generó el dueño actual
+        // queda como dueño; el anterior queda anotado. Si el que publicaba
+        // era el dueño anterior, pasa a publicar el nuevo; si hay un broker
+        // trabajando el campo, sigue (el nuevo dueño lo puede quitar).
+        || (logueado()
+            && resource.data.propietarioId != ''
+            && resource.data.propietarioId != request.auth.uid
+            && request.resource.data.propietarioId == request.auth.uid
+            && request.resource.data.duenoAnterior == resource.data.propietarioId
+            && request.resource.data.get('publicadorId', '')
+                 == (resource.data.get('publicadorId', '') == resource.data.propietarioId
+                       ? request.auth.uid
+                       : resource.data.get('publicadorId', ''))
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['propietarioId', 'publicadorId', 'duenoAnterior',
+                           'codigoPosesion', 'ultimaActualizacion'])
+            && codigoCambioDuenoValido(activoId,
+                 request.resource.data.codigoPosesion, resource.data.propietarioId));
 
       // Un expediente no se borra desde la app (trazabilidad).
       allow delete: if esAdmin();
@@ -230,14 +264,25 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
              ['para', 'de', 'tipo', 'activoId', 'nombreCampo', 'fecha'])
         && request.resource.data.de == request.auth.uid
-        && request.resource.data.tipo == 'broker_quitado'
         && request.resource.data.activoId is string
         && request.resource.data.nombreCampo is string
         && request.resource.data.fecha is timestamp
-        && activoDe(request.resource.data.activoId).propietarioId == request.auth.uid
-        && getAfter(/databases/$(database)/documents/activos_agro/$(request.resource.data.activoId))
-             .data.get('brokerAnterior', '') == request.resource.data.para
-        && request.resource.data.para != request.auth.uid;
+        && request.resource.data.para != request.auth.uid
+        && (
+          // MERC-3A: el dueño le quitó el campo al broker.
+          (request.resource.data.tipo == 'broker_quitado'
+           && activoDe(request.resource.data.activoId).propietarioId == request.auth.uid
+           && getAfter(/databases/$(database)/documents/activos_agro/$(request.resource.data.activoId))
+                .data.get('brokerAnterior', '') == request.resource.data.para)
+          // MERC-3B: el campo pasó a un dueño nuevo; aviso al anterior, en
+          // el mismo batch del cambio.
+          || (request.resource.data.tipo == 'campo_vendido'
+           && activoDe(request.resource.data.activoId).propietarioId == request.resource.data.para
+           && getAfter(/databases/$(database)/documents/activos_agro/$(request.resource.data.activoId))
+                .data.propietarioId == request.auth.uid
+           && getAfter(/databases/$(database)/documents/activos_agro/$(request.resource.data.activoId))
+                .data.get('duenoAnterior', '') == request.resource.data.para)
+        );
 
       allow update, delete: if false;
     }
@@ -372,8 +417,9 @@ service cloud.firestore {
             && resumenPublicoValido(request.resource.data, activoId))
         || publicaDirecto(request.resource.data, activoId)
         // AF-038 F: al tomar posesión, el contacto del aviso pasa al dueño.
+        // MERC-3B: también al cambiar de dueño (venta).
         || (logueado()
-            && activoDe(activoId).propietarioId == ''
+            && activoDe(activoId).propietarioId != request.auth.uid
             && getAfter(/databases/$(database)/documents/activos_agro/$(activoId)).data.propietarioId == request.auth.uid
             && request.resource.data.propietarioId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -898,7 +944,15 @@ service cloud.firestore {
           // El nombre depende del permiso y el ambito: no se cambian.
           && resource.data.permiso == request.resource.data.permiso
           && resource.data.ambito == request.resource.data.ambito
-        );
+        )
+        // MERC-3B (30/11/2026): el dueño nuevo da de baja los permisos que
+        // había dado el dueño anterior (solo revocar; queda el historial).
+        || (logueado()
+          && activoDe(resource.data.activoId).propietarioId == request.auth.uid
+          && resource.data.quienOtorga != request.auth.uid
+          && request.resource.data.estado == 'revocada'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado', 'fechaFin']));
 
       allow delete: if false;
     }
@@ -1399,11 +1453,18 @@ service cloud.firestore {
         || (logueado()
             && request.resource.data.creadoPor == request.auth.uid
             && request.resource.data.keys().hasOnly(
-                 ['activoId', 'creadoPor', 'fecha', 'vence', 'nombreCampo', 'lugar'])
-            && activoDe(request.resource.data.activoId).get('publicadorId', '') == request.auth.uid
-            && activoDe(request.resource.data.activoId).propietarioId == ''
+                 ['activoId', 'creadoPor', 'fecha', 'vence', 'nombreCampo', 'lugar', 'tipo'])
             && request.resource.data.vence is timestamp
-            && request.resource.data.vence <= request.time + duration.value(8, 'd'));
+            && request.resource.data.vence <= request.time + duration.value(8, 'd')
+            && (
+              // AF-038 F: el broker, para el campo sin dueño que cargó.
+              (request.resource.data.get('tipo', 'posesion') == 'posesion'
+               && activoDe(request.resource.data.activoId).get('publicadorId', '') == request.auth.uid
+               && activoDe(request.resource.data.activoId).propietarioId == '')
+              // MERC-3B: el dueño, para pasarle el campo a otro dueño.
+              || (request.resource.data.get('tipo', '') == 'cambio_dueno'
+               && activoDe(request.resource.data.activoId).propietarioId == request.auth.uid)
+            ));
       allow update: if logueado()
         && resource.data.get('usadoPor', '') == ''
         && resource.data.vence > request.time

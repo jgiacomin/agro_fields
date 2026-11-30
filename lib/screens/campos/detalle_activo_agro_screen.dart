@@ -326,10 +326,82 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
         'Para que quede a tu nombre, entrá a la app, andá a Menú → '
         '"Tengo un código de mi campo" y pegá este código: $visible '
         '(vence en 7 días).';
+    await _mostrarCodigo(
+      titulo: 'Código para el dueño',
+      visible: visible,
+      mensaje: mensaje,
+      pie: 'Sirve una sola vez y vence en 7 días. Cuando el dueño lo use, '
+          'te llega un aviso a la campanita.',
+    );
+  }
+
+  /// MERC-3B (30/11/2026): el dueño que vende el campo genera un código
+  /// para el comprador. Antes se le explica qué va a pasar.
+  Future<void> _pasarAOtroDueno() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pasar el campo a otro dueño'),
+        content: const Text(
+          'Usalo cuando vendiste el campo.\n\n'
+          'Te damos un código para el comprador. Cuando lo use:\n'
+          '• El campo pasa a su nombre, con toda su historia.\n'
+          '• Vos dejás de ver los datos privados del campo.\n'
+          '• Tus encargados y profesionales pierden el acceso.\n'
+          '• Si hay un broker trabajando el campo, sigue.\n\n'
+          'El código sirve una sola vez y vence en 7 días. Mientras nadie '
+          'lo use, el campo sigue siendo tuyo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Generar código'),
+          ),
+        ],
+      ),
+    );
+    if (seguro != true || !mounted) return;
+    String codigo;
+    try {
+      codigo = await PosesionService().generarCambioDueno(activo, uid);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo generar el código: $e')));
+      return;
+    }
+    if (!mounted) return;
+    final visible = PosesionService.mostrar(codigo);
+    final mensaje = 'Hola. Te paso el campo "${activo.nombre}" en Agro '
+        'Fields, con toda su historia. Entrá a la app, andá a Menú → '
+        '"Tengo un código de mi campo" y pegá este código: $visible '
+        '(vence en 7 días).';
+    await _mostrarCodigo(
+      titulo: 'Código para el nuevo dueño',
+      visible: visible,
+      mensaje: mensaje,
+      pie: 'Sirve una sola vez y vence en 7 días. Cuando el comprador lo '
+          'use, el campo pasa a su nombre y te llega un aviso.',
+    );
+  }
+
+  /// El cartel con el código (broker → dueño y dueño → nuevo dueño).
+  Future<void> _mostrarCodigo({
+    required String titulo,
+    required String visible,
+    required String mensaje,
+    required String pie,
+  }) async {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Código para el dueño'),
+        title: Text(titulo),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,8 +434,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
             const Text('Tocá el código para copiar solo el código.',
                 style: TextStyle(fontSize: 12, color: AgroTema.azul)),
             const SizedBox(height: 8),
-            const Text('Sirve una sola vez y vence en 7 días. Cuando el '
-                'dueño lo use, te llega un aviso a la campanita.'),
+            Text(pie),
           ],
         ),
         actions: [
@@ -996,6 +1067,15 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
         () => _abrir(ProfesionalesActivoScreen(
             activoAgroId: id, nombreActivo: nombre)),
       ),
+      // MERC-3B (30/11/2026): solo el dueño, cuando vende el campo.
+      if (_esDueno)
+        (
+          Icons.key_outlined,
+          'Pasar a otro dueño',
+          'Si vendiste el campo',
+          AgroTema.terracota,
+          _pasarAOtroDueno,
+        ),
     ];
   }
 

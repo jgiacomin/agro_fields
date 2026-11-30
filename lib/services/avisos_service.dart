@@ -196,9 +196,15 @@ class AvisosService {
       for (final d in q.docs) {
         final m = d.data();
         final f = m['fecha'];
-        if (m['tipo'] != 'broker_quitado' || f is! Timestamp) continue;
+        final tipo = m['tipo'];
+        if ((tipo != 'broker_quitado' && tipo != 'campo_vendido') ||
+            f is! Timestamp) {
+          continue;
+        }
+        final vendido = tipo == 'campo_vendido';
         final fecha = f.toDate();
-        final clave = 'quitado_${m['activoId'] ?? d.id}';
+        final clave =
+            '${vendido ? 'vendido' : 'quitado'}_${m['activoId'] ?? d.id}';
         if (fecha.isBefore(desde) || !_nuevo(fecha, vistos[clave])) continue;
         final nombre = (m['nombreCampo'] ?? 'un campo').toString();
         // Si el campo sigue publicado, el aviso abre su ficha del Mercado
@@ -221,14 +227,22 @@ class AvisosService {
         lista.add(Aviso(
           claveVisto: clave,
           fecha: fecha,
-          icono: Icons.person_remove_outlined,
+          icono: vendido
+              ? Icons.key_outlined
+              : Icons.person_remove_outlined,
           color: AgroTema.dorado,
-          titulo: 'El dueño de $nombre te quitó el campo',
-          detalle: pub != null
-              ? 'Ahora lo maneja el dueño. Tocá para verlo en el Mercado '
-                  '· ${_cuando(fecha)}'
-              : 'Ya no lo ves en Mis campos y las consultas le llegan '
-                  'al dueño · ${_cuando(fecha)}',
+          // MERC-3B: el campo pasó a su dueño nuevo.
+          titulo: vendido
+              ? '$nombre ya es de su nuevo dueño'
+              : 'El dueño de $nombre te quitó el campo',
+          detalle: vendido
+              ? 'El comprador usó tu código. Ya no lo ves en Mis campos; '
+                  'la historia quedó con el campo · ${_cuando(fecha)}'
+              : pub != null
+                  ? 'Ahora lo maneja el dueño. Tocá para verlo en el '
+                      'Mercado · ${_cuando(fecha)}'
+                  : 'Ya no lo ves en Mis campos y las consultas le llegan '
+                      'al dueño · ${_cuando(fecha)}',
           destino: pub != null
               ? () => DetalleCampoScreen(activo: pub)
               : () => const CamposScreen(),
@@ -270,6 +284,8 @@ class AvisosService {
     'generar_codigo_posesion',
     'tomar_posesion',
     'quitar_broker',
+    'generar_codigo_cambio_dueno',
+    'cambio_dueno',
   };
 
   Future<Aviso?> _avisoDeCambios(

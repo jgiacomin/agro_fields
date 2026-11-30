@@ -96,8 +96,9 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               const Text(
-                'Si un broker o una inmobiliaria cargó tu campo, te mandó un '
-                'código. Pegalo acá para que el campo quede a tu nombre.',
+                'Si un broker o una inmobiliaria cargó tu campo, o si '
+                'compraste un campo que ya está en Agro Fields, te mandaron '
+                'un código. Pegalo acá para que el campo quede a tu nombre.',
                 style: TextStyle(fontSize: 15, color: AgroTema.pizarra),
               ),
               const SizedBox(height: 16),
@@ -135,8 +136,11 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('¿Sos el dueño de este campo?',
-                            style: TextStyle(
+                        Text(
+                            c.esCambioDeDueno
+                                ? '¿Compraste este campo?'
+                                : '¿Sos el dueño de este campo?',
+                            style: const TextStyle(
                                 fontSize: 17, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
                         Text(c.nombreCampo,
@@ -147,16 +151,26 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
                               style: const TextStyle(
                                   color: AgroTema.pizarraSuave)),
                         const SizedBox(height: 10),
-                        const Text(
-                          'Vas a quedar como dueño declarado hasta que subas '
-                          'la escritura. El broker sigue trabajando el aviso '
-                          'y cada cambio que haga te llega a la campanita.',
-                          style: TextStyle(
+                        Text(
+                          c.esCambioDeDueno
+                              // MERC-3B (30/11/2026): venta del campo.
+                              ? 'Vas a quedar como nuevo dueño, con toda la '
+                                  'historia del campo. Quedás como dueño '
+                                  'declarado hasta que subas la escritura. '
+                                  'El dueño anterior y su personal dejan de '
+                                  'ver el campo; vos invitás a quien quieras.'
+                              : 'Vas a quedar como dueño declarado hasta que '
+                                  'subas la escritura. El broker sigue '
+                                  'trabajando el aviso y cada cambio que haga '
+                                  'te llega a la campanita.',
+                          style: const TextStyle(
                               fontSize: 13, color: AgroTema.pizarraSuave),
                         ),
                         const SizedBox(height: 14),
                         BotonGrande(
-                          texto: 'Sí, es mío',
+                          texto: c.esCambioDeDueno
+                              ? 'Sí, lo compré'
+                              : 'Sí, es mío',
                           icono: Icons.verified_outlined,
                           ocupado: _ocupado,
                           onPressed: _ocupado ? null : _confirmar,

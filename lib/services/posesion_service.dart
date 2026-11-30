@@ -15,6 +15,13 @@ class CodigoPosesion {
   final DateTime vence;
   final bool usado;
 
+  /// MERC-3B: 'posesion' (lo generó el broker, campo sin dueño) o
+  /// 'cambio_dueno' (lo generó el dueño que vende el campo).
+  final String tipo;
+
+  /// Quién generó el código (broker o dueño que vende).
+  final String creadoPor;
+
   const CodigoPosesion({
     required this.codigo,
     required this.activoId,
@@ -22,9 +29,13 @@ class CodigoPosesion {
     required this.lugar,
     required this.vence,
     required this.usado,
+    this.tipo = 'posesion',
+    this.creadoPor = '',
   });
 
   bool get vencido => vence.isBefore(DateTime.now());
+
+  bool get esCambioDeDueno => tipo == 'cambio_dueno';
 }
 
 /// El código no existe, ya se usó o venció: mensaje claro para el dueño.
@@ -113,6 +124,8 @@ class PosesionService {
       lugar: m['lugar'] ?? '',
       vence: vence is Timestamp ? vence.toDate() : DateTime.now(),
       usado: (m['usadoPor'] ?? '').toString().isNotEmpty,
+      tipo: (m['tipo'] ?? 'posesion').toString(),
+      creadoPor: (m['creadoPor'] ?? '').toString(),
     );
     if (c.usado) {
       throw const CodigoPosesionNoValido('Ese código ya se usó.');
@@ -124,9 +137,122 @@ class PosesionService {
     return c;
   }
 
+  /// MERC-3B (30/11/2026): el dueño que vende genera un código para que el
+  /// comprador quede como dueño nuevo del mismo campo (sin duplicarlo).
+  Future<String> generarCambioDueno(ActivoAgroV2 activo, String duenoId) async {
+    final codigo = _nuevoCodigo();
+    final u = activo.ubicacion;
+    final lugar = [u.localidad, u.provincia]
+        .where((x) => x.trim().isNotEmpty)
+        .join(', ');
+    await _db.collection(coleccion).doc(codigo).set({
+      'activoId': activo.activoId,
+      'creadoPor': duenoId,
+      'fecha': Timestamp.now(),
+      'vence': Timestamp.fromDate(DateTime.now().add(const Duration(days: 7))),
+      'nombreCampo': activo.nombre,
+      'lugar': lugar,
+      'tipo': 'cambio_dueno',
+    });
+    try {
+      await _auditoria.registrar(
+        activoId: activo.activoId,
+        usuarioId: duenoId,
+        tipo: AuditType.modificacion,
+        modulo: 'activo',
+        accion: 'generar_codigo_cambio_dueno',
+        elementoAfectado: activo.activoId,
+      );
+    } catch (_) {}
+    return codigo;
+  }
+
+  /// MERC-3B: el comprador canjea el código del dueño que vende. Queda
+  /// como dueño; el anterior queda anotado y recibe un aviso; el aviso del
+  /// Mercado (si está publicado) pasa a su nombre; los permisos que había
+  /// dado el dueño anterior (encargados, profesionales) se dan de baja.
+  Future<void> _cambiarDueno(CodigoPosesion c, String nuevoId) async {
+    final ahora = Timestamp.now();
+    Future<void> intentar({required bool conPublicador}) async {
+      final batch = _db.batch();
+      batch.update(_db.collection(coleccion).doc(c.codigo), {
+        'usadoPor': nuevoId,
+        'usadoEn': ahora,
+      });
+      batch.update(_db.collection('activos_agro').doc(c.activoId), {
+        'propietarioId': nuevoId,
+        'duenoAnterior': c.creadoPor,
+        // Si el que publicaba era el dueño anterior, pasa al nuevo; si es
+        // un broker, sigue (las reglas deciden cuál de los dos vale).
+        if (conPublicador) 'publicadorId': nuevoId,
+        'codigoPosesion': c.codigo,
+        'ultimaActualizacion': ahora,
+      });
+      try {
+        final pub =
+            await _db.collection('activos_publicos').doc(c.activoId).get();
+        if (pub.exists) {
+          batch.update(_db.collection('activos_publicos').doc(c.activoId), {
+            'propietarioId': nuevoId,
+            'ultimaActualizacion': ahora,
+          });
+        }
+      } catch (_) {}
+      batch.set(_db.collection('avisos_usuario').doc(), {
+        'para': c.creadoPor,
+        'de': nuevoId,
+        'tipo': 'campo_vendido',
+        'activoId': c.activoId,
+        'nombreCampo': c.nombreCampo,
+        'fecha': ahora,
+      });
+      await batch.commit();
+    }
+
+    try {
+      await intentar(conPublicador: true);
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Había un broker trabajando el campo: sigue siendo quien publica.
+      await intentar(conPublicador: false);
+    }
+
+    // Permisos que había dado el dueño anterior: se dan de baja (quedan en
+    // el historial como "revocada"). Las reglas ya no los dejan usar.
+    try {
+      final auts = await _db
+          .collection('autorizaciones_activos')
+          .where('activoId', isEqualTo: c.activoId)
+          .get();
+      for (final d in auts.docs) {
+        final m = d.data();
+        if (m['estado'] == 'activa' && m['quienOtorga'] != nuevoId) {
+          await d.reference
+              .update({'estado': 'revocada', 'fechaFin': Timestamp.now()});
+        }
+      }
+    } catch (_) {}
+
+    try {
+      await _auditoria.registrar(
+        activoId: c.activoId,
+        usuarioId: nuevoId,
+        tipo: AuditType.modificacion,
+        modulo: 'activo',
+        accion: 'cambio_dueno',
+        elementoAfectado: c.activoId,
+        referencia: c.codigo,
+      );
+    } catch (_) {}
+  }
+
   /// El dueño confirma: queda como dueño y el aviso del Mercado pasa a
   /// su nombre (si está publicado).
   Future<void> tomarPosesion(CodigoPosesion c, String duenoId) async {
+    if (c.esCambioDeDueno) {
+      await _cambiarDueno(c, duenoId);
+      return;
+    }
     final ahora = Timestamp.now();
     final batch = _db.batch();
     batch.update(_db.collection(coleccion).doc(c.codigo), {

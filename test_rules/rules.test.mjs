@@ -2536,3 +2536,133 @@ test('QB-13. El broker quitado ya no ve ni toca el aviso sin publicar [PROHIBIDO
   await assertFails(setDoc(doc(como(BROKER), 'activos_publicos/a1'),
     { ...resumenDe('pendienteRevision', false), propietarioId: BROKER }));
 });
+
+// ------------------- MERC-3B: CAMBIO DE DUEÑO (venta del campo, 30/11/2026) -------------------
+// a20: campo de DUENO que publica él mismo. a1: campo de DUENO con BROKER trabajándolo.
+const campoPropio = () => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'activos_agro/a20'),
+    { propietarioId: DUENO, publicadorId: DUENO, nombre: 'Campo que se vende' });
+});
+
+const codigoCambio = (extra = {}) => ({
+  activoId: 'a20', creadoPor: DUENO, fecha: new Date(), vence: enDias(7),
+  nombreCampo: 'Campo que se vende', lugar: 'Pehuajó', tipo: 'cambio_dueno', ...extra,
+});
+
+const guardarCodigoCambio = (id, extra = {}) => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), `codigos_posesion/${id}`), codigoCambio(extra));
+});
+
+const canjearCambio = (uid, codigo, { activo = 'a20', conPublicador = true, anterior = DUENO, conAviso = true } = {}) => {
+  const db = como(uid);
+  const batch = writeBatch(db);
+  batch.update(doc(db, `codigos_posesion/${codigo}`), { usadoPor: uid, usadoEn: new Date() });
+  batch.update(doc(db, `activos_agro/${activo}`), {
+    propietarioId: uid, duenoAnterior: anterior, codigoPosesion: codigo, ultimaActualizacion: new Date(),
+    ...(conPublicador ? { publicadorId: uid } : {}),
+  });
+  if (conAviso) {
+    batch.set(doc(db, `avisos_usuario/v_${codigo}`), {
+      para: anterior, de: uid, tipo: 'campo_vendido', activoId: activo,
+      nombreCampo: 'Campo que se vende', fecha: new Date(),
+    });
+  }
+  return batch.commit();
+};
+
+test('CD-01. Solo el dueño genera el código para pasar su campo [PERMITIDO / PROHIBIDO]', async () => {
+  await campoPropio();
+  await assertSucceeds(setDoc(doc(como(DUENO), 'codigos_posesion/CD1'), codigoCambio()));
+  // El broker de a1 no es el dueño; un tercero tampoco.
+  await assertFails(setDoc(doc(como(BROKER), 'codigos_posesion/CD2'),
+    codigoCambio({ activoId: 'a1', creadoPor: BROKER })));
+  await assertFails(setDoc(doc(como(OTRO), 'codigos_posesion/CD3'), codigoCambio({ creadoPor: OTRO })));
+});
+
+test('CD-02. El comprador canjea: queda dueño y publica él; el que vendió ya no entra [PERMITIDO]', async () => {
+  await campoPropio();
+  await guardarCodigoCambio('CD10');
+  await assertSucceeds(canjearCambio(NUEVO_DUENO, 'CD10'));
+  await assertSucceeds(getDoc(doc(como(NUEVO_DUENO), 'activos_agro/a20')));
+  await assertFails(getDoc(doc(como(DUENO), 'activos_agro/a20')));
+  await assertFails(updateDoc(doc(como(DUENO), 'activos_agro/a20'), { nombre: 'Vuelvo' }));
+});
+
+test('CD-03. Si hay un broker trabajando el campo, sigue [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarCodigoCambio('CD20', { activoId: 'a1' });
+  // No se puede sacar al broker de paso.
+  await assertFails(canjearCambio(NUEVO_DUENO, 'CD20', { activo: 'a1', conPublicador: true }));
+  await assertSucceeds(canjearCambio(NUEVO_DUENO, 'CD20', { activo: 'a1', conPublicador: false }));
+  await assertSucceeds(getDoc(doc(como(BROKER), 'activos_agro/a1')));
+  await assertFails(getDoc(doc(como(DUENO), 'activos_agro/a1')));
+});
+
+test('CD-04. Un código de broker, uno ajeno o uno vencido no sirven para cambiar de dueño [PROHIBIDO]', async () => {
+  await campoPropio();
+  await guardarCodigoCambio('CD30', { tipo: 'posesion' });
+  await assertFails(canjearCambio(NUEVO_DUENO, 'CD30'));
+  await guardarCodigoCambio('CD31', { creadoPor: OTRO });
+  await assertFails(canjearCambio(NUEVO_DUENO, 'CD31'));
+  await guardarCodigoCambio('CD32', { vence: enDias(-1) });
+  await assertFails(canjearCambio(NUEVO_DUENO, 'CD32'));
+});
+
+test('CD-05. El dueño no canjea su propio código ni inventa el "dueño anterior" [PROHIBIDO]', async () => {
+  await campoPropio();
+  await guardarCodigoCambio('CD40');
+  await assertFails(canjearCambio(DUENO, 'CD40'));
+  await assertFails(canjearCambio(NUEVO_DUENO, 'CD40', { anterior: OTRO, conAviso: false }));
+  await assertFails(updateDoc(doc(como(DUENO), 'activos_agro/a20'), { duenoAnterior: OTRO }));
+});
+
+test('CD-06. El encargado del dueño anterior pierde el acceso solo [PROHIBIDO]', async () => {
+  await darAutorizacion('crear', 'trabajo');
+  await assertSucceeds(setDoc(doc(como(ENCARGADO), 'trabajos/t_enc'), trabajoDe(ENCARGADO)));
+  await guardarCodigoCambio('CD50', { activoId: 'a1' });
+  await canjearCambio(NUEVO_DUENO, 'CD50', { activo: 'a1', conPublicador: false });
+  await assertFails(setDoc(doc(como(ENCARGADO), 'trabajos/t_enc2'),
+    { ...trabajoDe(ENCARGADO), trabajoId: 't_enc2' }));
+});
+
+test('CD-07. El dueño nuevo da de baja los permisos viejos, sin tocar otra cosa [PERMITIDO / PROHIBIDO]', async () => {
+  await darAutorizacion('crear', 'trabajo');
+  await guardarCodigoCambio('CD60', { activoId: 'a1' });
+  await canjearCambio(NUEVO_DUENO, 'CD60', { activo: 'a1', conPublicador: false });
+  const ref = doc(como(NUEVO_DUENO), 'autorizaciones_activos', idAut('crear', 'trabajo'));
+  await assertFails(updateDoc(ref, { estado: 'activa', permiso: 'ver' }));
+  await assertSucceeds(updateDoc(ref, { estado: 'revocada', fechaFin: new Date() }));
+  // Un tercero no puede.
+  await assertFails(updateDoc(doc(como(OTRO), 'autorizaciones_activos', idAut('crear', 'trabajo')),
+    { estado: 'revocada', fechaFin: new Date() }));
+});
+
+test('CD-08. El aviso "campo vendido" solo nace con el cambio y lo lee el que vendió [PERMITIDO / PROHIBIDO]', async () => {
+  await campoPropio();
+  await guardarCodigoCambio('CD70');
+  await canjearCambio(NUEVO_DUENO, 'CD70');
+  await assertSucceeds(getDoc(doc(como(DUENO), 'avisos_usuario/v_CD70')));
+  await assertFails(getDoc(doc(como(OTRO), 'avisos_usuario/v_CD70')));
+  // Después del cambio ya no se puede inventar otro.
+  await assertFails(setDoc(doc(como(NUEVO_DUENO), 'avisos_usuario/x9'), {
+    para: DUENO, de: NUEVO_DUENO, tipo: 'campo_vendido', activoId: 'a20',
+    nombreCampo: 'Campo que se vende', fecha: new Date(),
+  }));
+});
+
+test('CD-09. El aviso publicado del Mercado pasa al dueño nuevo en el mismo paso [PERMITIDO]', async () => {
+  await campoPropio();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'activos_publicos/a20'),
+      { ...resumenDe('publicado', true), activoId: 'a20', propietarioId: DUENO });
+  });
+  await guardarCodigoCambio('CD80');
+  const db = como(NUEVO_DUENO);
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'codigos_posesion/CD80'), { usadoPor: NUEVO_DUENO, usadoEn: new Date() });
+  batch.update(doc(db, 'activos_agro/a20'), {
+    propietarioId: NUEVO_DUENO, duenoAnterior: DUENO, publicadorId: NUEVO_DUENO,
+    codigoPosesion: 'CD80', ultimaActualizacion: new Date(),
+  });
+  batch.update(doc(db, 'activos_publicos/a20'), { propietarioId: NUEVO_DUENO, ultimaActualizacion: new Date() });
+  await assertSucceeds(batch.commit());
+});
