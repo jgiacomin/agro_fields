@@ -3971,3 +3971,11 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ **Campanita de avisos** — rama `gap-avisos-01`, probada en Chrome, unida a main (d5b4d95): publicaciones para aprobar, consultas nuevas, documentos y cheques en un solo lugar.
 
 **Siguiente:** diseñar juntas E (carga rápida), F (el dueño toma posesión), K (ficha según el rol) y L (checks de qué se comparte) — herramientas para inmobiliarias antes del ~15/12.
+
+## Mercado: el dueño manda (MERC-3A) — Estado (30/11/2026)
+
+✅ Lo del 26-27/11 (broker separado del dueño, Editar campo, Inicio con botones, publicar directo, AF-146, AF-158, **F toma de posesión**) quedó anotado en la Bitácora.
+✅ **3a "Quitar al broker"** — probada en Chrome, unida a main (b5afdb4); reglas 359/359 publicadas. Incluye: aviso al broker en la campanita (se prende sola), menos vueltas al cargar (broker → Editar campo, dueño → ficha) y al tomar posesión (→ ficha), copiar solo el código, y el arreglo del aviso en revisión que quedaba a nombre del broker.
+✅ Concepto 25.30 a 25.33 y Matriz AF-163 a AF-165 anotados.
+
+**Pendiente antes del ~15/12:** 3b cambio de dueño (AF-165) → 3c checks y documentos a pedido (L y K) → 3d carga rápida (E) → AF-161 campanita del Mercado; cuenta de Google Play Console (personal) y prueba cerrada con 12+ testers durante 14 días.

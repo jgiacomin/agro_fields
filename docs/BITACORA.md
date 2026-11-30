@@ -8362,3 +8362,51 @@ El Mercado no muestra precio, venta o alquiler, ni fotos; confianza y madurez no
 ### Pendiente
 
 * 🟡 mensajes de chat sin leer; 🟢 avisos al teléfono o mail (Cloud Functions). Los datos guardados sin señal siguen con su tarjeta propia en el Inicio.
+
+# 26-27/11/2026 - Lo que faltaba anotar (anotado el 30/11/2026 desde Git)
+
+**Nota:** estas jornadas quedaron en Git y en GitHub, pero no en la Bitácora. Se resumen desde los commits; el detalle de cada cambio está en el commit.
+
+* **26/11 - GAP-BROKER-01 etapa 1** (da24f8b): broker separado del dueño, ficha en modo broker, consultas del Mercado al broker, estado de publicación corregido, Inicio con "Mis campos" y "Campos de clientes"; reglas 326/326.
+* **26/11 - GAP-EDITAR-01 paso 1** (fb9ea78): una sola pantalla "Editar campo" (datos + aviso + fotos) desde el lápiz, mismo menú de abajo para todos.
+* **27/11 - Inicio con botones** (6a7fae5, rama `inicio-botones`): "¿Qué hacemos hoy en el campo?" con botones grandes (estilo miArgentina), pantalla "Mis campos" de líneas cortas con buscador y lápiz (dueño, broker y admin); "Guardar" guarda el precio.
+* **27/11 - Publicar directo / AF-157** (8445483): un solo botón "Guardar"; broker/inmobiliaria y dueño habilitados publican y cambian sin revisión; marca "Bajó de precio" en el aviso.
+* **27/11 - AF-146 "¿Cómo están las hectáreas?"** (3f3ced9): limpias, agrícolas, ganaderas y monte en Editar campo, ficha y Mercado.
+* **27/11 - Calor extremo en emergencias y AF-160 registro de lluvia** (1e6fb0e).
+* **27/11 - AF-158 campanita de cambios** (e806acf, 8ebc49a): el dueño ve en la campanita los cambios que hacen otros en su campo; lápiz del admin en el Mercado.
+* **27/11 - AF-038 F: el dueño toma posesión con código** (336871a, rama `merc-f-posesion`): el broker genera un código de un solo uso; Menú → "Tengo un código de mi campo"; aviso al broker; los avisos de "algo que pasó" desaparecen al tocarlos. Probado de punta a punta.
+* **Documentos:** Concepto 25.23 a 25.29 y Matriz AF-147 a AF-162 (ba68c92, 37ec715, 4251a75, 8ebc49a).
+
+# 30/11/2026 - MERC-3A "El dueño manda": quitar al broker y menos vueltas (rama merc-3a-quitar-broker)
+
+**Estado: PROBADO EN CHROME, UNIDO A MAIN Y SUBIDO (main = b5afdb4).** flutter test 328 + 2 fallas conocidas; reglas 359/359 (13 pruebas nuevas QB-01 a QB-13); reglas publicadas con deploy.
+
+### Problema encontrado en la Auditoría
+
+* Después de la toma de posesión (parte F), el broker que cargó el campo seguía pudiendo leer y editar todo el expediente (economía, lista de documentos, suelo) porque las reglas lo dejaban entrar por `publicadorId`. En pantalla no se veía (ficha modo broker), pero las reglas lo permitían.
+
+### Código
+
+* `firestore.rules`: nuevo camino para que el dueño le quite el campo al broker (`publicadorId` pasa al dueño, queda `brokerAnterior` y `brokerQuitadoEn`, nada más); nadie cambia esos datos por un guardado común ni nace con ellos; colección nueva `avisos_usuario` (solo la lee quien la recibe, la crea el dueño en el mismo batch, no se cambia ni se borra); aviso del Mercado: siempre a nombre del responsable actual (`contactoMercado`) y quien maneja el campo lo ve aunque no esté publicado.
+* `activo_agro_model_v2.dart`: `brokerAnterior`, `brokerQuitadoEn` (solo lectura; no van en `toMap`) y `tieneBroker`.
+* `posesion_service.dart`: `quitarBroker` (un solo batch + auditoría `quitar_broker`); si quedó un aviso en revisión a nombre del broker, pasa al dueño.
+* `detalle_activo_agro_screen.dart`: tarjeta azul para el dueño "Este campo lo cargó un broker o inmobiliaria" con "Quitar al broker" y cartel de confirmación; en el código para el dueño, tocar el código copia solo el código y el botón dice "Copiar mensaje".
+* `avisos_service.dart`: aviso "El dueño de X te quitó el campo"; si el campo sigue publicado abre su ficha del Mercado.
+* `dashboard_screen.dart`: la campanita escucha `avisos_usuario` y se prende sola.
+* `crear_activo_agro_screen.dart`: al guardar, el broker (para un cliente) va directo a "Editar campo" y el dueño a la ficha del campo.
+* `tomar_posesion_screen.dart`: al pegar el código, el dueño va directo a la ficha (donde decide si quita al broker; no se quita solo porque muchas veces el broker sigue vendiendo).
+* `test/activo_publico_model_test.dart`: suma `bajoDePrecio` a los datos públicos permitidos (falla que venía del 27/11).
+
+### Prueba
+
+* Juliano (dueño) quitó al broker en "pepe" y "el javito": el broker dejó de ver los campos y recibió el aviso en la campanita.
+* Error `permission-denied` al guardar "pepe" con Juliano: el aviso había quedado en revisión a nombre del broker (la parte F solo lo pasaba al dueño si estaba publicado). Corregido en reglas y probado: guarda y va a revisión.
+* Broker → Editar campo al guardar; código copiado solo / mensaje entero.
+
+### Documentos
+
+* Concepto 25.30 a 25.33 y Matriz AF-163 a AF-165 (344c6e4). AF-038: 3a cerrada.
+
+### Pendiente
+
+* 3b cambio de dueño (AF-165), 3c checks y documentos a pedido (L y K), 3d carga rápida (E: mejoras, negociable, financiación, tranquera cerrada); después AF-161 campanita del Mercado. 🟡 separar en el expediente lo privado del dueño en subcolecciones (hoy el dueño decide quitar al broker; mientras no lo quita, el broker ve el expediente).
