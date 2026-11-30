@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -82,11 +85,31 @@ class _DashboardScreenState
   final ActivoAgroServiceV2 _activoService =
       ActivoAgroServiceV2();
 
+  /// MERC-3A (30/11/2026): escucha los avisos guardados para este usuario
+  /// (ej. "el dueño te quitó el campo") para que la campanita se prenda
+  /// sola, sin tener que salir y volver a entrar.
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _escuchaAvisos;
+
   @override
   void initState() {
     super.initState();
 
     cargarUsuario();
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      _escuchaAvisos = FirebaseFirestore.instance
+          .collection('avisos_usuario')
+          .where('para', isEqualTo: uid)
+          .snapshots()
+          .listen((_) => _contarAvisos(), onError: (_) {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _escuchaAvisos?.cancel();
+    super.dispose();
   }
 
   // =====================================================

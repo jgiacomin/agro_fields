@@ -61,6 +61,8 @@ void main() {
           'ofertas',
           // GAP-MERC-01 Parte B: rutas de las fotos públicas del campo.
           'fotos',
+          // PUB-DIRECTO (27/11/2026): marca pública "Bajó de precio".
+          'bajoDePrecio',
         },
       );
 

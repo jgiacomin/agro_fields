@@ -19,6 +19,8 @@ import '../../models/activos/participante_activo_model.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../widgets/barra_campo.dart';
+import 'detalle_activo_agro_screen.dart';
+import 'publicar_campo_screen.dart';
 import '../produccion/produccion_estilo.dart';
 
 /// Diseño "Nuevo campo" (24/11/2026): países de la lista, con su moneda y
@@ -347,11 +349,34 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
 
       debugPrint(mapa.toString());
 
-      await _activoService.crearActivo(activo);
+      final nuevoId = await _activoService.crearActivo(activo);
 
       debugPrint('ACTIVO GUARDADO CORRECTAMENTE');
 
       if (!mounted) {
+        return;
+      }
+
+      // MERC-3A (30/11/2026): menos vueltas. Al guardar:
+      // - el broker (para un cliente) va directo a "Editar campo" para poner
+      //   la operación (venta, alquiler, arrendamiento) y el precio;
+      // - el dueño va a la ficha del campo, con sus "Primeros pasos".
+      // Si no se puede releer el campo (sin señal), vuelve como antes.
+      ActivoAgroV2? creado;
+      try {
+        creado = await _activoService.obtenerActivoPorId(nuevoId);
+      } catch (_) {}
+      if (!mounted) return;
+      final abrir = creado;
+      if (abrir != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_paraCliente
+                ? 'Campo creado. Ahora poné la operación y el precio.'
+                : 'Campo creado. Seguí con los primeros pasos.')));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+            builder: (_) => _paraCliente
+                ? PublicarCampoScreen(activo: abrir)
+                : DetalleActivoAgroScreen(activo: abrir)));
         return;
       }
 

@@ -140,6 +140,20 @@ class ActivoAgroV2 {
   /// Dato declarado (no verificado); null si no se anotó.
   final String? duenoDeclarado;
 
+  /// MERC-3A (30/11/2026): el broker que cargó el campo y al que el dueño
+  /// después se lo quitó (queda como historial). null si nunca pasó.
+  final String? brokerAnterior;
+
+  /// MERC-3A: cuándo el dueño le quitó el campo al broker.
+  final DateTime? brokerQuitadoEn;
+
+  /// MERC-3A: hay un broker trabajando el campo para el dueño (lo cargó
+  /// otra persona y el dueño todavía no se lo quitó).
+  bool get tieneBroker =>
+      !sinDueno &&
+      publicadorId.trim().isNotEmpty &&
+      publicadorId != propietarioId;
+
   /// GAP-BROKER-01: el campo todavía no tiene dueño confirmado.
   bool get sinDueno => propietarioId.trim().isEmpty;
 
@@ -251,6 +265,10 @@ class ActivoAgroV2 {
     required this.tipoRelacionPropietario,
 
     this.duenoDeclarado,
+
+    this.brokerAnterior,
+
+    this.brokerQuitadoEn,
 
     required this.estado,
 
@@ -529,6 +547,12 @@ class ActivoAgroV2 {
 
       duenoDeclarado: map['duenoDeclarado'] as String?,
 
+      brokerAnterior: map['brokerAnterior'] as String?,
+
+      brokerQuitadoEn: map['brokerQuitadoEn'] == null
+          ? null
+          : _leerFecha(map['brokerQuitadoEn']),
+
 
 
       estado:
@@ -736,6 +760,10 @@ class ActivoAgroV2 {
       tipoRelacionPropietario,
 
       if (duenoDeclarado != null) 'duenoDeclarado': duenoDeclarado,
+
+      // MERC-3A: brokerAnterior y brokerQuitadoEn NO van acá a propósito.
+      // Solo los escribe PosesionService.quitarBroker; así ningún guardado
+      // común los pisa (las reglas no dejan cambiarlos por otro camino).
 
 
       'estado':

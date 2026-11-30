@@ -2412,3 +2412,127 @@ test('POS-08. Al tomar posesión, el contacto del aviso pasa al dueño [PERMITID
   await assertSucceeds(batch.commit());
 });
 
+// ------------------- MERC-3A: EL DUEÑO QUITA AL BROKER (30/11/2026) -------------------
+// a1: dueño DUENO, cargado por BROKER (datos de ejemplo de arriba).
+const quitarBroker = (uid = DUENO, extraActivo = {}, extraAviso = {}, conAviso = true) => {
+  const db = como(uid);
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'activos_agro/a1'), {
+    publicadorId: uid, brokerAnterior: BROKER, brokerQuitadoEn: new Date(),
+    ultimaActualizacion: new Date(), ...extraActivo,
+  });
+  if (conAviso) {
+    batch.set(doc(db, 'avisos_usuario/q1'), {
+      para: BROKER, de: uid, tipo: 'broker_quitado', activoId: 'a1',
+      nombreCampo: 'Campo de prueba', fecha: new Date(), ...extraAviso,
+    });
+  }
+  return batch.commit();
+};
+
+test('QB-01. El dueño quita al broker y le deja el aviso [PERMITIDO]', async () => {
+  await assertSucceeds(quitarBroker());
+  await assertSucceeds(getDoc(doc(como(DUENO), 'activos_agro/a1')));
+});
+
+test('QB-02. Después, el broker ya no lee, no edita ni ve el registro del campo [PROHIBIDO]', async () => {
+  await quitarBroker();
+  await assertFails(getDoc(doc(como(BROKER), 'activos_agro/a1')));
+  await assertFails(updateDoc(doc(como(BROKER), 'activos_agro/a1'), { nombre: 'Otro nombre' }));
+  await assertFails(getDoc(doc(como(BROKER), 'auditoria_activos/au1')));
+});
+
+test('QB-03. "Mis campos" del broker sigue andando (el campo quitado ya no aparece) [PERMITIDO]', async () => {
+  await quitarBroker();
+  const q = query(collection(como(BROKER), 'activos_agro'), where('publicadorId', '==', BROKER));
+  const r = await assertSucceeds(getDocs(q));
+  if (r.size !== 0) throw new Error('El campo quitado no debería aparecer');
+});
+
+test('QB-04. Solo el dueño quita al broker: ni el broker ni otro [PROHIBIDO]', async () => {
+  await assertFails(quitarBroker(BROKER, { publicadorId: BROKER }, { de: BROKER }));
+  await assertFails(quitarBroker(OTRO, {}, { de: OTRO }));
+});
+
+test('QB-05. El dueño no puede inventar el "broker anterior" ni tocar otra cosa al quitar [PROHIBIDO]', async () => {
+  await assertFails(quitarBroker(DUENO, { brokerAnterior: OTRO }, { para: OTRO }));
+  await assertFails(quitarBroker(DUENO, { nombre: 'Cambiado' }));
+});
+
+test('QB-06. Nadie toca "broker anterior" por un guardado común [PROHIBIDO]', async () => {
+  await assertFails(updateDoc(doc(como(BROKER), 'activos_agro/a1'), { brokerAnterior: 'x' }));
+  await quitarBroker();
+  await assertFails(updateDoc(doc(como(DUENO), 'activos_agro/a1'), { brokerAnterior: OTRO }));
+  // El dueño sigue editando su campo normalmente.
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'activos_agro/a1'), { nombre: 'Campo renombrado' }));
+});
+
+test('QB-07. Sin broker no hay nada que quitar [PROHIBIDO]', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'activos_agro/a1'),
+      { propietarioId: DUENO, publicadorId: DUENO, nombre: 'Campo propio' });
+  });
+  await assertFails(quitarBroker());
+});
+
+test('QB-08. El aviso solo lo lee quien lo recibe y no se inventa [PROHIBIDO salvo el broker]', async () => {
+  await quitarBroker();
+  await assertSucceeds(getDoc(doc(como(BROKER), 'avisos_usuario/q1')));
+  await assertSucceeds(getDocs(query(collection(como(BROKER), 'avisos_usuario'), where('para', '==', BROKER))));
+  await assertFails(getDoc(doc(como(OTRO), 'avisos_usuario/q1')));
+  await assertFails(updateDoc(doc(como(BROKER), 'avisos_usuario/q1'), { tipo: 'otro' }));
+  // Un aviso suelto (sin quitar a nadie) o para otra persona no se puede crear.
+  await assertFails(setDoc(doc(como(OTRO), 'avisos_usuario/x1'), {
+    para: COMPRADOR, de: OTRO, tipo: 'broker_quitado', activoId: 'a1',
+    nombreCampo: 'Campo de prueba', fecha: new Date(),
+  }));
+  await assertFails(setDoc(doc(como(DUENO), 'avisos_usuario/x2'), {
+    para: COMPRADOR, de: DUENO, tipo: 'broker_quitado', activoId: 'a1',
+    nombreCampo: 'Campo de prueba', fecha: new Date(),
+  }));
+});
+
+test('QB-09. Un campo nuevo no puede nacer con un broker "quitado" [PROHIBIDO]', async () => {
+  await assertFails(setDoc(doc(como(DUENO), 'activos_agro/nuevo1'), {
+    propietarioId: DUENO, publicadorId: DUENO, nombre: 'Nuevo', brokerAnterior: BROKER,
+  }));
+});
+
+// ------- MERC-3A: aviso sin publicar que quedó a nombre del broker (30/11/2026) -------
+// a1 ya tiene dueño (DUENO) y fue cargado por BROKER. El broker había
+// mandado el aviso a revisión antes de la toma de posesión: quedó a su nombre.
+const avisoDelBroker = () => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'activos_publicos/a1'),
+    { ...resumenDe('pendienteRevision', false), propietarioId: BROKER });
+});
+
+test('QB-10. El dueño ve su aviso sin publicar aunque figure a nombre del broker [PERMITIDO]', async () => {
+  await avisoDelBroker();
+  await assertSucceeds(getDoc(doc(como(DUENO), 'activos_publicos/a1')));
+  await assertFails(getDoc(doc(como(OTRO), 'activos_publicos/a1')));
+});
+
+test('QB-11. El dueño vuelve a mandar el aviso a revisión y pasa a su nombre [PERMITIDO]', async () => {
+  await avisoDelBroker();
+  await assertSucceeds(setDoc(doc(como(DUENO), 'activos_publicos/a1'),
+    resumenDe('pendienteRevision', false)));
+});
+
+test('QB-12. Nadie pone de contacto a otro que no sea el responsable [PROHIBIDO]', async () => {
+  await avisoDelBroker();
+  await assertFails(setDoc(doc(como(DUENO), 'activos_publicos/a1'),
+    { ...resumenDe('pendienteRevision', false), propietarioId: BROKER }));
+  await assertFails(setDoc(doc(como(OTRO), 'activos_publicos/a1'),
+    { ...resumenDe('pendienteRevision', false), propietarioId: OTRO }));
+});
+
+test('QB-13. El broker quitado ya no ve ni toca el aviso sin publicar [PROHIBIDO]', async () => {
+  await avisoDelBroker();
+  await quitarBroker();
+  // La app, al quitar al broker, pasa el aviso a nombre del dueño.
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'activos_publicos/a1'),
+    { propietarioId: DUENO, ultimaActualizacion: new Date() }));
+  await assertFails(getDoc(doc(como(BROKER), 'activos_publicos/a1')));
+  await assertFails(setDoc(doc(como(BROKER), 'activos_publicos/a1'),
+    { ...resumenDe('pendienteRevision', false), propietarioId: BROKER }));
+});

@@ -171,7 +171,10 @@ service cloud.firestore {
       allow create: if esAdmin()
         || (logueado()
             && (request.resource.data.propietarioId == request.auth.uid
-                || request.resource.data.get('publicadorId', '') == request.auth.uid));
+                || request.resource.data.get('publicadorId', '') == request.auth.uid)
+            // MERC-3A: nadie nace con un broker "quitado".
+            && !('brokerAnterior' in request.resource.data)
+            && !('brokerQuitadoEn' in request.resource.data));
 
       // Editar: dueÃ±o o publicador, sin cambiar quiÃ©n es dueÃ±o ni publicador.
       // (La toma de posesiÃ³n del dueÃ±o se harÃ¡ por un flujo aparte.)
@@ -180,7 +183,8 @@ service cloud.firestore {
       allow update: if esAdmin()
         || (logueado()
             && parteDeActivo(resource.data)
-            && !cambia(['propietarioId', 'publicadorId'])
+            && !cambia(['propietarioId', 'publicadorId',
+                        'brokerAnterior', 'brokerQuitadoEn'])
             && cantidadDocumentos(request.resource.data)
                 >= cantidadDocumentos(resource.data))
         // AF-038 F: toma de posesión. Solo un campo sin dueño, solo para
@@ -190,10 +194,52 @@ service cloud.firestore {
             && request.resource.data.propietarioId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['propietarioId', 'codigoPosesion', 'ultimaActualizacion'])
-            && codigoPosesionValido(activoId, request.resource.data.codigoPosesion));
+            && codigoPosesionValido(activoId, request.resource.data.codigoPosesion))
+        // MERC-3A (30/11/2026): "El dueño manda". El dueño le quita el
+        // campo al broker que lo cargó: pasa a ser él quien publica y el
+        // broker queda anotado como "broker anterior" (historial). Desde
+        // ahí el broker ya no entra al campo (puedeActivo/parteDeActivo
+        // miran publicadorId) ni le llegan las consultas.
+        || (logueado()
+            && resource.data.propietarioId == request.auth.uid
+            && resource.data.get('publicadorId', '') != ''
+            && resource.data.get('publicadorId', '') != request.auth.uid
+            && request.resource.data.publicadorId == request.auth.uid
+            && request.resource.data.brokerAnterior == resource.data.publicadorId
+            && request.resource.data.brokerQuitadoEn is timestamp
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['publicadorId', 'brokerAnterior', 'brokerQuitadoEn',
+                           'ultimaActualizacion']));
 
       // Un expediente no se borra desde la app (trazabilidad).
       allow delete: if esAdmin();
+    }
+
+    // -----------------------------------------------------------------
+    // AVISOS_USUARIO = avisos de la campanita para alguien que ya no puede
+    // leer el campo (MERC-3A, 30/11/2026). Por ahora un solo tipo:
+    // 'broker_quitado' (el dueño le quitó el campo al broker). Lo crea el
+    // dueño en el mismo batch en que quita al broker; lo lee solo quien
+    // lo recibe; no se cambia ni se borra (historial).
+    // -----------------------------------------------------------------
+    match /avisos_usuario/{avisoId} {
+      allow get, list: if esAdmin()
+        || (logueado() && resource.data.para == request.auth.uid);
+
+      allow create: if logueado()
+        && request.resource.data.keys().hasOnly(
+             ['para', 'de', 'tipo', 'activoId', 'nombreCampo', 'fecha'])
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.tipo == 'broker_quitado'
+        && request.resource.data.activoId is string
+        && request.resource.data.nombreCampo is string
+        && request.resource.data.fecha is timestamp
+        && activoDe(request.resource.data.activoId).propietarioId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/activos_agro/$(request.resource.data.activoId))
+             .data.get('brokerAnterior', '') == request.resource.data.para
+        && request.resource.data.para != request.auth.uid;
+
+      allow update, delete: if false;
     }
 
     // -----------------------------------------------------------------
@@ -292,7 +338,10 @@ service cloud.firestore {
             && (resource == null
                 || (resource.data.estadoPublicacion == 'publicado'
                     && resource.data.visible == true)
-                || resource.data.propietarioId == request.auth.uid));
+                || resource.data.propietarioId == request.auth.uid
+                // MERC-3A: quien maneja el campo ve su aviso aunque no esté
+                // publicado y todavía figure a nombre del broker.
+                || puedeActivo(activoId)));
 
       allow list: if esAdmin()
         || (logueado()
@@ -310,16 +359,18 @@ service cloud.firestore {
         || publicaDirecto(request.resource.data, activoId);
 
       // El dueÃ±o puede editar borrador/pendiente/pausar, pero NO poner 'publicado'.
+      // MERC-3A (30/11/2026): el contacto del aviso siempre queda en quien
+      // es hoy el responsable del campo (contactoMercado). Así se corrige
+      // solo un aviso sin publicar que había quedado a nombre del broker
+      // después de la toma de posesión.
       allow update: if esAdmin()
         || (puedeActivo(activoId)
-            && resource.data.propietarioId == contactoMercado(activoId)
-            && request.resource.data.propietarioId == resource.data.propietarioId
+            && request.resource.data.propietarioId == contactoMercado(activoId)
             && request.resource.data.estadoPublicacion
                  in ['borrador', 'pendienteRevision', 'pausado']
             && request.resource.data.visible == false
             && resumenPublicoValido(request.resource.data, activoId))
-        || (resource.data.propietarioId == request.resource.data.propietarioId
-            && publicaDirecto(request.resource.data, activoId))
+        || publicaDirecto(request.resource.data, activoId)
         // AF-038 F: al tomar posesión, el contacto del aviso pasa al dueño.
         || (logueado()
             && activoDe(activoId).propietarioId == ''

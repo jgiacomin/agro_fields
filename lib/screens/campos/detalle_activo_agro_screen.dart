@@ -222,6 +222,92 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     );
   }
 
+  /// MERC-3A (30/11/2026): "El dueño manda". Tarjeta para el dueño de un
+  /// campo que cargó un broker: le dice qué puede hacer el broker y le da
+  /// el botón para quitárselo.
+  Widget _avisoDuenoConBroker() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F0F8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AgroTema.azul.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.handshake_outlined, color: AgroTema.azul),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Este campo lo cargó un broker o inmobiliaria.\n'
+                  'Todavía puede editar el campo y el aviso del Mercado. '
+                  'Tu gestión (producción, stock, gastos, operaciones) '
+                  'no la ve.',
+                  style: TextStyle(fontSize: 14, color: AgroTema.pizarra),
+                ),
+                TextButton.icon(
+                  onPressed: _quitarBroker,
+                  icon: const Icon(Icons.person_remove_outlined, size: 18),
+                  label: const Text('Quitar al broker'),
+                  style: TextButton.styleFrom(
+                      foregroundColor: AgroTema.rojo,
+                      padding: EdgeInsets.zero),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _quitarBroker() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Quitar al broker?'),
+        content: const Text(
+          'El broker deja de ver y de editar este campo.\n\n'
+          '• Las consultas del Mercado te llegan a vos.\n'
+          '• El aviso sigue publicado, a tu nombre.\n'
+          '• Las conversaciones que ya tuvo quedan en su chat.\n'
+          '• Le llega un aviso a su campanita.\n\n'
+          'Desde la app no se puede volver atrás.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AgroTema.rojo),
+            child: const Text('Quitar'),
+          ),
+        ],
+      ),
+    );
+    if (seguro != true || !mounted) return;
+    try {
+      await PosesionService().quitarBroker(activo, uid);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo quitar al broker: $e')));
+      return;
+    }
+    await _recargar();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Listo: el broker ya no tiene acceso a este campo.')));
+  }
+
   Future<void> _pasarAlDueno() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -248,12 +334,33 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SelectableText(visible,
-                style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
-                    color: AgroTema.pizarra)),
+            // MERC-3A (30/11/2026): tocar el código copia solo el código.
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () async {
+                await Clipboard.setData(ClipboardData(text: visible));
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(content: Text('Código copiado')));
+                }
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(visible,
+                      style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2,
+                          color: AgroTema.pizarra)),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.copy, size: 20, color: AgroTema.azul),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text('Tocá el código para copiar solo el código.',
+                style: TextStyle(fontSize: 12, color: AgroTema.azul)),
             const SizedBox(height: 8),
             const Text('Sirve una sola vez y vence en 7 días. Cuando el '
                 'dueño lo use, te llega un aviso a la campanita.'),
@@ -269,7 +376,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
               }
             },
             icon: const Icon(Icons.copy),
-            label: const Text('Copiar'),
+            label: const Text('Copiar mensaje'),
           ),
           FilledButton.icon(
             onPressed: () => launchUrl(
@@ -447,6 +554,12 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
                 icono: Icons.folder_open),
             _secciones(),
           ] else ...[
+          // MERC-3A (30/11/2026): el dueño ve que hay un broker y puede
+          // quitárselo.
+          if (_esDueno && activo.tieneBroker) ...[
+            const SizedBox(height: 12),
+            _avisoDuenoConBroker(),
+          ],
           // QA Grupo B: mientras falten primeros pasos, se muestran ellos
           // en vez del "Próximo paso" (una pantalla, una pregunta).
           if (_primerosPasos != null) ...[

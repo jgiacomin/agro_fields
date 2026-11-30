@@ -163,4 +163,54 @@ class PosesionService {
       );
     } catch (_) {}
   }
+
+  /// MERC-3A (30/11/2026): "El dueño manda". El dueño le quita el campo al
+  /// broker que lo cargó: el dueño pasa a ser quien publica, el broker
+  /// queda anotado como "broker anterior" y deja de entrar al campo. Al
+  /// broker le llega un aviso a la campanita (avisos_usuario), porque ya
+  /// no puede leer el campo ni su registro. Todo en un solo batch: si algo
+  /// falla, no cambia nada.
+  Future<void> quitarBroker(ActivoAgroV2 activo, String duenoId) async {
+    final broker = activo.publicadorId;
+    if (!activo.tieneBroker || activo.propietarioId != duenoId) {
+      throw StateError('Este campo no tiene un broker para quitar.');
+    }
+    final ahora = Timestamp.now();
+    final batch = _db.batch();
+    batch.update(_db.collection('activos_agro').doc(activo.activoId), {
+      'publicadorId': duenoId,
+      'brokerAnterior': broker,
+      'brokerQuitadoEn': ahora,
+      'ultimaActualizacion': ahora,
+    });
+    batch.set(_db.collection('avisos_usuario').doc(), {
+      'para': broker,
+      'de': duenoId,
+      'tipo': 'broker_quitado',
+      'activoId': activo.activoId,
+      'nombreCampo': activo.nombre,
+      'fecha': ahora,
+    });
+    await batch.commit();
+    // Si quedó un aviso sin publicar a nombre del broker (lo mandó a
+    // revisión antes de que el dueño tomara posesión), pasa al dueño.
+    try {
+      final ref = _db.collection('activos_publicos').doc(activo.activoId);
+      final pub = await ref.get();
+      if (pub.exists && pub.data()?['propietarioId'] != duenoId) {
+        await ref.update({'propietarioId': duenoId, 'ultimaActualizacion': ahora});
+      }
+    } catch (_) {}
+    try {
+      await _auditoria.registrar(
+        activoId: activo.activoId,
+        usuarioId: duenoId,
+        tipo: AuditType.modificacion,
+        modulo: 'activo',
+        accion: 'quitar_broker',
+        elementoAfectado: activo.activoId,
+        referencia: broker,
+      );
+    } catch (_) {}
+  }
 }

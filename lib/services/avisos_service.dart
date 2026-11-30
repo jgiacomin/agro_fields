@@ -10,7 +10,9 @@ import '../models/activos/activo_agro_model_v2.dart';
 import '../models/activos/documento_activo_model.dart';
 import '../models/activos/operacion_protegida_model.dart';
 import '../screens/admin/admin_screen.dart';
+import '../models/activos/activo_publico_model.dart';
 import '../screens/campos/campos_screen.dart';
+import '../screens/campos/detalle_campo_screen.dart';
 import '../screens/campos/detalle_activo_agro_screen.dart';
 import '../screens/documentos/documentos_activo_screen.dart';
 import '../screens/operaciones/operaciones_activo_screen.dart';
@@ -182,6 +184,58 @@ class AvisosService {
       }
     } catch (_) {}
 
+    // 2b. MERC-3A (30/11/2026): avisos guardados para este usuario. Hoy:
+    // el dueño le quitó un campo al broker (el broker ya no puede leer el
+    // campo, por eso el aviso se guarda aparte). Se muestran 30 días.
+    try {
+      final desde = DateTime.now().subtract(const Duration(days: 30));
+      final q = await FirebaseFirestore.instance
+          .collection('avisos_usuario')
+          .where('para', isEqualTo: uid)
+          .get();
+      for (final d in q.docs) {
+        final m = d.data();
+        final f = m['fecha'];
+        if (m['tipo'] != 'broker_quitado' || f is! Timestamp) continue;
+        final fecha = f.toDate();
+        final clave = 'quitado_${m['activoId'] ?? d.id}';
+        if (fecha.isBefore(desde) || !_nuevo(fecha, vistos[clave])) continue;
+        final nombre = (m['nombreCampo'] ?? 'un campo').toString();
+        // Si el campo sigue publicado, el aviso abre su ficha del Mercado
+        // (lo que ve cualquiera); si no, abre el Mercado.
+        ActivoPublico? enMercado;
+        try {
+          final p = await FirebaseFirestore.instance
+              .collection('activos_publicos')
+              .doc((m['activoId'] ?? '').toString())
+              .get();
+          final dp = p.data();
+          if (p.exists &&
+              dp != null &&
+              dp['estadoPublicacion'] == 'publicado' &&
+              dp['visible'] == true) {
+            enMercado = ActivoPublico.fromMap(dp, p.id);
+          }
+        } catch (_) {}
+        final pub = enMercado;
+        lista.add(Aviso(
+          claveVisto: clave,
+          fecha: fecha,
+          icono: Icons.person_remove_outlined,
+          color: AgroTema.dorado,
+          titulo: 'El dueño de $nombre te quitó el campo',
+          detalle: pub != null
+              ? 'Ahora lo maneja el dueño. Tocá para verlo en el Mercado '
+                  '· ${_cuando(fecha)}'
+              : 'Ya no lo ves en Mis campos y las consultas le llegan '
+                  'al dueño · ${_cuando(fecha)}',
+          destino: pub != null
+              ? () => DetalleCampoScreen(activo: pub)
+              : () => const CamposScreen(),
+        ));
+      }
+    } catch (_) {}
+
     // 3 y 4. Por cada campo propio: documentos y cheques.
     for (final campo in campos) {
       // AF-158: lo que otros cambiaron en los campos del responsable (7
@@ -212,7 +266,11 @@ class AvisosService {
   /// AF-158 (27/11/2026): el último cambio que hizo otra persona (broker,
   /// admin, profesional o encargado) en los últimos 7 días. Lee el registro
   /// del campo (auditoría), que el dueño ya puede leer.
-  static const _noSonCambios = {'generar_codigo_posesion', 'tomar_posesion'};
+  static const _noSonCambios = {
+    'generar_codigo_posesion',
+    'tomar_posesion',
+    'quitar_broker',
+  };
 
   Future<Aviso?> _avisoDeCambios(
       ActivoAgroV2 campo, String uid, Map<String, DateTime> vistos) async {

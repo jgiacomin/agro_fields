@@ -2,9 +2,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/agro_tema.dart';
+import '../../models/activos/activo_agro_model_v2.dart';
+import '../../services/activo_agro_service_v2.dart';
 import '../../services/posesion_service.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
+import 'detalle_activo_agro_screen.dart';
 
 /// AF-038 F (27/11/2026): el dueño pega el código que le mandó el broker,
 /// ve de qué campo es y confirma que es suyo.
@@ -56,6 +59,20 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Listo: ${c.nombreCampo} ya figura a tu nombre.')));
+      // MERC-3A (30/11/2026): va directo a la ficha del campo, donde arriba
+      // está la tarjeta del broker con "Quitar al broker" (el dueño decide
+      // si el broker sigue o no). Sin señal, vuelve como antes.
+      ActivoAgroV2? campo;
+      try {
+        campo = await ActivoAgroServiceV2().obtenerActivoPorId(c.activoId);
+      } catch (_) {}
+      if (!mounted) return;
+      final abrir = campo;
+      if (abrir != null) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+            builder: (_) => DetalleActivoAgroScreen(activo: abrir)));
+        return;
+      }
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
