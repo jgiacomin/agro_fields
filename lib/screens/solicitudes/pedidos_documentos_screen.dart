@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/agro_tema.dart';
 import '../../models/pedido_documento_model.dart';
+import '../../services/activo_agro_service_v2.dart';
 import '../../services/pedido_documento_service.dart';
 import '../../widgets/adjuntar_archivo_boton.dart';
 import '../../widgets/barra_campo.dart';
 import '../../widgets/ver_archivo_boton.dart';
+import '../../widgets/ver_punto_boton.dart';
 import '../produccion/produccion_estilo.dart';
 
 /// MERC-3C (01/12/2026), parte K: pedidos de documentos del Mercado.
@@ -56,6 +58,24 @@ class _PedidosDocumentosScreenState extends State<PedidosDocumentosScreen> {
           SnackBar(content: Text('No se pudo guardar: $e')));
     }
     if (mounted) _recargar();
+  }
+
+  /// MERC-MAPA: comparte el punto que está marcado en el campo.
+  Future<void> _compartirUbicacion(PedidoDocumento p) async {
+    final mensajero = ScaffoldMessenger.of(context);
+    final campo = await ActivoAgroServiceV2().obtenerActivoPorId(p.campoId);
+    final u = campo?.ubicacion;
+    if (u == null || !u.tieneCoordenadas) {
+      mensajero.showSnackBar(const SnackBar(
+          content: Text('Primero marcá el campo en el mapa: Editar campo '
+              '→ "Marcar en el mapa".')));
+      return;
+    }
+    await _hacer(
+      () => _servicio.compartirUbicacion(
+          p: p, usuarioId: _uid, lat: u.latitud, lng: u.longitud),
+      'Listo: ${p.interesadoNombre} ya ve la ubicación exacta.',
+    );
   }
 
   Future<bool> _confirmar(String titulo, String texto) async {
@@ -193,7 +213,22 @@ class _PedidosDocumentosScreenState extends State<PedidosDocumentosScreen> {
               p.textoParaResponsable,
               resaltar: p.pendiente,
             ),
-            if (puedeSubir) ...[
+            if (puedeSubir && p.esUbicacion) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.place_outlined),
+                label: const Text('Compartir la ubicación exacta'),
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48)),
+                onPressed: () => _compartirUbicacion(p),
+              ),
+              const Text(
+                'Le mostramos el punto marcado en el mapa. Lo ve solo esta '
+                'persona y podés dejar de compartirlo.',
+                style: TextStyle(fontSize: 12, color: AgroTema.pizarraSuave),
+              ),
+            ],
+            if (puedeSubir && !p.esUbicacion) ...[
               const SizedBox(height: 12),
               AdjuntarArchivoBoton(
                 texto: 'Lo subo yo (PDF o foto)',
@@ -252,6 +287,11 @@ class _PedidosDocumentosScreenState extends State<PedidosDocumentosScreen> {
               const SizedBox(height: 8),
               if (p.archivoRuta != null)
                 VerArchivoBoton(ruta: p.archivoRuta!, texto: 'Ver lo que compartí'),
+              if (p.tienePunto)
+                VerPuntoBoton(
+                    lat: p.puntoLat!,
+                    lng: p.puntoLng!,
+                    texto: 'Ver lo que compartí'),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -297,6 +337,11 @@ class _PedidosDocumentosScreenState extends State<PedidosDocumentosScreen> {
                 p.archivoRuta != null) ...[
               const SizedBox(height: 8),
               VerArchivoBoton(ruta: p.archivoRuta!, texto: 'Ver documento'),
+            ],
+            if (p.estado == EstadoPedidoDocumento.compartido &&
+                p.tienePunto) ...[
+              const SizedBox(height: 8),
+              VerPuntoBoton(lat: p.puntoLat!, lng: p.puntoLng!),
             ],
             if (p.pendiente)
               Align(

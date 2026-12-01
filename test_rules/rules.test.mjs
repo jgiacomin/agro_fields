@@ -13,6 +13,7 @@ import {
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc,
   addDoc, collection, getDocs, query, where, runTransaction, writeBatch,
+  deleteField,
 } from 'firebase/firestore';
 
 const ADMIN = 'RtUPcWdZHuQMNsDrza7firR2X2j1'; // tu UID
@@ -2820,4 +2821,43 @@ test('MJ-02. Condiciones o mejoras inventadas, o que no son lista [PROHIBIDO]', 
   await assertFails(updateDoc(ref, { mejoras: ['pileta'] }));
   await assertFails(updateDoc(ref, { mejoras: 'casco' }));
   await assertFails(updateDoc(ref, { condiciones: { negociable: true } }));
+});
+
+// ------------------------- MERC-MAPA (01/12/2026) -------------------------
+test('MAP-01. El aviso lleva el mapa (zona o exacto) [PERMITIDO]', async () => {
+  await assertSucceeds(publicarComoLaApp(DUENO));
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'activos_publicos/a1'), {
+    mapa: { lat: -27.45, lng: -59.0, exacta: false },
+    documentos: { ubicacion: 'aPedido' },
+  }));
+});
+
+test('MAP-02. Mapa con datos raros [PROHIBIDO]', async () => {
+  await publicarComoLaApp(DUENO);
+  const ref = doc(como(DUENO), 'activos_publicos/a1');
+  await assertFails(updateDoc(ref, { mapa: { lat: 'cerca', lng: -59, exacta: false } }));
+  await assertFails(updateDoc(ref, { mapa: { lat: -127, lng: -59, exacta: false } }));
+  await assertFails(updateDoc(ref, { mapa: { lat: -27, lng: -59 } }));
+  await assertFails(updateDoc(ref, { mapa: { lat: -27, lng: -59, exacta: false, dueno: 'x' } }));
+});
+
+test('MAP-03. La ubicación exacta se comparte con el punto, sin archivo [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pu1', { documento: 'ubicacion' });
+  await guardarPedido('pu2');
+  const ref = doc(como(DUENO), 'pedidos_documento/pu1');
+  await assertFails(updateDoc(ref, { estado: 'compartido', punto: { lat: 'x', lng: 1 }, fechaRespuesta: new Date() }));
+  await assertFails(updateDoc(ref, { estado: 'compartido', fechaRespuesta: new Date() }));
+  // Un punto no sirve para compartir la escritura.
+  await assertFails(updateDoc(doc(como(DUENO), 'pedidos_documento/pu2'),
+    { estado: 'compartido', punto: { lat: -27.4, lng: -59.1 }, fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(ref, { estado: 'compartido', punto: { lat: -27.4123, lng: -59.1234 }, fechaRespuesta: new Date() }));
+  await assertSucceeds(getDoc(doc(como(COMPRADOR), 'pedidos_documento/pu1')));
+});
+
+test('MAP-04. Al dejar de compartir, el punto se tiene que borrar [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pu3', { documento: 'ubicacion', estado: 'compartido',
+    punto: { lat: -27.4, lng: -59.1 }, fechaRespuesta: new Date() });
+  const ref = doc(como(DUENO), 'pedidos_documento/pu3');
+  await assertFails(updateDoc(ref, { estado: 'revocado', fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(ref, { estado: 'revocado', punto: deleteField(), fechaRespuesta: new Date() }));
 });

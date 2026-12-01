@@ -130,6 +130,23 @@ class PedidoDocumentoService {
     return ruta;
   }
 
+  /// MERC-MAPA: comparte el punto exacto del campo (solo para el pedido
+  /// de "Ubicación exacta").
+  Future<void> compartirUbicacion({
+    required PedidoDocumento p,
+    required String usuarioId,
+    required double lat,
+    required double lng,
+  }) async {
+    await _db.collection(coleccion).doc(p.pedidoId).update({
+      'estado': EstadoPedidoDocumento.compartido,
+      'punto': {'lat': lat, 'lng': lng},
+      'fechaRespuesta': Timestamp.now(),
+    });
+    await _registrar(p, usuarioId, 'compartir_ubicacion',
+        EstadoPedidoDocumento.compartido);
+  }
+
   /// "Se presenta al escriturar" o "No por ahora".
   Future<void> responder({
     required PedidoDocumento p,
@@ -156,6 +173,8 @@ class PedidoDocumentoService {
     await _db.collection(coleccion).doc(p.pedidoId).update({
       'estado': EstadoPedidoDocumento.revocado,
       'fechaRespuesta': Timestamp.now(),
+      // MERC-MAPA: el punto se borra (el interesado ya no lo ve).
+      if (p.tienePunto) 'punto': FieldValue.delete(),
     });
     await _registrar(p, usuarioId, 'dejar_de_compartir_documento',
         EstadoPedidoDocumento.revocado);

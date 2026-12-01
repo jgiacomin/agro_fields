@@ -63,8 +63,19 @@ void main() {
           'fotos',
           // PUB-DIRECTO (27/11/2026): marca pública "Bajó de precio".
           'bajoDePrecio',
+          // MERC-MAPA (01/12/2026): el mapa del aviso (este campo de
+          // ejemplo tiene coordenadas). Por defecto, la zona redondeada.
+          if (activo.ubicacion.tieneCoordenadas) 'mapa',
         },
       );
+
+      // MERC-MAPA: sin elegir "exacta", va la zona y no el punto.
+      if (activo.ubicacion.tieneCoordenadas) {
+        final m = mapa['mapa'] as Map;
+        expect(m['exacta'], isFalse);
+        expect(m['lat'], MapaAviso.redondear(activo.ubicacion.latitud));
+        expect(m['lng'], MapaAviso.redondear(activo.ubicacion.longitud));
+      }
 
       for (final privado in [
         'economia',

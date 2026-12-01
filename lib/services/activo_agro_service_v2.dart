@@ -475,6 +475,7 @@ Future<void> publicarActivo(
   Map<String, String>? documentos,
   List<String>? condiciones,
   List<String>? mejoras,
+  bool? mapaExacto,
   List<String>? actividades,
   bool directo = false,
   String usuarioId = '',
@@ -584,6 +585,10 @@ Future<void> publicarActivo(
           datosAnteriores?['condiciones'], AvisoExtras.condiciones);
   final mejorasResumen = mejoras ??
       AvisoExtras.leer(datosAnteriores?['mejoras'], AvisoExtras.mejoras);
+  // MERC-MAPA: zona aproximada salvo que se elija la ubicación exacta.
+  final mapaAnterior = datosAnteriores?['mapa'];
+  final mapaExactoResumen = mapaExacto ??
+      (mapaAnterior is Map && mapaAnterior['exacta'] == true);
 
   final resumen =
       ActivoPublico.desdeActivo(activoActualizado,
@@ -591,6 +596,7 @@ Future<void> publicarActivo(
           documentos: documentosResumen,
           condiciones: condicionesResumen,
           mejoras: mejorasResumen,
+          mapaExacto: mapaExactoResumen,
           actividades: actividades,
           directo: directo,
           bajoDePrecio: _bajoDePrecio(datosAnteriores, economia.ofertas),

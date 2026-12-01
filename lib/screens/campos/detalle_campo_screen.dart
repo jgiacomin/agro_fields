@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/auth/admin.dart';
 import '../../core/theme/agro_tema.dart';
@@ -14,6 +16,7 @@ import '../../services/activo_agro_service_v2.dart';
 import '../../enums/solicitud_estado.dart';
 import '../../widgets/barra_campo.dart';
 import '../../widgets/ver_archivo_boton.dart';
+import '../../widgets/ver_punto_boton.dart';
 import '../produccion/produccion_activo_screen.dart' show nombreActividad;
 import '../produccion/produccion_estilo.dart';
 import 'campos_screen.dart' show hectareasTexto;
@@ -352,10 +355,21 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
                         const TextStyle(fontSize: 15, color: AgroTema.pizarra),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    "Ubicación aproximada. La exacta la comparte el dueño.",
-                    style:
-                        TextStyle(fontSize: 13, color: AgroTema.pizarraSuave),
+                  if (activo.tieneMapa) ...[
+                    const SizedBox(height: 6),
+                    _mapa(activo),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(
+                    !activo.tieneMapa
+                        ? "Ubicación aproximada. La exacta la comparte el dueño."
+                        : activo.mapaExacto
+                            ? "Ubicación marcada por quien publica."
+                            : "Zona aproximada: el campo está dentro del "
+                                "círculo (5 km). La ubicación exacta se pide "
+                                "en \"Documentos y datos\".",
+                    style: const TextStyle(
+                        fontSize: 13, color: AgroTema.pizarraSuave),
                   ),
                 ]),
                 if (activo.producciones.isNotEmpty)
@@ -688,7 +702,71 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
               child: VerArchivoBoton(
                   ruta: pedido.archivoRuta!, texto: "Ver documento"),
             ),
+          if (pedido != null &&
+              pedido.estado == EstadoPedidoDocumento.compartido &&
+              pedido.tienePunto)
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: VerPuntoBoton(
+                  lat: pedido.puntoLat!, lng: pedido.puntoLng!),
+            ),
         ],
+      ),
+    );
+  }
+
+  /// MERC-MAPA (01/12/2026): mapa del aviso. Zona aproximada (círculo de
+  /// 5 km) o el punto, si quien publica eligió mostrarlo exacto.
+  Widget _mapa(ActivoPublico activo) {
+    final centro = LatLng(activo.mapaLat!, activo.mapaLng!);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 220,
+        child: FlutterMap(
+          options: MapOptions(
+            initialCenter: centro,
+            initialZoom: activo.mapaExacto ? 13 : 11,
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.drag |
+                  InteractiveFlag.pinchZoom |
+                  InteractiveFlag.doubleTapZoom,
+            ),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.agrofields.app',
+            ),
+            if (activo.mapaExacto)
+              MarkerLayer(markers: [
+                Marker(
+                  point: centro,
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.topCenter,
+                  child: const Icon(Icons.location_on,
+                      size: 44, color: AgroTema.terracota),
+                ),
+              ])
+            else
+              CircleLayer(circles: [
+                CircleMarker(
+                  point: centro,
+                  radius: MapaAviso.radioZonaMetros,
+                  useRadiusInMeter: true,
+                  color: const Color(0x33D96A2B),
+                  borderColor: AgroTema.terracota,
+                  borderStrokeWidth: 2,
+                ),
+              ]),
+            const RichAttributionWidget(
+              attributions: [
+                TextSourceAttribution('OpenStreetMap contributors'),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

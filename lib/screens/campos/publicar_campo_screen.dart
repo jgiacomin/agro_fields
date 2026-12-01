@@ -16,6 +16,7 @@ import '../../models/activos/grupo_productivo_model.dart';
 import '../../services/produccion_service.dart';
 import '../produccion/produccion_activo_screen.dart' show actividadDeGrupo;
 import 'detalle_activo_agro_screen.dart' show actividadesDeclaradas;
+import 'ubicacion_activo_screen.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 
@@ -79,6 +80,11 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   /// Ischilín). Se leen y se guardan junto con los documentos.
   final Set<String> _condiciones = {};
   final Set<String> _mejoras = {};
+
+  /// MERC-MAPA (01/12/2026): si el campo está marcado en el mapa y qué se
+  /// muestra en el Mercado (zona aproximada por defecto, o exacta).
+  late bool _marcadoEnMapa = widget.activo.ubicacion.tieneCoordenadas;
+  bool _mapaExacto = false;
 
   /// GAP-EDITAR-01: datos del campo.
   late final TextEditingController _nombre =
@@ -193,6 +199,8 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             d.data()?['condiciones'], AvisoExtras.condiciones));
         _mejoras.addAll(
             AvisoExtras.leer(d.data()?['mejoras'], AvisoExtras.mejoras));
+        final mapa = d.data()?['mapa'];
+        _mapaExacto = mapa is Map && mapa['exacta'] == true;
         _documentosLeidos = true;
       });
     } catch (_) {
@@ -339,6 +347,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                       if (_condiciones.contains(c)) c,
                   ]
                 : null,
+            mapaExacto: _documentosLeidos ? _mapaExacto : null,
             mejoras: _documentosLeidos
                 ? [
                     for (final (c, _) in AvisoExtras.mejoras)
@@ -642,6 +651,78 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     ]);
   }
 
+  /// MERC-MAPA: abre "¿Dónde está tu campo?" y, al volver, relee el campo.
+  Future<void> _marcarEnMapa() async {
+    final guardo = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => UbicacionActivoScreen(activo: widget.activo)));
+    if (guardo != true) return;
+    try {
+      final actual =
+          await _servicio.obtenerActivoPorId(widget.activo.activoId);
+      if (mounted && actual != null) {
+        setState(() => _marcadoEnMapa = actual.ubicacion.tieneCoordenadas);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _marcadoEnMapa = true);
+    }
+  }
+
+  /// MERC-MAPA: tarjeta "Ubicación en el mapa".
+  Widget _tarjetaMapa() {
+    return _tarjeta(Icons.map_outlined, AgroTema.azul,
+        'Ubicación en el mapa', [
+      Text(
+        _marcadoEnMapa
+            ? '✓ El campo está marcado en el mapa.'
+            : 'Todavía no está marcado. Sin marcar, el aviso no muestra '
+                'mapa.',
+        style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: _marcadoEnMapa ? AgroTema.verde : AgroTema.pizarraSuave),
+      ),
+      OutlinedButton.icon(
+        onPressed: _marcarEnMapa,
+        icon: const Icon(Icons.place_outlined),
+        label: Text(_marcadoEnMapa ? 'Cambiar en el mapa' : 'Marcar en el mapa'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          backgroundColor: Colors.white,
+          foregroundColor: AgroTema.pizarra,
+        ),
+      ),
+      const Text('¿Qué se ve en el Mercado?',
+          style: TextStyle(
+              fontWeight: FontWeight.w700, color: AgroTema.pizarra)),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _chip('Zona aproximada (recomendado)', !_mapaExacto, (_) {
+            setState(() {
+              _documentosLeidos = true;
+              _mapaExacto = false;
+            });
+          }, icono: Icons.blur_circular),
+          _chip('Ubicación exacta', _mapaExacto, (_) {
+            setState(() {
+              _documentosLeidos = true;
+              _mapaExacto = true;
+            });
+          }, icono: Icons.location_on_outlined),
+        ],
+      ),
+      Text(
+        _mapaExacto
+            ? 'Cualquiera que vea el aviso ve el punto exacto del campo.'
+            : 'Se ve un círculo de 5 km. El punto exacto lo pueden pedir '
+                'en "Documentos y datos" (marcá "Ubicación exacta: lo '
+                'tengo, a pedido").',
+        style: const TextStyle(fontSize: 12, color: AgroTema.pizarraSuave),
+      ),
+    ]);
+  }
+
   /// MERC-3D: marcas de la operación y mejoras, para tocar y marcar.
   Widget _tarjetaCondicionesYMejoras() {
     void tocar(Set<String> conjunto, String clave) => setState(() {
@@ -876,6 +957,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             for (final op in OfertaMercado.operaciones)
               if (_ofertas[op] != null) _tarjetaPrecio(op, _ofertas[op]!),
             _tarjetaCondicionesYMejoras(),
+            _tarjetaMapa(),
             _tarjetaFotos(),
             _tarjetaDocumentos(),
             const SizedBox(height: 8),

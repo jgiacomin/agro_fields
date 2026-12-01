@@ -13,7 +13,12 @@ class DocumentoMercado {
   static const aPedido = 'aPedido';
   static const sinInfo = 'sinInfo';
 
+  /// MERC-MAPA: la ubicación exacta se comparte con el punto del mapa
+  /// (no con un archivo).
+  static const ubicacion = 'ubicacion';
+
   static const lista = [
+    DocumentoMercado(ubicacion, 'Ubicación exacta'),
     DocumentoMercado('escritura', 'Escritura'),
     DocumentoMercado('mensura', 'Plano de mensura'),
     DocumentoMercado('catastro', 'Catastro / impuesto inmobiliario'),
@@ -77,6 +82,10 @@ class PedidoDocumento {
   final String responsableId;
   final String estado;
   final String? archivoRuta;
+
+  /// MERC-MAPA: el punto exacto, cuando se comparte la ubicación.
+  final double? puntoLat;
+  final double? puntoLng;
   final DateTime fechaCreacion;
   final DateTime? fechaRespuesta;
 
@@ -90,6 +99,8 @@ class PedidoDocumento {
     required this.responsableId,
     required this.estado,
     this.archivoRuta,
+    this.puntoLat,
+    this.puntoLng,
     required this.fechaCreacion,
     this.fechaRespuesta,
   });
@@ -99,6 +110,10 @@ class PedidoDocumento {
   bool get activo => EstadoPedidoDocumento.activos.contains(estado);
 
   bool get pendiente => estado == EstadoPedidoDocumento.pedido;
+
+  bool get esUbicacion => documento == DocumentoMercado.ubicacion;
+
+  bool get tienePunto => puntoLat != null && puntoLng != null;
 
   /// Lo que ve el interesado.
   String get textoParaInteresado => switch (estado) {
@@ -133,6 +148,8 @@ class PedidoDocumento {
       responsableId: map['responsableId'] as String? ?? '',
       estado: map['estado'] as String? ?? EstadoPedidoDocumento.pedido,
       archivoRuta: map['archivoRuta'] as String?,
+      puntoLat: _num(map['punto'], 'lat'),
+      puntoLng: _num(map['punto'], 'lng'),
       fechaCreacion: _fecha(map['fechaCreacion']) ?? DateTime.now(),
       fechaRespuesta: _fecha(map['fechaRespuesta']),
     );
@@ -152,6 +169,12 @@ class PedidoDocumento {
         'fechaCreacion': Timestamp.fromDate(fechaCreacion),
         'fechaRespuesta': null,
       };
+
+  static double? _num(dynamic m, String clave) {
+    if (m is! Map) return null;
+    final v = m[clave];
+    return v is num ? v.toDouble() : null;
+  }
 
   static DateTime? _fecha(dynamic v) {
     if (v is Timestamp) return v.toDate();

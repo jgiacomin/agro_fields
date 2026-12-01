@@ -44,6 +44,18 @@ class AvisoExtras {
   }
 }
 
+/// MERC-MAPA (01/12/2026): el mapa del aviso. Por defecto se muestra la
+/// zona (un círculo de 5 km) y no el punto exacto: el centro se redondea a
+/// una grilla de 0,05° (unos 5,5 km), así el campo siempre queda dentro
+/// del círculo pero no se puede ubicar el punto.
+class MapaAviso {
+  static const double radioZonaMetros = 5000;
+  static const double paso = 0.05;
+
+  static double redondear(double v) =>
+      double.parse(((v / paso).round() * paso).toStringAsFixed(4));
+}
+
 /// Resumen público de un Activo Agro.
 ///
 /// Es lo único que lee el marketplace (colección `activos_publicos`).
@@ -115,6 +127,14 @@ class ActivoPublico {
   /// MERC-3D: mejoras del campo (ver AvisoExtras.mejoras).
   final List<String> mejoras;
 
+  /// MERC-MAPA: centro del mapa del aviso (null = sin marcar). Si no es
+  /// exacto, es el centro redondeado de la zona (ver MapaAviso).
+  final double? mapaLat;
+  final double? mapaLng;
+  final bool mapaExacto;
+
+  bool get tieneMapa => mapaLat != null && mapaLng != null;
+
   bool get tieneDistribucion =>
       haLimpias > 0 || haAgricolas > 0 || haGanaderas > 0 || haMonte > 0;
 
@@ -145,6 +165,9 @@ class ActivoPublico {
     this.documentos = const {},
     this.condiciones = const [],
     this.mejoras = const [],
+    this.mapaLat,
+    this.mapaLng,
+    this.mapaExacto = false,
   });
 
   /// Arma el resumen a partir del expediente, copiando solo lo publicable.
@@ -159,7 +182,10 @@ class ActivoPublico {
       String ultimoCambioPor = '',
       Map<String, String> documentos = const {},
       List<String> condiciones = const [],
-      List<String> mejoras = const []}) {
+      List<String> mejoras = const [],
+      bool mapaExacto = false}) {
+    final u = activo.ubicacion;
+    final conMapa = u.tieneCoordenadas;
     return ActivoPublico(
       activoId: activo.activoId,
       nombre: activo.nombre,
@@ -190,6 +216,17 @@ class ActivoPublico {
       documentos: DocumentoMercado.leer(documentos),
       condiciones: AvisoExtras.leer(condiciones, AvisoExtras.condiciones),
       mejoras: AvisoExtras.leer(mejoras, AvisoExtras.mejoras),
+      mapaLat: !conMapa
+          ? null
+          : mapaExacto
+              ? u.latitud
+              : MapaAviso.redondear(u.latitud),
+      mapaLng: !conMapa
+          ? null
+          : mapaExacto
+              ? u.longitud
+              : MapaAviso.redondear(u.longitud),
+      mapaExacto: conMapa && mapaExacto,
     );
   }
 
@@ -227,6 +264,9 @@ class ActivoPublico {
       condiciones:
           AvisoExtras.leer(map['condiciones'], AvisoExtras.condiciones),
       mejoras: AvisoExtras.leer(map['mejoras'], AvisoExtras.mejoras),
+      mapaLat: _mapa(map['mapa'], 'lat'),
+      mapaLng: _mapa(map['mapa'], 'lng'),
+      mapaExacto: map['mapa'] is Map && map['mapa']['exacta'] == true,
     );
   }
 
@@ -261,7 +301,15 @@ class ActivoPublico {
       if (documentos.isNotEmpty) 'documentos': documentos,
       if (condiciones.isNotEmpty) 'condiciones': condiciones,
       if (mejoras.isNotEmpty) 'mejoras': mejoras,
+      if (tieneMapa)
+        'mapa': {'lat': mapaLat, 'lng': mapaLng, 'exacta': mapaExacto},
     };
+  }
+
+  static double? _mapa(dynamic mapa, String clave) {
+    if (mapa is! Map) return null;
+    final v = mapa[clave];
+    return v is num ? v.toDouble() : null;
   }
 
   static double _ha(dynamic mapa, String clave) {

@@ -9,9 +9,9 @@ import 'package:agro_fields/services/pedido_documento_service.dart';
 /// MERC-3C (01/12/2026): documentos a pedido en el Mercado.
 void main() {
   group('DocumentoMercado - lo que declara el aviso', () {
-    test('la lista tiene las 10 claves de las reglas', () {
+    test('la lista tiene las 11 claves de las reglas', () {
       expect(DocumentoMercado.claves, {
-        'escritura', 'mensura', 'catastro', 'suelo', 'agua', 'otbn',
+        'ubicacion', 'escritura', 'mensura', 'catastro', 'suelo', 'agua', 'otbn',
         'territorio', 'historial', 'emergencias', 'certificaciones',
       });
     });
@@ -113,6 +113,20 @@ void main() {
             {...nuevo.toMapNuevo(), 'estado': e}, 'x');
         expect(p.activo, isFalse, reason: e);
       }
+    });
+
+    test('MERC-MAPA: lee el punto compartido', () {
+      final p = PedidoDocumento.fromMap({
+        ...nuevo.toMapNuevo(),
+        'documento': 'ubicacion',
+        'estado': 'compartido',
+        'punto': {'lat': -27.4, 'lng': -59.1},
+      }, 'pu1');
+      expect(p.esUbicacion, isTrue);
+      expect(p.tienePunto, isTrue);
+      expect(p.puntoLat, -27.4);
+      expect(p.nombreDocumento, 'Ubicación exacta');
+      expect(nuevo.tienePunto, isFalse);
     });
 
     test('el archivo va a la carpeta de ese pedido, con nombre limpio', () {
