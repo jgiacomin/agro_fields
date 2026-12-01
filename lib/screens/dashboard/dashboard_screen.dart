@@ -29,6 +29,7 @@ import '../campos/crear_activo_agro_screen.dart';
 import '../campos/mis_activos_screen.dart';
 import '../campos/campos_screen.dart';
 
+import '../solicitudes/pedidos_documentos_screen.dart';
 import '../solicitudes/solicitudes_recibidas_screen.dart';
 import '../chat/chat_page.dart';
 import '../encargados/campos_encargado_screen.dart';
@@ -377,6 +378,17 @@ debugPrint(
                 onTap: () {
                   Navigator.of(hoja).pop();
                   abrirCamposDisponibles();
+                },
+              ),
+              // MERC-3C (01/12/2026): los documentos que pedí y los que me
+              // pidieron (antes solo se llegaba desde la campanita).
+              ListTile(
+                leading: const Icon(Icons.folder_shared_outlined),
+                title: const Text('Documentos pedidos'),
+                onTap: () {
+                  Navigator.of(hoja).pop();
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const PedidosDocumentosScreen()));
                 },
               ),
               // GAP-ENC-01: para quien trabaja el campo de otro.
