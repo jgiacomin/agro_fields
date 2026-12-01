@@ -8,6 +8,7 @@ import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_agro_model_v2.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../services/activo_agro_service_v2.dart';
+import '../../services/avisos_service.dart';
 import '../../services/posesion_service.dart';
 import '../../services/produccion_service.dart';
 import '../documentos/documentos_activo_screen.dart';
@@ -159,6 +160,30 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
 
     activo = widget.activo;
     _cargarProduccion();
+    _cargarParaAtender();
+  }
+
+  // =====================================================
+  // FICHA-V2 (01/12/2026): diseño aprobado. Arriba el resumen, "Para
+  // atender" solo si hay algo urgente, 4 botones grandes que se abren ahí
+  // mismo (Producción, El campo, Papeles y plata, Personas), la banda del
+  // Mercado y el expediente plegado. No se quitó ningún botón: se juntaron.
+  // =====================================================
+
+  /// Lo urgente de este campo (documentos y cheques).
+  List<Aviso> _paraAtender = [];
+
+  /// El botón grande que está abierto (null = ninguno).
+  String? _grupoAbierto;
+
+  /// "Más datos del expediente" abierto o cerrado.
+  bool _verExpediente = false;
+
+  Future<void> _cargarParaAtender() async {
+    try {
+      final lista = await AvisosService().avisosDelCampo(activo);
+      if (mounted) setState(() => _paraAtender = lista);
+    } catch (_) {}
   }
 
   bool get _esDueno =>
@@ -173,7 +198,9 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
 
   /// GAP-BROKER-01: los botones que ve el broker.
   List<(IconData, String, String, Color, VoidCallback?)> _serviciosBroker() {
-    const paraElAviso = ['Marcar en el mapa', 'Suelo', 'Documentos', 'Mercado'];
+    const paraElAviso = [
+      'Marcar en el mapa', 'Mapa', 'Suelo', 'Documentos', 'Mercado'
+    ];
     return _servicios().where((s) => paraElAviso.contains(s.$2)).toList();
   }
 
@@ -499,6 +526,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
       }
     } catch (_) {}
     await _cargarProduccion();
+    await _cargarParaAtender();
   }
 
   EstadoPrimerosPasos? get _primerosPasos {
@@ -641,25 +669,261 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
             const SizedBox(height: 12),
             _proximoPaso(),
           ],
-          const SizedBox(height: 20),
-          // Diseño V8 (16/11/2026): títulos con la banda oscura.
-          // Ficha por actividades (24/11/2026): la grilla única se separó
-          // en Actividades, Servicios del campo y Administración.
-          const TituloSeccion('Actividades', icono: Icons.agriculture),
-          _grilla(_actividades()),
-          _pieActividades(),
-          const SizedBox(height: 22),
-          const TituloSeccion('Servicios del campo', icono: Icons.explore),
-          _grilla(_servicios()),
-          const SizedBox(height: 22),
-          const TituloSeccion('Administración', icono: Icons.assignment),
-          _grilla(_administracion()),
-          const SizedBox(height: 22),
-          const TituloSeccion('Información del expediente',
-              icono: Icons.folder_open),
-          _secciones(),
+          // FICHA-V2: lo urgente, solo si hay algo.
+          if (_paraAtender.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _tarjetaParaAtender(),
+          ],
+          const SizedBox(height: 16),
+          // FICHA-V2: 4 botones grandes que se abren ahí mismo.
+          _botonesGrandes(),
+          const SizedBox(height: 12),
+          _bandaMercado(),
+          const SizedBox(height: 16),
+          // FICHA-V2: el expediente, plegado.
+          _botonExpediente(),
+          if (_verExpediente) ...[
+            const SizedBox(height: 10),
+            _secciones(),
+          ],
           ],
         ],
+      ),
+    );
+  }
+
+  // ---------------- FICHA-V2 ----------------
+
+  /// Los 4 grupos: nombre, ayuda, ícono y sus botones de siempre.
+  List<(String, String, IconData, List<(IconData, String, String, Color, VoidCallback?)>)>
+      _grupos() {
+    final servicios = _servicios();
+    final admin = _administracion();
+    List<(IconData, String, String, Color, VoidCallback?)> de(
+            List<(IconData, String, String, Color, VoidCallback?)> lista,
+            List<String> nombres) =>
+        lista.where((m) => nombres.contains(m.$2)).toList();
+    return [
+      ('Producción', 'Rodeos, lotes, cultivos', Icons.grass, _actividades()),
+      (
+        'El campo',
+        'Mapa, suelo, traslados',
+        Icons.map_outlined,
+        de(servicios, [
+          'Mapa', 'Marcar en el mapa', 'Suelo', 'Historia del territorio',
+          'Emergencias', 'Traslados',
+        ]),
+      ),
+      (
+        'Papeles y plata',
+        'Documentos, gastos, cheques',
+        Icons.request_quote_outlined,
+        [
+          ...de(servicios, ['Documentos']),
+          ...de(admin, [
+            'Economía', 'Operaciones protegidas', 'Stock e insumos',
+            'Pasar a otro dueño',
+          ]),
+        ],
+      ),
+      (
+        'Personas',
+        'Encargados, profesionales',
+        Icons.groups_outlined,
+        de(admin, ['Encargados', 'Profesionales']),
+      ),
+    ];
+  }
+
+  Widget _botonesGrandes() {
+    final grupos = _grupos();
+    final abierto = grupos.where((g) => g.$1 == _grupoAbierto).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: grupos.length,
+          // Siempre de a 2 (2 arriba y 2 abajo), en la compu y el celular.
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 104,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+          ),
+          itemBuilder: (_, i) {
+            final (nombre, ayuda, icono, _) = grupos[i];
+            final elegido = nombre == _grupoAbierto;
+            return Material(
+              color: elegido ? AgroTema.verde : AgroTema.verdeClaro,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                    color: elegido ? AgroTema.verde : const Color(0xFFC9DDD0)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => setState(
+                    () => _grupoAbierto = elegido ? null : nombre),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Icon(icono,
+                          size: 34,
+                          color: elegido ? Colors.white : AgroTema.verde),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(nombre,
+                                style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: elegido
+                                        ? Colors.white
+                                        : AgroTema.verde)),
+                            const SizedBox(height: 2),
+                            Text(ayuda,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: elegido
+                                        ? Colors.white70
+                                        : AgroTema.pizarraSuave)),
+                          ],
+                        ),
+                      ),
+                      Icon(elegido ? Icons.expand_less : Icons.expand_more,
+                          color: elegido ? Colors.white : AgroTema.verde),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        if (abierto.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          if (abierto.first.$4.isNotEmpty) _grilla(abierto.first.$4),
+          if (abierto.first.$1 == 'Producción') _pieActividades(),
+        ],
+      ],
+    );
+  }
+
+  /// FICHA-V2: "Para atender" (documentos y cheques de este campo).
+  Widget _tarjetaParaAtender() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AgroTema.terracotaClaro,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFF0B48C)),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.error_outline, color: AgroTema.terracotaOscuro),
+              SizedBox(width: 8),
+              Text('Para atender',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AgroTema.terracotaOscuro)),
+            ],
+          ),
+          for (final a in _paraAtender.take(4))
+            InkWell(
+              onTap: () => _abrir(a.destino()),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(a.icono, size: 20, color: a.color),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(a.titulo,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AgroTema.pizarra)),
+                    ),
+                    const Icon(Icons.chevron_right,
+                        color: AgroTema.terracotaOscuro),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// FICHA-V2: una sola banda para el Mercado (estado y precio).
+  Widget _bandaMercado() {
+    final ofertas = activo.economia.ofertas;
+    final precio = ofertas.isEmpty ? null : ofertas.first.texto;
+    return TarjetaBlanca(
+      onTap: _puedePublicar ? _abrirMercado : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            const IconoCirculo(Icons.storefront, color: AgroTema.azul, tamano: 44),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Mercado',
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AgroTema.pizarra)),
+                  Text(
+                    [_textoMercado, if (precio != null) precio].join(' · '),
+                    style: const TextStyle(
+                        fontSize: 13, color: AgroTema.pizarraSuave),
+                  ),
+                ],
+              ),
+            ),
+            if (_puedePublicar)
+              const Icon(Icons.chevron_right, color: AgroTema.terracota),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// FICHA-V2: "Más datos del expediente", plegado.
+  Widget _botonExpediente() {
+    return OutlinedButton.icon(
+      onPressed: () => setState(() => _verExpediente = !_verExpediente),
+      icon: Icon(_verExpediente ? Icons.expand_less : Icons.expand_more,
+          size: 26),
+      label: Text(
+        _verExpediente
+            ? 'Ocultar datos del expediente'
+            : 'Más datos del expediente (suelo, economía, historial...)',
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: AgroTema.pizarra,
+        minimumSize: const Size.fromHeight(54),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        side: const BorderSide(color: AgroTema.borde),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }

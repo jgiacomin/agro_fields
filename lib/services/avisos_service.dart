@@ -330,6 +330,16 @@ class AvisosService {
     return lista;
   }
 
+  /// FICHA-V2 (01/12/2026): lo urgente de UN campo (documentos vencidos o
+  /// por vencer y cheques), para la tarjeta "Para atender" de la ficha.
+  Future<List<Aviso>> avisosDelCampo(ActivoAgroV2 campo) async {
+    final lista = <Aviso>[..._avisosDeDocumentos(campo)];
+    try {
+      lista.addAll(await _avisosDeCheques(campo));
+    } catch (_) {}
+    return lista;
+  }
+
   /// AF-158 (27/11/2026): el último cambio que hizo otra persona (broker,
   /// admin, profesional o encargado) en los últimos 7 días. Lee el registro
   /// del campo (auditoría), que el dueño ya puede leer.
