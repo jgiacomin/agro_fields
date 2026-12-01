@@ -2666,3 +2666,140 @@ test('CD-09. El aviso publicado del Mercado pasa al dueño nuevo en el mismo pas
   batch.update(doc(db, 'activos_publicos/a20'), { propietarioId: NUEVO_DUENO, ultimaActualizacion: new Date() });
   await assertSucceeds(batch.commit());
 });
+
+// ------------------------- MERC-3C: DOCUMENTOS A PEDIDO (01/12/2026) -------------------------
+// El aviso declara qué documentos tiene ("a pedido" o "sin información").
+// El interesado pide uno; quien atiende el aviso lo sube (solo para esa
+// persona), dice "se presenta al escriturar" o "no por ahora", y puede
+// dejar de compartirlo.
+
+const avisoConDocumentos = (extra = {}) =>
+  env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'activos_publicos/a1'), {
+      ...resumenDe('publicado', true),
+      documentos: { escritura: 'aPedido', mensura: 'aPedido', agua: 'sinInfo' },
+      ...extra,
+    });
+  });
+
+const pedidoNuevo = (extra = {}) => ({
+  campoId: 'a1',
+  nombreCampo: 'Campo de prueba',
+  documento: 'escritura',
+  interesadoId: COMPRADOR,
+  interesadoNombre: 'Comprador',
+  responsableId: DUENO,
+  estado: 'pedido',
+  archivoRuta: null,
+  fechaCreacion: new Date(),
+  fechaRespuesta: null,
+  ...extra,
+});
+
+const guardarPedido = (id, extra = {}) =>
+  env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `pedidos_documento/${id}`), pedidoNuevo(extra));
+  });
+
+test('PD-01. El interesado pide un documento "a pedido" [PERMITIDO]', async () => {
+  await avisoConDocumentos();
+  await assertSucceeds(addDoc(collection(como(COMPRADOR), 'pedidos_documento'), pedidoNuevo()));
+});
+
+test('PD-02. No se pide lo que dice "sin información" o no está declarado [PROHIBIDO]', async () => {
+  await avisoConDocumentos();
+  const col = collection(como(COMPRADOR), 'pedidos_documento');
+  await assertFails(addDoc(col, pedidoNuevo({ documento: 'agua' })));
+  await assertFails(addDoc(col, pedidoNuevo({ documento: 'suelo' })));
+  await assertFails(addDoc(col, pedidoNuevo({ documento: 'cualquiera' })));
+});
+
+test('PD-03. Pedidos truchos: a otro responsable, a uno mismo, ya compartido o con campo sin publicar [PROHIBIDO]', async () => {
+  await avisoConDocumentos();
+  const col = collection(como(COMPRADOR), 'pedidos_documento');
+  await assertFails(addDoc(col, pedidoNuevo({ responsableId: BROKER })));
+  await assertFails(addDoc(col, pedidoNuevo({ interesadoId: OTRO })));
+  await assertFails(addDoc(col, pedidoNuevo({ estado: 'compartido' })));
+  await assertFails(addDoc(col, pedidoNuevo({ archivoRuta: 'pedidos_documento/x/a.pdf' })));
+  await assertFails(addDoc(col, pedidoNuevo({ interesadoNombre: '' })));
+  await assertFails(addDoc(col, pedidoNuevo({ extra: 'algo' })));
+  await assertFails(addDoc(collection(como(DUENO), 'pedidos_documento'),
+    pedidoNuevo({ interesadoId: DUENO })));
+  await avisoConDocumentos({ estadoPublicacion: 'pausado', visible: false });
+  await assertFails(addDoc(col, pedidoNuevo()));
+});
+
+test('PD-04. El pedido lo ven solo el interesado y quien atiende el aviso [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pd1');
+  await assertSucceeds(getDoc(doc(como(COMPRADOR), 'pedidos_documento/pd1')));
+  await assertSucceeds(getDoc(doc(como(DUENO), 'pedidos_documento/pd1')));
+  await assertFails(getDoc(doc(como(OTRO), 'pedidos_documento/pd1')));
+  await assertFails(getDoc(doc(como(BROKER), 'pedidos_documento/pd1')));
+  await assertSucceeds(getDocs(query(collection(como(COMPRADOR), 'pedidos_documento'),
+    where('interesadoId', '==', COMPRADOR), where('campoId', '==', 'a1'))));
+  await assertSucceeds(getDocs(query(collection(como(DUENO), 'pedidos_documento'),
+    where('responsableId', '==', DUENO))));
+  await assertFails(getDocs(query(collection(como(OTRO), 'pedidos_documento'),
+    where('responsableId', '==', DUENO))));
+});
+
+test('PD-05. "Lo subo yo": el archivo tiene que estar en la carpeta de ese pedido [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pd1');
+  const ref = doc(como(DUENO), 'pedidos_documento/pd1');
+  await assertFails(updateDoc(ref, { estado: 'compartido', archivoRuta: 'pedidos_documento/otro/a.pdf', fechaRespuesta: new Date() }));
+  await assertFails(updateDoc(ref, { estado: 'compartido', archivoRuta: 'activos/a1/privado/documentos/d1/a.pdf', fechaRespuesta: new Date() }));
+  await assertFails(updateDoc(ref, { estado: 'compartido', fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(ref, { estado: 'compartido', archivoRuta: 'pedidos_documento/pd1/123_escritura.pdf', fechaRespuesta: new Date() }));
+});
+
+test('PD-06. Solo quien atiende el aviso responde; el interesado y otros no [PROHIBIDO]', async () => {
+  await guardarPedido('pd1');
+  const datos = { estado: 'compartido', archivoRuta: 'pedidos_documento/pd1/a.pdf', fechaRespuesta: new Date() };
+  await assertFails(updateDoc(doc(como(COMPRADOR), 'pedidos_documento/pd1'), datos));
+  await assertFails(updateDoc(doc(como(OTRO), 'pedidos_documento/pd1'), datos));
+  await assertFails(updateDoc(doc(como(BROKER), 'pedidos_documento/pd1'), datos));
+  await assertFails(updateDoc(doc(como(DUENO), 'pedidos_documento/pd1'),
+    { estado: 'alEscriturar', fechaRespuesta: new Date(), documento: 'mensura' }));
+});
+
+test('PD-07. "Se presenta al escriturar" y "No por ahora"; después se puede subir [PERMITIDO]', async () => {
+  await guardarPedido('pd1');
+  await guardarPedido('pd2');
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'pedidos_documento/pd1'),
+    { estado: 'alEscriturar', fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'pedidos_documento/pd1'),
+    { estado: 'compartido', archivoRuta: 'pedidos_documento/pd1/a.pdf', fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'pedidos_documento/pd2'),
+    { estado: 'rechazado', fechaRespuesta: new Date() }));
+  // Un "no por ahora" ya no se cambia (el interesado puede volver a pedir).
+  await assertFails(updateDoc(doc(como(DUENO), 'pedidos_documento/pd2'),
+    { estado: 'compartido', archivoRuta: 'pedidos_documento/pd2/a.pdf', fechaRespuesta: new Date() }));
+});
+
+test('PD-08. Dejar de compartir; lo revocado no vuelve solo [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pd1', { estado: 'compartido', archivoRuta: 'pedidos_documento/pd1/a.pdf', fechaRespuesta: new Date() });
+  const ref = doc(como(DUENO), 'pedidos_documento/pd1');
+  await assertFails(updateDoc(ref, { estado: 'rechazado', fechaRespuesta: new Date() }));
+  await assertFails(updateDoc(ref, { estado: 'revocado', archivoRuta: 'pedidos_documento/pd1/b.pdf', fechaRespuesta: new Date() }));
+  await assertSucceeds(updateDoc(ref, { estado: 'revocado', fechaRespuesta: new Date() }));
+  await assertFails(updateDoc(ref, { estado: 'compartido', fechaRespuesta: new Date() }));
+});
+
+test('PD-09. El interesado cancela un pedido sin responder; nadie borra [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedido('pd1');
+  await guardarPedido('pd2', { estado: 'alEscriturar', fechaRespuesta: new Date() });
+  await assertSucceeds(updateDoc(doc(como(COMPRADOR), 'pedidos_documento/pd1'), { estado: 'cancelado' }));
+  await assertFails(updateDoc(doc(como(COMPRADOR), 'pedidos_documento/pd2'), { estado: 'cancelado' }));
+  await assertFails(deleteDoc(doc(como(COMPRADOR), 'pedidos_documento/pd2')));
+  await assertFails(deleteDoc(doc(como(DUENO), 'pedidos_documento/pd2')));
+});
+
+test('PD-10. El aviso lleva qué documentos tiene (solo la lista y los dos estados) [PERMITIDO / PROHIBIDO]', async () => {
+  await assertSucceeds(publicarComoLaApp(DUENO));
+  const ref = doc(como(DUENO), 'activos_publicos/a1');
+  await assertSucceeds(updateDoc(ref, { documentos: { escritura: 'aPedido', otbn: 'sinInfo' } }));
+  await assertFails(updateDoc(ref, { documentos: { escritura: 'compartido' } }));
+  await assertFails(updateDoc(ref, { documentos: { contrato: 'aPedido' } }));
+  await assertFails(updateDoc(ref, { documentos: { escritura: 'https://link-al-archivo' } }));
+  await assertFails(updateDoc(ref, { documentos: 'todo' }));
+});

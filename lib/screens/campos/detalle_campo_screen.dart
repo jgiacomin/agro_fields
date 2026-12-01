@@ -5,12 +5,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/auth/admin.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_publico_model.dart';
+import '../../models/pedido_documento_model.dart';
 import '../../models/solicitud_contacto_model.dart';
+import '../../services/pedido_documento_service.dart';
 import '../../services/solicitud_contacto_service.dart';
 import '../../services/foto_mercado_service.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../enums/solicitud_estado.dart';
 import '../../widgets/barra_campo.dart';
+import '../../widgets/ver_archivo_boton.dart';
 import '../produccion/produccion_activo_screen.dart' show nombreActividad;
 import '../produccion/produccion_estilo.dart';
 import 'campos_screen.dart' show hectareasTexto;
@@ -39,6 +42,98 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
 
   final PageController _paginas = PageController();
   int _fotoActual = 0;
+
+  /// MERC-3C (01/12/2026), parte K: lo que ya pedí de este campo.
+  final PedidoDocumentoService _pedidos = PedidoDocumentoService();
+  List<PedidoDocumento> _misPedidos = [];
+  String? _pidiendo;
+
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? '';
+  bool get _esMio => _uid.isNotEmpty && _uid == widget.activo.propietarioId;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarMisPedidos();
+  }
+
+  Future<void> _cargarMisPedidos() async {
+    if (_uid.isEmpty || _esMio || widget.activo.documentos.isEmpty) return;
+    try {
+      final lista =
+          await _pedidos.misPedidos(_uid, campoId: widget.activo.activoId);
+      if (mounted) setState(() => _misPedidos = lista);
+    } catch (_) {
+      // Sin señal: se muestra "Pedir" y la regla evita repetir de más.
+    }
+  }
+
+  /// El pedido que sigue en curso para ese documento (el más nuevo).
+  PedidoDocumento? _pedidoDe(String clave) {
+    for (final p in _misPedidos) {
+      if (p.documento == clave && p.activo) return p;
+    }
+    return null;
+  }
+
+  Future<String?> _pedirNombre(String inicial) {
+    final c = TextEditingController(text: inicial);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Cómo te llamás?'),
+        content: TextField(
+          controller: c,
+          maxLength: 80,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+              helperText: 'Lo ve quien atiende el aviso.'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(c.text.trim()),
+              child: const Text('Seguir')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pedirDocumento(String clave) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final mensajero = ScaffoldMessenger.of(context);
+    if (widget.activo.estadoPublicacion != 'publicado') {
+      mensajero.showSnackBar(const SnackBar(
+          content: Text('Este campo todavía no está publicado')));
+      return;
+    }
+    var nombre = (user.displayName ?? '').trim();
+    if (nombre.isEmpty) {
+      nombre = (await _pedirNombre('')) ?? '';
+      if (nombre.isEmpty) return;
+    }
+    setState(() => _pidiendo = clave);
+    try {
+      await _pedidos.pedir(
+        campo: widget.activo,
+        documento: clave,
+        interesadoId: user.uid,
+        interesadoNombre: nombre,
+      );
+      mensajero.showSnackBar(SnackBar(
+          content: Text(
+              'Listo: pediste "${DocumentoMercado.nombreDe(clave)}". '
+              'Te avisamos en la campanita cuando respondan.')));
+      await _cargarMisPedidos();
+    } catch (e) {
+      mensajero.showSnackBar(SnackBar(content: Text('No se pudo pedir: $e')));
+    } finally {
+      if (mounted) setState(() => _pidiendo = null);
+    }
+  }
 
   @override
   void dispose() {
@@ -273,6 +368,7 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
                           fontSize: 15, height: 1.4, color: AgroTema.pizarra),
                     ),
                   ]),
+                if (activo.documentos.isNotEmpty) _tarjetaDocumentos(activo),
                 _tarjeta(Icons.verified_user, AgroTema.pizarra,
                     "Confianza del expediente", [
                   _barra("Expediente completo", activo.madurezPorcentaje),
@@ -448,6 +544,102 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// MERC-3C, partes L y K: la lista de documentos y datos que declara
+  /// el aviso. Lo que está "a pedido" se pide con un botón; el archivo lo
+  /// ve solo quien lo pidió, si quien atiende el aviso acepta.
+  Widget _tarjetaDocumentos(ActivoPublico activo) {
+    final filas = <Widget>[];
+    for (final d in DocumentoMercado.lista) {
+      final valor = activo.documentos[d.clave];
+      if (valor == null) continue;
+      filas.add(_filaDocumento(d, valor));
+    }
+    return _tarjeta(Icons.folder_shared_outlined, AgroTema.azul,
+        "Documentos y datos", [
+      ...filas,
+      const SizedBox(height: 4),
+      Text(
+        _esMio
+            ? "Así lo ven los interesados. Los pedidos te llegan a la "
+                "campanita."
+            : "Declarado por quien publica. Pedí lo que necesites: si "
+                "lo comparte, lo ves solo vos.",
+        style: const TextStyle(fontSize: 13, color: AgroTema.pizarraSuave),
+      ),
+    ]);
+  }
+
+  Widget _filaDocumento(DocumentoMercado d, String valor) {
+    final aPedido = valor == DocumentoMercado.aPedido;
+    final pedido = aPedido ? _pedidoDe(d.clave) : null;
+
+    Widget derecha;
+    if (!aPedido) {
+      derecha = const Text("Sin información",
+          style: TextStyle(fontSize: 13, color: AgroTema.pizarraSuave));
+    } else if (_esMio || _uid.isEmpty) {
+      derecha = const Text("A pedido",
+          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AgroTema.verde));
+    } else if (pedido != null) {
+      derecha = Text(pedido.textoParaInteresado,
+          textAlign: TextAlign.right,
+          style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AgroTema.verde));
+    } else {
+      derecha = OutlinedButton(
+        onPressed: _pidiendo == null ? () => _pedirDocumento(d.clave) : null,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AgroTema.terracota,
+          side: const BorderSide(color: AgroTema.terracota),
+          visualDensity: VisualDensity.compact,
+        ),
+        child: _pidiendo == d.clave
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2))
+            : const Text("Pedir"),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(aPedido ? Icons.check_circle : Icons.remove_circle_outline,
+                  size: 20,
+                  color: aPedido ? AgroTema.verde : AgroTema.pizarraSuave),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(d.nombre,
+                    style: const TextStyle(
+                        fontSize: 15, color: AgroTema.pizarra)),
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: derecha),
+            ],
+          ),
+          if (pedido != null &&
+              pedido.estado == EstadoPedidoDocumento.compartido &&
+              pedido.archivoRuta != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: VerArchivoBoton(
+                  ruta: pedido.archivoRuta!, texto: "Ver documento"),
+            ),
+        ],
       ),
     );
   }

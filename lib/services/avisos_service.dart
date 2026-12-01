@@ -9,6 +9,7 @@ import '../core/theme/agro_tema.dart';
 import '../models/activos/activo_agro_model_v2.dart';
 import '../models/activos/documento_activo_model.dart';
 import '../models/activos/operacion_protegida_model.dart';
+import '../models/pedido_documento_model.dart';
 import '../screens/admin/admin_screen.dart';
 import '../models/activos/activo_publico_model.dart';
 import '../screens/campos/campos_screen.dart';
@@ -16,11 +17,13 @@ import '../screens/campos/detalle_campo_screen.dart';
 import '../screens/campos/detalle_activo_agro_screen.dart';
 import '../screens/documentos/documentos_activo_screen.dart';
 import '../screens/operaciones/operaciones_activo_screen.dart';
+import '../screens/solicitudes/pedidos_documentos_screen.dart';
 import '../screens/solicitudes/solicitudes_recibidas_screen.dart';
 import 'activo_agro_service_v2.dart';
 import 'admin_service.dart';
 import 'control_operacion.dart';
 import 'operacion_service.dart';
+import 'pedido_documento_service.dart';
 import 'solicitud_contacto_service.dart';
 
 /// AF-145 (26/11/2026): un aviso de la campanita del Inicio.
@@ -180,6 +183,56 @@ class AvisosService {
               : '$nuevas consultas nuevas en el Mercado',
           detalle: 'Solicitudes recibidas',
           destino: () => SolicitudesRecibidasScreen(),
+        ));
+      }
+    } catch (_) {}
+
+    // 2a. MERC-3C (01/12/2026): documentos que te pidieron en tus avisos
+    // (quedan hasta responderlos) y respuestas a lo que pediste vos (se
+    // van al tocarlas). Se muestran 30 días.
+    try {
+      final pedidos = PedidoDocumentoService();
+      final recibidos = (await pedidos.pedidosRecibidos(uid))
+          .where((p) => p.pendiente)
+          .toList();
+      if (recibidos.isNotEmpty) {
+        final n = recibidos.length;
+        lista.add(Aviso(
+          icono: Icons.folder_shared_outlined,
+          color: AgroTema.terracota,
+          titulo: n == 1
+              ? '${recibidos.first.interesadoNombre} pide '
+                  '${recibidos.first.nombreDocumento}'
+              : 'Te pidieron $n documentos',
+          detalle: n == 1
+              ? '${recibidos.first.nombreCampo} · tocá para responder'
+              : 'Tocá para responder',
+          destino: () => const PedidosDocumentosScreen(),
+        ));
+      }
+      final desde = DateTime.now().subtract(const Duration(days: 30));
+      for (final p in await pedidos.misPedidos(uid)) {
+        final f = p.fechaRespuesta;
+        if (f == null || f.isBefore(desde)) continue;
+        if (p.estado == EstadoPedidoDocumento.pedido ||
+            p.estado == EstadoPedidoDocumento.cancelado) {
+          continue;
+        }
+        final clave = 'pedidodoc_${p.pedidoId}';
+        if (!_nuevo(f, vistos[clave])) continue;
+        final compartido = p.estado == EstadoPedidoDocumento.compartido;
+        lista.add(Aviso(
+          claveVisto: clave,
+          fecha: f,
+          icono: compartido
+              ? Icons.mark_email_read_outlined
+              : Icons.description_outlined,
+          color: compartido ? AgroTema.verde : AgroTema.azul,
+          titulo: compartido
+              ? 'Te compartieron: ${p.nombreDocumento}'
+              : '${p.nombreDocumento}: ${p.textoParaInteresado}',
+          detalle: '${p.nombreCampo} · ${_cuando(f)}',
+          destino: () => const PedidosDocumentosScreen(pestana: 1),
         ));
       }
     } catch (_) {}

@@ -341,12 +341,37 @@ service cloud.firestore {
           'madurezPorcentaje', 'producciones', 'propietarioId',
           'estadoPublicacion', 'visible', 'ultimaActualizacion',
           'motivoRevision', 'ofertas', 'fotos',
-          'bajoDePrecio', 'ultimoCambioPor', 'hectareas'])
+          'bajoDePrecio', 'ultimoCambioPor', 'hectareas', 'documentos'])
         && d.get('bajoDePrecio', false) is bool
+        && documentosValidos(d.get('documentos', {}))
         && hectareasValidas(d.get('hectareas', {}))
         && d.get('ultimoCambioPor', '') is string
         && ofertasValidas(d)
         && fotosValidas(d, id);
+    }
+
+    // MERC-3C (01/12/2026), parte L: qué documentos y datos declara el
+    // aviso. Solo la declaración ("lo tengo, a pedido" o "sin
+    // información"): ningún archivo ni dato privado va en el resumen.
+    function documentoDeclaradoValido(m, clave) {
+      return !(clave in m) || m[clave] in ['aPedido', 'sinInfo'];
+    }
+
+    function documentosValidos(m) {
+      return m is map
+        && m.keys().hasOnly(['escritura', 'mensura', 'catastro', 'suelo',
+                             'agua', 'otbn', 'territorio', 'historial',
+                             'emergencias', 'certificaciones'])
+        && documentoDeclaradoValido(m, 'escritura')
+        && documentoDeclaradoValido(m, 'mensura')
+        && documentoDeclaradoValido(m, 'catastro')
+        && documentoDeclaradoValido(m, 'suelo')
+        && documentoDeclaradoValido(m, 'agua')
+        && documentoDeclaradoValido(m, 'otbn')
+        && documentoDeclaradoValido(m, 'territorio')
+        && documentoDeclaradoValido(m, 'historial')
+        && documentoDeclaradoValido(m, 'emergencias')
+        && documentoDeclaradoValido(m, 'certificaciones');
     }
 
     // AF-146 (27/11/2026): "¿Cómo están las hectáreas?" en el aviso.
@@ -733,6 +758,87 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['estado'])
             && request.resource.data.estado == 'cancelada');
+
+      allow delete: if false;
+    }
+
+    // -----------------------------------------------------------------
+    // PEDIDOS_DOCUMENTO (MERC-3C, 01/12/2026, parte K)
+    // El interesado pide un documento que el aviso declara "a pedido". Le
+    // llega a quien atiende el aviso (responsable), que elige: lo sube
+    // (lo ve solo ese interesado), "se presenta al escriturar" o "no por
+    // ahora". Puede dejar de compartirlo cuando quiera. El interesado solo
+    // puede cancelar un pedido sin responder. Nadie borra (registro).
+    // -----------------------------------------------------------------
+    function pedidoDocumentoNuevoValido(d) {
+      return d.keys().hasOnly(['campoId', 'nombreCampo', 'documento',
+                               'interesadoId', 'interesadoNombre',
+                               'responsableId', 'estado', 'archivoRuta',
+                               'fechaCreacion', 'fechaRespuesta'])
+        && d.interesadoId == request.auth.uid
+        && d.responsableId != request.auth.uid
+        && d.estado == 'pedido'
+        && d.get('archivoRuta', null) == null
+        && d.get('fechaRespuesta', null) == null
+        && d.fechaCreacion is timestamp
+        && d.interesadoNombre is string
+        && d.interesadoNombre.size() > 0
+        && d.interesadoNombre.size() <= 80
+        && d.nombreCampo is string
+        && d.nombreCampo.size() <= 120
+        && d.documento is string
+        && d.campoId is string
+        && exists(/databases/$(database)/documents/activos_publicos/$(d.campoId))
+        && publicacionDe(d.campoId).propietarioId == d.responsableId
+        && publicacionDe(d.campoId).estadoPublicacion == 'publicado'
+        && publicacionDe(d.campoId).visible == true
+        && publicacionDe(d.campoId).get('documentos', {})
+             .get(d.documento, '') == 'aPedido';
+    }
+
+    match /pedidos_documento/{pedidoId} {
+      allow get: if esAdmin()
+        || (logueado()
+            && (resource == null
+                || resource.data.interesadoId == request.auth.uid
+                || resource.data.responsableId == request.auth.uid));
+      allow list: if esAdmin()
+        || (logueado()
+            && (resource.data.interesadoId == request.auth.uid
+                || resource.data.responsableId == request.auth.uid));
+
+      allow create: if logueado()
+        && pedidoDocumentoNuevoValido(request.resource.data);
+
+      allow update: if
+        // Responsable: responde o deja de compartir.
+        (logueado()
+          && resource.data.responsableId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado', 'archivoRuta', 'fechaRespuesta'])
+          && request.resource.data.fechaRespuesta is timestamp
+          && (
+            // "Lo subo yo": el archivo tiene que estar en la carpeta de
+            // ESTE pedido.
+            (resource.data.estado in ['pedido', 'alEscriturar']
+              && request.resource.data.estado == 'compartido'
+              && request.resource.data.archivoRuta is string
+              && request.resource.data.archivoRuta
+                   .matches('pedidos_documento/' + pedidoId + '/[^/]+'))
+            || (resource.data.estado == 'pedido'
+              && request.resource.data.estado in ['alEscriturar', 'rechazado']
+              && request.resource.data.get('archivoRuta', null) == null)
+            || (resource.data.estado == 'compartido'
+              && request.resource.data.estado == 'revocado'
+              && request.resource.data.archivoRuta == resource.data.archivoRuta)
+          ))
+        // Interesado: solo cancela un pedido sin responder.
+        || (logueado()
+          && resource.data.interesadoId == request.auth.uid
+          && resource.data.estado == 'pedido'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado'])
+          && request.resource.data.estado == 'cancelado');
 
       allow delete: if false;
     }

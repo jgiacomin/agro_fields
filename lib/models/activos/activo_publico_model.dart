@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../pedido_documento_model.dart';
 import 'activo_agro_model_v2.dart';
 import 'economia_activo_model.dart';
 
@@ -63,6 +64,11 @@ class ActivoPublico {
   final double haGanaderas;
   final double haMonte;
 
+  /// MERC-3C (01/12/2026), parte L: qué documentos y datos declara el
+  /// aviso (clave -> 'aPedido' o 'sinInfo'). Solo la declaración: ningún
+  /// archivo. Ver DocumentoMercado.
+  final Map<String, String> documentos;
+
   bool get tieneDistribucion =>
       haLimpias > 0 || haAgricolas > 0 || haGanaderas > 0 || haMonte > 0;
 
@@ -90,6 +96,7 @@ class ActivoPublico {
     this.haAgricolas = 0,
     this.haGanaderas = 0,
     this.haMonte = 0,
+    this.documentos = const {},
   });
 
   /// Arma el resumen a partir del expediente, copiando solo lo publicable.
@@ -101,7 +108,8 @@ class ActivoPublico {
       List<String>? actividades,
       bool directo = false,
       bool bajoDePrecio = false,
-      String ultimoCambioPor = ''}) {
+      String ultimoCambioPor = '',
+      Map<String, String> documentos = const {}}) {
     return ActivoPublico(
       activoId: activo.activoId,
       nombre: activo.nombre,
@@ -129,6 +137,7 @@ class ActivoPublico {
       haAgricolas: activo.ubicacion.haAgricolas,
       haGanaderas: activo.ubicacion.haGanaderas,
       haMonte: activo.ubicacion.haMonte,
+      documentos: DocumentoMercado.leer(documentos),
     );
   }
 
@@ -162,6 +171,7 @@ class ActivoPublico {
       ultimoCambioPor: map['ultimoCambioPor'] is String
           ? map['ultimoCambioPor'] as String
           : '',
+      documentos: DocumentoMercado.leer(map['documentos']),
     );
   }
 
@@ -193,6 +203,7 @@ class ActivoPublico {
           if (haGanaderas > 0) 'ganaderas': haGanaderas,
           if (haMonte > 0) 'monte': haMonte,
         },
+      if (documentos.isNotEmpty) 'documentos': documentos,
     };
   }
 

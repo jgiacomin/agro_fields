@@ -337,3 +337,47 @@ test('ST-FOTO-07. El dueño quita una foto; otro usuario NO [PERMITIDO / PROHIBI
   await assertFails(deleteObject(ref(como(OTRO), rutaFoto(7))));
   await assertSucceeds(deleteObject(ref(como(DUENO), rutaFoto(7))));
 });
+
+// =====================================================================
+// MERC-3C (01/12/2026): DOCUMENTOS A PEDIDO
+// Carpeta: pedidos_documento/{pedido}/...
+// =====================================================================
+const COMPRADOR_ST = 'comprador';
+const rutaPedido = (id, n) => `pedidos_documento/${id}/${CORRIDA}_${n}.pdf`;
+
+const guardarPedidoSt = (id, estado) =>
+  env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `pedidos_documento/${id}`), {
+      campoId: 'a1', documento: 'escritura', interesadoId: COMPRADOR_ST,
+      responsableId: DUENO, estado,
+    });
+  });
+
+test('ST-PD-01. Quien atiende el aviso sube el documento pedido [PERMITIDO]', async () => {
+  await guardarPedidoSt('sp1', 'pedido');
+  await assertSucceeds(uploadBytes(ref(como(DUENO), rutaPedido('sp1', 1)), bytes(), PDF));
+});
+
+test('ST-PD-02. El interesado u otro NO suben; tampoco a un pedido ya respondido [PROHIBIDO]', async () => {
+  await guardarPedidoSt('sp2', 'pedido');
+  await guardarPedidoSt('sp3', 'rechazado');
+  await assertFails(uploadBytes(ref(como(COMPRADOR_ST), rutaPedido('sp2', 2)), bytes(), PDF));
+  await assertFails(uploadBytes(ref(como(OTRO), rutaPedido('sp2', 3)), bytes(), PDF));
+  await assertFails(uploadBytes(ref(como(DUENO), rutaPedido('sp3', 4)), bytes(), PDF));
+  await assertFails(uploadBytes(ref(como(DUENO), rutaPedido('noexiste', 5)), bytes(), PDF));
+});
+
+test('ST-PD-03. Compartido: lo ve el interesado, no otro [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarPedidoSt('sp4', 'compartido');
+  await cargarArchivo(rutaPedido('sp4', 6));
+  await assertSucceeds(getMetadata(ref(como(COMPRADOR_ST), rutaPedido('sp4', 6))));
+  await assertFails(getMetadata(ref(como(OTRO), rutaPedido('sp4', 6))));
+  await assertFails(getMetadata(ref(como(BROKER), rutaPedido('sp4', 6))));
+});
+
+test('ST-PD-04. Si deja de compartirlo, el interesado ya no lo abre [PROHIBIDO]', async () => {
+  await guardarPedidoSt('sp5', 'revocado');
+  await cargarArchivo(rutaPedido('sp5', 7));
+  await assertFails(getMetadata(ref(como(COMPRADOR_ST), rutaPedido('sp5', 7))));
+  await assertFails(deleteObject(ref(como(DUENO), rutaPedido('sp5', 7))));
+});

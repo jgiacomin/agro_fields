@@ -197,6 +197,38 @@ service firebase.storage {
       allow update, delete: if esAdmin();
     }
 
+    // ---------------- DOCUMENTOS A PEDIDO (MERC-3C, 01/12/2026) ----------------
+    // El archivo que sube quien atiende el aviso para UN interesado.
+    // Lo ven solo ese interesado y quien lo subió, y solo mientras el
+    // pedido esté "compartido" (si deja de compartirlo, nadie más lo abre;
+    // el archivo queda guardado como registro). Consulta 1 documento de
+    // Firestore (el pedido). Nadie reemplaza ni borra desde la app.
+    function rutaPedido(pedidoId) {
+      return /databases/(default)/documents/pedidos_documento/$(pedidoId);
+    }
+
+    function pedidoDe(pedidoId) {
+      return firestore.get(rutaPedido(pedidoId)).data;
+    }
+
+    match /pedidos_documento/{pedidoId}/{archivo} {
+      allow read: if esAdmin()
+        || (logueado()
+            && firestore.exists(rutaPedido(pedidoId))
+            && pedidoDe(pedidoId).estado == 'compartido'
+            && (pedidoDe(pedidoId).interesadoId == request.auth.uid
+                || pedidoDe(pedidoId).responsableId == request.auth.uid));
+
+      allow create: if logueado()
+        && firestore.exists(rutaPedido(pedidoId))
+        && pedidoDe(pedidoId).responsableId == request.auth.uid
+        && pedidoDe(pedidoId).estado in ['pedido', 'alEscriturar']
+        && resource == null
+        && esDocumento() && pesaMenosDe(20);
+
+      allow update, delete: if esAdmin();
+    }
+
     // ---------------- TODO LO DEMAS: PROHIBIDO ----------------
     match /{allPaths=**} {
       allow read, write: if false;

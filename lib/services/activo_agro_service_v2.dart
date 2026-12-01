@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:agro_fields/models/activos/relacion_juridica_model.dart';
 import '../models/activos/activo_agro_model_v2.dart';
 import '../models/activos/activo_publico_model.dart';
+import '../models/pedido_documento_model.dart';
 import '../models/activos/suelo_activo_model.dart';
 import '../models/activos/confianza_activo_model.dart';
 import '../models/activos/evaluacion_confianza_model.dart';
@@ -464,10 +465,13 @@ Future<List<ActivoAgroV2>> buscarMisCampos(String uid) async {
 /// PUB-DIRECTO (27/11/2026): con [directo] (admin o usuario habilitado)
 /// el aviso queda publicado al instante, sin revisión. [usuarioId] es quien
 /// hace el cambio (queda en el aviso como último cambio).
+/// MERC-3C (01/12/2026): [documentos] es lo que declara el aviso ("a
+/// pedido" o "sin información"). Si no viene, se conserva lo que tenía.
 Future<void> publicarActivo(
   String activoId, {
   List<OfertaMercado>? ofertas,
   List<String>? fotos,
+  Map<String, String>? documentos,
   List<String>? actividades,
   bool directo = false,
   String usuarioId = '',
@@ -568,9 +572,14 @@ Future<void> publicarActivo(
         guardadas is List ? guardadas.whereType<String>().toList() : const [];
   }
 
+  // MERC-3C: documentos declarados (los nuevos o los que ya tenía).
+  final documentosResumen = documentos ??
+      DocumentoMercado.leer(datosAnteriores?['documentos']);
+
   final resumen =
       ActivoPublico.desdeActivo(activoActualizado,
           fotos: fotosResumen,
+          documentos: documentosResumen,
           actividades: actividades,
           directo: directo,
           bajoDePrecio: _bajoDePrecio(datosAnteriores, economia.ofertas),

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../../core/auth/admin.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_agro_model_v2.dart';
 import '../../models/activos/economia_activo_model.dart';
+import '../../models/pedido_documento_model.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../services/foto_mercado_service.dart';
 import '../../services/habilitacion_service.dart';
@@ -59,6 +61,13 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   List<String> _fotos = [];
   final List<String> _quitadas = [];
   bool _subiendoFoto = false;
+
+  /// MERC-3C (01/12/2026), parte L: qué documentos declara el aviso
+  /// (clave -> 'aPedido' o 'sinInfo'; sin marcar = no se dice nada).
+  /// Si no se pudo leer lo que tenía (sin señal), al guardar se conserva
+  /// lo de antes en vez de borrarlo.
+  Map<String, String> _documentos = {};
+  bool _documentosLeidos = false;
 
   /// GAP-EDITAR-01: datos del campo.
   late final TextEditingController _nombre =
@@ -123,6 +132,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
       _ofertas[o.operacion] = f;
     }
     _cargarFotos();
+    _cargarDocumentos();
     _verSiPublicaDirecto();
   }
 
@@ -158,6 +168,31 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
       // Sin señal o sin publicación anterior: se arranca sin fotos.
     }
   }
+
+  Future<void> _cargarDocumentos() async {
+    try {
+      final d = await FirebaseFirestore.instance
+          .collection('activos_publicos')
+          .doc(widget.activo.activoId)
+          .get();
+      if (!mounted) return;
+      setState(() {
+        _documentos = {...DocumentoMercado.leer(d.data()?['documentos'])};
+        _documentosLeidos = true;
+      });
+    } catch (_) {
+      // Sin señal o sin permiso: se conserva lo de antes al guardar.
+    }
+  }
+
+  void _marcarDocumento(String clave, String valor) => setState(() {
+        _documentosLeidos = true;
+        if (_documentos[clave] == valor) {
+          _documentos.remove(clave);
+        } else {
+          _documentos[clave] = valor;
+        }
+      });
 
   Future<void> _agregarFoto() async {
     final archivo = await FilePicker.pickFile(
@@ -282,6 +317,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
         await _servicio.publicarActivo(widget.activo.activoId,
             ofertas: ofertas,
             fotos: _fotos,
+            documentos: _documentosLeidos ? _documentos : null,
             actividades: await _actividades(),
             directo: _directo,
             usuarioId: uid);
@@ -579,6 +615,48 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     ]);
   }
 
+  /// MERC-3C, parte L: "Documentos y datos". Se marca qué hay, sin subir
+  /// nada: el papel se comparte recién cuando alguien lo pide y vos
+  /// aceptás.
+  Widget _tarjetaDocumentos() {
+    return _tarjeta(Icons.folder_shared_outlined, AgroTema.azul,
+        'Documentos y datos', [
+      const Text(
+        'Marcá qué tenés. No se sube nada ahora: en el Mercado se ve la '
+        'lista y el interesado te lo pide. Vos decidís si lo compartís.',
+        style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
+      ),
+      for (final d in DocumentoMercado.lista)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(d.nombre,
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AgroTema.pizarra)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _chip(
+                    'Lo tengo, a pedido',
+                    _documentos[d.clave] == DocumentoMercado.aPedido,
+                    (_) => _marcarDocumento(d.clave, DocumentoMercado.aPedido),
+                    icono: Icons.check_circle_outline),
+                _chip(
+                    'Sin información',
+                    _documentos[d.clave] == DocumentoMercado.sinInfo,
+                    (_) => _marcarDocumento(d.clave, DocumentoMercado.sinInfo),
+                    icono: Icons.remove_circle_outline),
+              ],
+            ),
+          ],
+        ),
+    ]);
+  }
+
   Widget _botonFoto(IconData icono, String ayuda, VoidCallback alTocar) {
     return Material(
       color: Colors.black54,
@@ -721,6 +799,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             for (final op in OfertaMercado.operaciones)
               if (_ofertas[op] != null) _tarjetaPrecio(op, _ofertas[op]!),
             _tarjetaFotos(),
+            _tarjetaDocumentos(),
             const SizedBox(height: 8),
             // PUB-DIRECTO (27/11/2026): un interruptor y un solo botón.
             Container(
