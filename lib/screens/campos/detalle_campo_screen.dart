@@ -292,6 +292,30 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
                       ),
                     ),
                   ),
+                // MERC-3D: marcas de la operación.
+                if (activo.condiciones.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final c in activo.condiciones)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AgroTema.terracotaClaro,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(AvisoExtras.nombre(c),
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AgroTema.terracotaOscuro)),
+                        ),
+                    ],
+                  ),
+                ],
                 // GAP-MERC-01 H (25/11/2026): fecha de publicación.
                 if (publicado) ...[
                   const SizedBox(height: 4),
@@ -356,6 +380,31 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
                                 color: AgroTema.verde,
                               ),
                             ),
+                          ),
+                      ],
+                    ),
+                  ]),
+                // MERC-3D: mejoras del campo.
+                if (activo.mejoras.isNotEmpty)
+                  _tarjeta(Icons.home_work_outlined, AgroTema.verde,
+                      "Mejoras", [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final m in activo.mejoras)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AgroTema.verdeClaro,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text("✓ ${AvisoExtras.nombre(m)}",
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AgroTema.verde)),
                           ),
                       ],
                     ),

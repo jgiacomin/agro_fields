@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/auth/admin.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_agro_model_v2.dart';
+import '../../models/activos/activo_publico_model.dart' show AvisoExtras;
 import '../../models/activos/economia_activo_model.dart';
 import '../../models/pedido_documento_model.dart';
 import '../../services/activo_agro_service_v2.dart';
@@ -30,7 +31,12 @@ import '../produccion/produccion_estilo.dart';
 class PublicarCampoScreen extends StatefulWidget {
   final ActivoAgroV2 activo;
 
-  const PublicarCampoScreen({super.key, required this.activo});
+  /// MERC-3D (01/12/2026): se llega recién creado el campo (paso 2 de 2):
+  /// "Mostrar en el Mercado" arranca prendido.
+  final bool pasoDeCarga;
+
+  const PublicarCampoScreen(
+      {super.key, required this.activo, this.pasoDeCarga = false});
 
   @override
   State<PublicarCampoScreen> createState() => _PublicarCampoScreenState();
@@ -69,6 +75,11 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   Map<String, String> _documentos = {};
   bool _documentosLeidos = false;
 
+  /// MERC-3D: marcas de la operación y mejoras del campo (aviso de
+  /// Ischilín). Se leen y se guardan junto con los documentos.
+  final Set<String> _condiciones = {};
+  final Set<String> _mejoras = {};
+
   /// GAP-EDITAR-01: datos del campo.
   late final TextEditingController _nombre =
       TextEditingController(text: widget.activo.nombre);
@@ -104,7 +115,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
       _estado == 'publicado' || _estado == 'pendienteRevision';
 
   /// PUB-DIRECTO (27/11/2026): interruptor "Mostrar en el Mercado".
-  late bool _enMercado = _yaEnviado;
+  late bool _enMercado = _yaEnviado || widget.pasoDeCarga;
 
   /// Admin o usuario habilitado: lo que guarda se ve al instante.
   bool _directo = false;
@@ -178,6 +189,10 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
       if (!mounted) return;
       setState(() {
         _documentos = {...DocumentoMercado.leer(d.data()?['documentos'])};
+        _condiciones.addAll(AvisoExtras.leer(
+            d.data()?['condiciones'], AvisoExtras.condiciones));
+        _mejoras.addAll(
+            AvisoExtras.leer(d.data()?['mejoras'], AvisoExtras.mejoras));
         _documentosLeidos = true;
       });
     } catch (_) {
@@ -318,6 +333,18 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             ofertas: ofertas,
             fotos: _fotos,
             documentos: _documentosLeidos ? _documentos : null,
+            condiciones: _documentosLeidos
+                ? [
+                    for (final (c, _) in AvisoExtras.condiciones)
+                      if (_condiciones.contains(c)) c,
+                  ]
+                : null,
+            mejoras: _documentosLeidos
+                ? [
+                    for (final (c, _) in AvisoExtras.mejoras)
+                      if (_mejoras.contains(c)) c,
+                  ]
+                : null,
             actividades: await _actividades(),
             directo: _directo,
             usuarioId: uid);
@@ -615,6 +642,43 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     ]);
   }
 
+  /// MERC-3D: marcas de la operación y mejoras, para tocar y marcar.
+  Widget _tarjetaCondicionesYMejoras() {
+    void tocar(Set<String> conjunto, String clave) => setState(() {
+          _documentosLeidos = true;
+          if (!conjunto.remove(clave)) conjunto.add(clave);
+        });
+    return _tarjeta(Icons.home_work_outlined, AgroTema.verde,
+        'Condiciones y mejoras', [
+      const Text('Condiciones',
+          style: TextStyle(
+              fontWeight: FontWeight.w700, color: AgroTema.pizarra)),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (c, n) in AvisoExtras.condiciones)
+            _chip(n, _condiciones.contains(c), (_) => tocar(_condiciones, c)),
+        ],
+      ),
+      const Text('Mejoras del campo',
+          style: TextStyle(
+              fontWeight: FontWeight.w700, color: AgroTema.pizarra)),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (c, n) in AvisoExtras.mejoras)
+            _chip(n, _mejoras.contains(c), (_) => tocar(_mejoras, c)),
+        ],
+      ),
+      const Text(
+        'Tocá lo que corresponda. Se ve en el aviso del Mercado.',
+        style: TextStyle(fontSize: 12, color: AgroTema.pizarraSuave),
+      ),
+    ]);
+  }
+
   /// MERC-3C, parte L: "Documentos y datos". Se marca qué hay, sin subir
   /// nada: el papel se comparte recién cuando alguien lo pide y vos
   /// aceptás.
@@ -681,6 +745,19 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
+            // MERC-3D: recién creado el campo, este es el último paso.
+            if (widget.pasoDeCarga)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Paso 2 de 2: el aviso. Poné la operación y el precio, '
+                  'y tocá Guardar.',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AgroTema.terracota),
+                ),
+              ),
             // GAP-EDITAR-01: datos del campo.
             _tarjeta(Icons.edit_note, AgroTema.verde, 'Datos del campo', [
               TextFormField(
@@ -798,6 +875,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             ]),
             for (final op in OfertaMercado.operaciones)
               if (_ofertas[op] != null) _tarjetaPrecio(op, _ofertas[op]!),
+            _tarjetaCondicionesYMejoras(),
             _tarjetaFotos(),
             _tarjetaDocumentos(),
             const SizedBox(height: 8),

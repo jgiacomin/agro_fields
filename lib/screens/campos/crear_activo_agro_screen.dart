@@ -58,7 +58,11 @@ double? _leerSuperficie(String texto) {
 }
 
 class CrearActivoAgroScreen extends StatefulWidget {
-  const CrearActivoAgroScreen({super.key});
+  /// MERC-3D (01/12/2026): desde el Mercado ("Publicar un campo") arranca
+  /// con "Lo publico para un cliente" marcado (se puede cambiar).
+  final bool paraCliente;
+
+  const CrearActivoAgroScreen({super.key, this.paraCliente = false});
 
   @override
   State<CrearActivoAgroScreen> createState() => _CrearActivoAgroScreenState();
@@ -87,7 +91,10 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
 
   /// GAP-BROKER-01 (26/11/2026): ¿lo carga el dueño o un broker para un
   /// cliente? Y, si es para un cliente, el nombre del dueño (declarado).
-  bool _paraCliente = false;
+  late bool _paraCliente = widget.paraCliente;
+
+  /// MERC-3D: los datos opcionales quedan plegados (menos para leer).
+  bool _masDatos = false;
   final duenoController = TextEditingController();
 
   bool loading = false;
@@ -375,7 +382,7 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                 : 'Campo creado. Seguí con los primeros pasos.')));
         Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => _paraCliente
-                ? PublicarCampoScreen(activo: abrir)
+                ? PublicarCampoScreen(activo: abrir, pasoDeCarga: true)
                 : DetalleActivoAgroScreen(activo: abrir)));
         return;
       }
@@ -497,6 +504,19 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
+            // MERC-3D: para un cliente son 2 pasos (el campo y el aviso).
+            if (_paraCliente)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Paso 1 de 2: el campo. Solo lo necesario; lo demás '
+                  'lo podés sumar después.',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AgroTema.terracota),
+                ),
+              ),
             // GAP-BROKER-01 (26/11/2026): primero, de quién es el campo.
             _grupo(Icons.person_pin_circle_outlined, AgroTema.azul,
                 '¿De quién es el campo?', [
@@ -541,13 +561,6 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                   return null;
                 },
               ),
-              TextFormField(
-                controller: descripcionController,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: _decoracion('Descripción (opcional)',
-                    ayuda: 'Qué se hace en el campo, cómo es...'),
-              ),
             ]),
             _grupo(Icons.place, AgroTema.azul, '¿Dónde está?', [
               DropdownButtonFormField<String>(
@@ -583,18 +596,9 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                 },
               ),
               TextFormField(
-                controller: departamentoController,
-                textCapitalization: TextCapitalization.words,
-                decoration: _decoracion('Partido / Distrito (opcional)'),
-              ),
-              TextFormField(
                 controller: localidadController,
                 textCapitalization: TextCapitalization.words,
                 decoration: _decoracion('Localidad o pueblo más cercano'),
-              ),
-              TextFormField(
-                controller: codigoPostalController,
-                decoration: _decoracion('Código postal (opcional)'),
               ),
             ]),
             // AF-135: qué se hace en el campo.
@@ -691,9 +695,57 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                 },
               ),
             ]),
+            // MERC-3D: lo opcional, plegado.
+            // Botón blanco y grande para que se lea sobre el fondo.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _masDatos = !_masDatos),
+                icon: Icon(_masDatos ? Icons.expand_less : Icons.expand_more,
+                    size: 26),
+                label: Text(
+                  _masDatos
+                      ? 'Ocultar más datos'
+                      : 'Más datos (opcional): descripción, partido, '
+                          'código postal',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AgroTema.pizarra,
+                  minimumSize: const Size.fromHeight(54),
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  side: const BorderSide(color: AgroTema.borde),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
+            if (_masDatos)
+              _grupo(Icons.notes, AgroTema.pizarraSuave,
+                  'Más datos (opcional)', [
+                TextFormField(
+                  controller: descripcionController,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _decoracion('Descripción',
+                      ayuda: 'Qué se hace en el campo, cómo es...'),
+                ),
+                TextFormField(
+                  controller: departamentoController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _decoracion('Partido / Distrito'),
+                ),
+                TextFormField(
+                  controller: codigoPostalController,
+                  decoration: _decoracion('Código postal'),
+                ),
+              ]),
             const SizedBox(height: 8),
             BotonGrande(
-              texto: 'Crear campo',
+              texto: _paraCliente ? 'Seguir al aviso' : 'Crear campo',
               icono: Icons.check,
               ocupado: loading,
               onPressed: loading ? null : guardarActivo,

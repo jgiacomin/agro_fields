@@ -341,9 +341,20 @@ service cloud.firestore {
           'madurezPorcentaje', 'producciones', 'propietarioId',
           'estadoPublicacion', 'visible', 'ultimaActualizacion',
           'motivoRevision', 'ofertas', 'fotos',
-          'bajoDePrecio', 'ultimoCambioPor', 'hectareas', 'documentos'])
+          'bajoDePrecio', 'ultimoCambioPor', 'hectareas', 'documentos',
+          'condiciones', 'mejoras'])
         && d.get('bajoDePrecio', false) is bool
         && documentosValidos(d.get('documentos', {}))
+        // MERC-3D (01/12/2026): marcas de la operación y mejoras, solo de
+        // estas listas cerradas.
+        && d.get('condiciones', []) is list
+        && d.get('condiciones', []).size() <= 3
+        && d.get('condiciones', [])
+             .hasOnly(['negociable', 'financiacion', 'tranqueraCerrada'])
+        && d.get('mejoras', []) is list
+        && d.get('mejoras', []).size() <= 9
+        && d.get('mejoras', []).hasOnly(['casco', 'galpones', 'agua',
+             'maquinaria', 'luz', 'pista', 'alambrados', 'corrales', 'silos'])
         && hectareasValidas(d.get('hectareas', {}))
         && d.get('ultimoCambioPor', '') is string
         && ofertasValidas(d)

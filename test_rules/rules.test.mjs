@@ -2803,3 +2803,21 @@ test('PD-10. El aviso lleva qué documentos tiene (solo la lista y los dos estad
   await assertFails(updateDoc(ref, { documentos: { escritura: 'https://link-al-archivo' } }));
   await assertFails(updateDoc(ref, { documentos: 'todo' }));
 });
+
+// ------------------------- MERC-3D: CONDICIONES Y MEJORAS (01/12/2026) -------------------------
+test('MJ-01. El aviso lleva condiciones y mejoras de las listas [PERMITIDO]', async () => {
+  await assertSucceeds(publicarComoLaApp(DUENO));
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'activos_publicos/a1'), {
+    condiciones: ['negociable', 'tranqueraCerrada'],
+    mejoras: ['casco', 'agua', 'silos'],
+  }));
+});
+
+test('MJ-02. Condiciones o mejoras inventadas, o que no son lista [PROHIBIDO]', async () => {
+  await publicarComoLaApp(DUENO);
+  const ref = doc(como(DUENO), 'activos_publicos/a1');
+  await assertFails(updateDoc(ref, { condiciones: ['regalado'] }));
+  await assertFails(updateDoc(ref, { mejoras: ['pileta'] }));
+  await assertFails(updateDoc(ref, { mejoras: 'casco' }));
+  await assertFails(updateDoc(ref, { condiciones: { negociable: true } }));
+});

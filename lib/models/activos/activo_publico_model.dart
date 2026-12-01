@@ -4,6 +4,46 @@ import '../pedido_documento_model.dart';
 import 'activo_agro_model_v2.dart';
 import 'economia_activo_model.dart';
 
+/// MERC-3D (01/12/2026): lo que aprendimos del aviso de Ischilín. Marcas
+/// de la operación y mejoras del campo que se tocan para marcar. Las mismas
+/// claves están en firestore.rules.
+class AvisoExtras {
+  static const condiciones = [
+    ('negociable', 'Se escucha oferta'),
+    ('financiacion', 'Acepta financiación'),
+    ('tranqueraCerrada', 'Venta a tranquera cerrada'),
+  ];
+
+  static const mejoras = [
+    ('casco', 'Casco'),
+    ('galpones', 'Galpones'),
+    ('agua', 'Perforaciones / agua'),
+    ('maquinaria', 'Maquinaria'),
+    ('luz', 'Luz'),
+    ('pista', 'Pista'),
+    ('alambrados', 'Alambrados'),
+    ('corrales', 'Corrales'),
+    ('silos', 'Silos'),
+  ];
+
+  static String nombre(String clave) {
+    for (final (c, n) in [...condiciones, ...mejoras]) {
+      if (c == clave) return n;
+    }
+    return clave;
+  }
+
+  /// Lee una lista guardada: solo claves conocidas, sin repetir y en el
+  /// orden de la lista.
+  static List<String> leer(dynamic valor, List<(String, String)> validas) {
+    if (valor is! List) return const [];
+    return [
+      for (final (c, _) in validas)
+        if (valor.contains(c)) c,
+    ];
+  }
+}
+
 /// Resumen público de un Activo Agro.
 ///
 /// Es lo único que lee el marketplace (colección `activos_publicos`).
@@ -69,6 +109,12 @@ class ActivoPublico {
   /// archivo. Ver DocumentoMercado.
   final Map<String, String> documentos;
 
+  /// MERC-3D: marcas de la operación (ver AvisoExtras.condiciones).
+  final List<String> condiciones;
+
+  /// MERC-3D: mejoras del campo (ver AvisoExtras.mejoras).
+  final List<String> mejoras;
+
   bool get tieneDistribucion =>
       haLimpias > 0 || haAgricolas > 0 || haGanaderas > 0 || haMonte > 0;
 
@@ -97,6 +143,8 @@ class ActivoPublico {
     this.haGanaderas = 0,
     this.haMonte = 0,
     this.documentos = const {},
+    this.condiciones = const [],
+    this.mejoras = const [],
   });
 
   /// Arma el resumen a partir del expediente, copiando solo lo publicable.
@@ -109,7 +157,9 @@ class ActivoPublico {
       bool directo = false,
       bool bajoDePrecio = false,
       String ultimoCambioPor = '',
-      Map<String, String> documentos = const {}}) {
+      Map<String, String> documentos = const {},
+      List<String> condiciones = const [],
+      List<String> mejoras = const []}) {
     return ActivoPublico(
       activoId: activo.activoId,
       nombre: activo.nombre,
@@ -138,6 +188,8 @@ class ActivoPublico {
       haGanaderas: activo.ubicacion.haGanaderas,
       haMonte: activo.ubicacion.haMonte,
       documentos: DocumentoMercado.leer(documentos),
+      condiciones: AvisoExtras.leer(condiciones, AvisoExtras.condiciones),
+      mejoras: AvisoExtras.leer(mejoras, AvisoExtras.mejoras),
     );
   }
 
@@ -172,6 +224,9 @@ class ActivoPublico {
           ? map['ultimoCambioPor'] as String
           : '',
       documentos: DocumentoMercado.leer(map['documentos']),
+      condiciones:
+          AvisoExtras.leer(map['condiciones'], AvisoExtras.condiciones),
+      mejoras: AvisoExtras.leer(map['mejoras'], AvisoExtras.mejoras),
     );
   }
 
@@ -204,6 +259,8 @@ class ActivoPublico {
           if (haMonte > 0) 'monte': haMonte,
         },
       if (documentos.isNotEmpty) 'documentos': documentos,
+      if (condiciones.isNotEmpty) 'condiciones': condiciones,
+      if (mejoras.isNotEmpty) 'mejoras': mejoras,
     };
   }
 

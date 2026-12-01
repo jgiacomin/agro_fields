@@ -7,6 +7,7 @@ import '../../services/foto_mercado_service.dart';
 import '../produccion/produccion_activo_screen.dart' show nombreActividad;
 import '../produccion/produccion_estilo.dart';
 import 'detalle_activo_agro_screen.dart' show emojiActividad;
+import 'crear_activo_agro_screen.dart';
 import 'detalle_campo_screen.dart';
 import '../../widgets/barra_campo.dart';
 
@@ -74,6 +75,19 @@ class _CamposScreenState extends State<CamposScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
                 _filtros(),
+                const SizedBox(height: 12),
+                // MERC-3D (01/12/2026): publicar arrancando desde el Mercado.
+                BotonGrande(
+                  texto: 'Publicar un campo',
+                  icono: Icons.add_business_outlined,
+                  contorno: true,
+                  onPressed: () async {
+                    await Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) =>
+                            const CrearActivoAgroScreen(paraCliente: true)));
+                    if (mounted) _recargar();
+                  },
+                ),
                 const SizedBox(height: 14),
                 if (filtrados.isEmpty)
                   EstadoVacio(

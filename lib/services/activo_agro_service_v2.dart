@@ -467,11 +467,14 @@ Future<List<ActivoAgroV2>> buscarMisCampos(String uid) async {
 /// hace el cambio (queda en el aviso como último cambio).
 /// MERC-3C (01/12/2026): [documentos] es lo que declara el aviso ("a
 /// pedido" o "sin información"). Si no viene, se conserva lo que tenía.
+/// MERC-3D: [condiciones] y [mejoras] del aviso, igual.
 Future<void> publicarActivo(
   String activoId, {
   List<OfertaMercado>? ofertas,
   List<String>? fotos,
   Map<String, String>? documentos,
+  List<String>? condiciones,
+  List<String>? mejoras,
   List<String>? actividades,
   bool directo = false,
   String usuarioId = '',
@@ -575,11 +578,19 @@ Future<void> publicarActivo(
   // MERC-3C: documentos declarados (los nuevos o los que ya tenía).
   final documentosResumen = documentos ??
       DocumentoMercado.leer(datosAnteriores?['documentos']);
+  // MERC-3D: marcas y mejoras (las nuevas o las que ya tenía).
+  final condicionesResumen = condiciones ??
+      AvisoExtras.leer(
+          datosAnteriores?['condiciones'], AvisoExtras.condiciones);
+  final mejorasResumen = mejoras ??
+      AvisoExtras.leer(datosAnteriores?['mejoras'], AvisoExtras.mejoras);
 
   final resumen =
       ActivoPublico.desdeActivo(activoActualizado,
           fotos: fotosResumen,
           documentos: documentosResumen,
+          condiciones: condicionesResumen,
+          mejoras: mejorasResumen,
           actividades: actividades,
           directo: directo,
           bajoDePrecio: _bajoDePrecio(datosAnteriores, economia.ofertas),
