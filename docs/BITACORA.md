@@ -8432,3 +8432,58 @@ El Mercado no muestra precio, venta o alquiler, ni fotos; confianza y madurez no
 
 * 🟡 Si el dueño anterior no está o no colabora: el comprador sube la escritura y decide el admin (junto con AF-153). Mientras tanto, el admin lo resuelve a mano desde la consola de Firebase.
 * Siguen 3c checks y documentos a pedido (L y K) y 3d carga rápida (E).
+
+# 01/12/2026 - Jornada: 3c, casita, Menú, 3d, mapa, ficha nueva y campanita del Mercado
+
+**Estado: TODO PROBADO EN CHROME Y SUBIDO A MAIN.** flutter test final 354 + 2 fallas conocidas; reglas 388/388 (Firestore y Storage), publicadas con deploy.
+
+## MERC-3C Documentos y datos a pedido (AF-038 K y L, rama merc-3c-documentos, main = f9e9d8e)
+
+* `pedido_documento_model.dart` (nuevo): `DocumentoMercado` (lista fija: ubicación exacta, escritura, mensura, catastro, suelo, agua, OTBN, territorio, historial productivo, emergencias, certificaciones) y `PedidoDocumento` (pedido → compartido / se presenta al escriturar / no por ahora / dejó de compartir / cancelado).
+* `pedido_documento_service.dart` y `pedidos_documentos_screen.dart` (nuevos): "Me pidieron" y "Pedí yo"; "Lo subo yo" sube el archivo a `pedidos_documento/{pedido}/` y lo ve solo ese interesado; "Dejar de compartir"; registro en la auditoría.
+* Editar campo: tarjeta "Documentos y datos" ("Lo tengo" = a pedido / "Sin info"), sin subir nada. Ficha del Mercado: botón "Pedir". Campanita: pedidos recibidos y respuestas.
+* `firestore.rules`: `documentos` en el aviso (lista y estados cerrados) y colección `pedidos_documento`. `storage.rules`: el archivo solo lo abren el interesado y quien lo subió mientras esté compartido.
+* Pruebas: PD-01 a PD-10 y ST-PD-01 a ST-PD-04. Prueba en Chrome: broker ↔ admin, "Te compartieron: Escritura" → "Ver documento".
+* 🟡 Segundo paso: "Pedírselo al dueño" con código por WhatsApp.
+
+## VOLVER-INICIO: la casita (rama volver-inicio)
+
+* `barra_campo.dart`: casita 🏠 arriba a la derecha en todas las pantallas menos el Inicio; vuelve directo al Inicio. En las 16 pantallas de carga pregunta "¿Volver al Inicio?" antes (sale siempre en esas pantallas; detectar cambios sin guardar queda para más adelante si molesta).
+* Prueba nueva: `volver_inicio_test.dart` (3).
+
+## Menú: "Documentos pedidos" (rama menu-pedidos)
+
+* `dashboard_screen.dart`: entrada en el Menú (antes solo se llegaba desde la campanita).
+
+## MERC-3D Carga rápida, condiciones y mejoras (AF-038 E, rama merc-3d-carga-rapida, main = 36692fe)
+
+* Mercado: botón "Publicar un campo" (abre Nuevo campo con "Lo publico para un cliente").
+* Nuevo campo: "Paso 1 de 2", datos opcionales plegados en "Más datos (opcional)" (botón blanco y grande, a pedido del usuario), botón "Seguir al aviso". Editar campo: "Paso 2 de 2" y "Mostrar en el Mercado" ya prendido.
+* Caso Ischilín: condiciones (se escucha oferta, acepta financiación, venta a tranquera cerrada) y mejoras (casco, galpones, perforaciones/agua, maquinaria, luz, pista, alambrados, corrales, silos), visibles en la ficha del Mercado. Reglas: listas cerradas (MJ-01, MJ-02).
+* 🟡 Para después: pegar el texto de un aviso y completar solo; IP y aptitud del suelo en el aviso.
+
+## MERC-MAPA Mapa del aviso (rama merc-mapa)
+
+* Editar campo: tarjeta "Ubicación en el mapa" ("Marcar en el mapa" y "Zona aproximada (recomendado)" / "Ubicación exacta").
+* Ficha del Mercado: mapa OpenStreetMap con círculo de 5 km (centro redondeado a una grilla de 0,05°: el campo queda dentro pero no se puede ubicar) o el punto si eligieron exacta.
+* "Ubicación exacta" a pedido: se comparte el punto (sin archivo) y el interesado lo abre en Google Maps; al dejar de compartir el punto se borra.
+* Reglas: `mapa` del aviso y `punto` del pedido (MAP-01 a MAP-04). Prueba en Chrome: Juliano pidió, el broker compartió y se abrió Google Maps en el punto.
+
+## FICHA-V2 Ficha del campo nueva (rama ficha-v2)
+
+* `detalle_activo_agro_screen.dart`: resumen, "Para atender" (documentos y cheques de ese campo, solo si hay algo), 4 botones grandes siempre de a 2 que se abren ahí mismo (Producción, El campo, Papeles y plata, Personas), banda del Mercado con estado y precio, y "Más datos del expediente" plegado. No se quitó ningún botón. Arreglo: el broker no perdía más el botón Mapa cuando el campo ya estaba marcado.
+* `avisos_service.dart`: `avisosDelCampo` para "Para atender".
+
+## Pantallas: "Documentos y datos" compacto + AF-161 campanita del Mercado (rama pantallas-2)
+
+* Editar campo: una línea por documento con "Lo tengo" / "Sin info".
+* AF-161 (versión chica): campanita 🔔 en el Mercado con las novedades (campos nuevos o con cambios, "Bajó de precio") desde la última vez; "¿Qué te interesa?" Todo / Venta / Alquiler / Arrendamiento, una sola por vez (pedido del usuario); se guarda en `usuarios` (`avisosVistos.mercado_novedades`, `interesesMercado`), sin reglas nuevas. Dice "novedades", no "oportunidades de inversión" (cautela CNV). Prueba: `novedades_mercado_test.dart` (4).
+
+## Documentos
+
+* Propuesta de alianza en transporte v2 guardada en Word en `docs/Agro_Fields_V8_Propuesta_alianza_transporte_v2.docx` (faltan completar: productores y zona de la prueba, duración, qué se ve funcionando hoy).
+
+### Pendiente
+
+* Play Console (cuenta personal) y prueba cerrada (~15/12).
+* 🟡 "Pedírselo al dueño" (código por WhatsApp); escritura + admin cuando el dueño anterior no colabora (AF-153); notificaciones al teléfono (Android).

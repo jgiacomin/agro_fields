@@ -3985,3 +3985,9 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ **3b "Pasar a otro dueño" (AF-165)** — probada en Chrome, unida a main (e7b2590); reglas 368/368 publicadas. El comprador canjea el código del dueño, queda con el campo y su historia; el dueño anterior y su personal pierden el acceso; el broker sigue si lo había.
 
 **Pendiente antes del ~15/12:** 3c checks y documentos a pedido (L y K) → 3d carga rápida (E) → AF-161 campanita del Mercado; Play Console y prueba cerrada. 🟡 escritura + admin cuando el dueño anterior no colabora.
+
+## Mercado y pantallas — Estado (01/12/2026)
+
+✅ **3c documentos y datos a pedido (K y L)** — main f9e9d8e. ✅ **3d carga rápida, condiciones y mejoras (E)** — main 36692fe. ✅ **Mapa del aviso** (zona de 5 km o exacto; ubicación exacta a pedido). ✅ **AF-161 campanita del Mercado** (versión chica). ✅ **Casita para volver al Inicio**, **"Documentos pedidos" en el Menú**, **ficha del campo nueva** (4 botones grandes, "Para atender", Mercado) y **"Documentos y datos" compacto**. flutter test 354 + 2 conocidas; reglas 388/388 publicadas.
+
+**Pendiente antes del ~15/12:** cuenta de Google Play Console (personal) y prueba cerrada con 12+ testers durante 14 días. 🟡 "Pedírselo al dueño", escritura + admin (AF-153), pegar texto de un aviso, notificaciones al teléfono.
