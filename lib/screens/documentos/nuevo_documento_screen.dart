@@ -177,7 +177,7 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nuevo documento'),
       ),
       body: ListView(

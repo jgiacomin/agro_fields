@@ -109,7 +109,7 @@ class _RegistrarEmergenciaScreenState extends State<RegistrarEmergenciaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Registrar emergencia'),
       ),
       body: ListView(

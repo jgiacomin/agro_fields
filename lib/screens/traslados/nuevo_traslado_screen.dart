@@ -105,7 +105,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
   Widget build(BuildContext context) {
     final unidades = Movimiento.unidadesPorActividad[actividad]!;
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nuevo traslado'),
       ),
       body: ListView(

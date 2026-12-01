@@ -144,7 +144,7 @@ class _NuevaOperacionScreenState extends State<NuevaOperacionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nueva operación'),
       ),
       body: ListView(

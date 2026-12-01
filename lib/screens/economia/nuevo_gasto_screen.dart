@@ -155,7 +155,7 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
   Widget build(BuildContext context) {
     final corrigiendo = widget.corrige != null;
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: Text(corrigiendo ? 'Corregir gasto' : 'Nuevo gasto'),
       ),
       body: ListView(

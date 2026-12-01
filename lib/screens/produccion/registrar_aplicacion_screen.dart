@@ -233,7 +233,7 @@ class _RegistrarAplicacionScreenState extends State<RegistrarAplicacionScreen> {
     const tecladoSigno =
         TextInputType.numberWithOptions(decimal: true, signed: true);
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Registrar aplicación'),
       ),
       body: ListView(

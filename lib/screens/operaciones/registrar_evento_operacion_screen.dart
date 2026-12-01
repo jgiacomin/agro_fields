@@ -233,7 +233,7 @@ class _RegistrarEventoOperacionScreenState
     final elegido = tipo;
 
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: elegido == null ? 'Volver' : 'Cambiar qué pasó',

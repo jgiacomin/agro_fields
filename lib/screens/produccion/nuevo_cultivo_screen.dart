@@ -99,7 +99,7 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
       });
 
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nuevo cultivo'),
       ),
       body: ListView(

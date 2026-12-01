@@ -7,16 +7,26 @@ import 'logo_agro_fields.dart';
 /// foto del campo al atardecer (Pixabay, uso libre), el logo en un círculo,
 /// un velo oscuro a la izquierda para leer el título y una curva dorada
 /// abajo. Se usa igual que AppBar.
+///
+/// VOLVER-INICIO (01/12/2026): en todas las pantallas menos el Inicio
+/// aparece una casita arriba a la derecha que vuelve directo al Inicio.
+/// En las pantallas de carga ([confirmarAlSalir]) antes pregunta, para no
+/// perder lo que no se guardó.
 class BarraCampo extends AppBar {
   BarraCampo({
     super.key,
     super.leading,
     super.automaticallyImplyLeading,
     Widget? title,
-    super.actions,
+    List<Widget>? actions,
     super.centerTitle,
     super.bottom,
+    bool confirmarAlSalir = false,
   }) : super(
+          actions: [
+            ...?actions,
+            BotonVolverInicio(confirmar: confirmarAlSalir),
+          ],
           toolbarHeight: 84,
           titleSpacing: 4,
           title: title == null ? null : _TituloConLogo(title),
@@ -24,6 +34,51 @@ class BarraCampo extends AppBar {
           // La curva dorada la dibuja el fondo; se saca la línea recta.
           shape: const Border(),
         );
+}
+
+/// VOLVER-INICIO: casita que cierra todas las pantallas abiertas y deja
+/// el Inicio. No se muestra en el Inicio (la primera pantalla).
+class BotonVolverInicio extends StatelessWidget {
+  final bool confirmar;
+
+  const BotonVolverInicio({super.key, this.confirmar = false});
+
+  static Future<void> volver(BuildContext context,
+      {bool confirmar = false}) async {
+    if (confirmar) {
+      final si = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('¿Volver al Inicio?'),
+          content: const Text(
+              'Si no guardaste, se pierde lo que estabas cargando.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Quedarme'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Volver al Inicio'),
+            ),
+          ],
+        ),
+      );
+      if (si != true || !context.mounted) return;
+    }
+    Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ruta = ModalRoute.of(context);
+    if (ruta == null || ruta.isFirst) return const SizedBox.shrink();
+    return IconButton(
+      icon: const Icon(Icons.home_outlined, color: Colors.white, size: 28),
+      tooltip: 'Ir al Inicio',
+      onPressed: () => volver(context, confirmar: confirmar),
+    );
+  }
 }
 
 class _TituloConLogo extends StatelessWidget {

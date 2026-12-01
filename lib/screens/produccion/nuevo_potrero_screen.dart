@@ -113,7 +113,7 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nuevo lugar'),
       ),
       body: ListView(

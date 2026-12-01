@@ -489,7 +489,7 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(title: const Text('Nuevo campo')),
+      appBar: BarraCampo(confirmarAlSalir: true, title: const Text('Nuevo campo')),
 
       body: Form(
         key: _formKey,

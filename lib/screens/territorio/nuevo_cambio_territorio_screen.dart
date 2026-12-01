@@ -161,7 +161,7 @@ class _NuevoCambioTerritorioScreenState
   Widget build(BuildContext context) {
     final esCorreccion = widget.corrige != null;
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: Text(esCorreccion ? 'Corregir cambio' : 'Cambio del territorio'),
       ),
       body: ListView(

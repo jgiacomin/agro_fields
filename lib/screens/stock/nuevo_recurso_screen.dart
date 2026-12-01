@@ -97,7 +97,7 @@ class _NuevoRecursoScreenState extends State<NuevoRecursoScreen> {
     const teclado = TextInputType.numberWithOptions(decimal: true);
     final u = unidad == null ? '' : ' (${nombreUnidadStock(unidad!).toLowerCase()})';
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: const Text('Nuevo producto'),
       ),
       body: ListView(

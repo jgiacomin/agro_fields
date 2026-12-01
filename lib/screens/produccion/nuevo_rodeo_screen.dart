@@ -134,7 +134,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(
+      appBar: BarraCampo(confirmarAlSalir: true, 
         title: Text(_esGanaderia ? 'Nuevo rodeo' : 'Nuevo lote'),
       ),
       body: ListView(

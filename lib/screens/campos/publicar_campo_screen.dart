@@ -675,7 +675,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BarraCampo(title: const Text('Editar campo')),
+      appBar: BarraCampo(confirmarAlSalir: true, title: const Text('Editar campo')),
       body: Form(
         key: _formKey,
         child: ListView(
