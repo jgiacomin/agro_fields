@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_publico_model.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../services/foto_mercado_service.dart';
+import '../../services/novedades_mercado_service.dart';
 import '../produccion/produccion_activo_screen.dart' show nombreActividad;
 import '../produccion/produccion_estilo.dart';
 import 'detalle_activo_agro_screen.dart' show emojiActividad;
@@ -28,15 +30,82 @@ class _CamposScreenState extends State<CamposScreen> {
   /// null = Todos; si no, 'venta' | 'alquiler' | 'arrendamiento'.
   String? _filtro;
 
+  /// AF-161 (01/12/2026): campanita del Mercado.
+  final NovedadesMercadoService _novedadesServicio = NovedadesMercadoService();
+  List<NovedadMercado> _novedades = [];
+  Set<String> _intereses = {};
+
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? '';
+
   @override
   void initState() {
     super.initState();
     _campos = _service.obtenerActivosPublicados();
+    _cargarNovedades();
   }
 
   Future<void> _recargar() async {
     setState(() => _campos = _service.obtenerActivosPublicados());
     await _campos;
+    await _cargarNovedades();
+  }
+
+  /// Novedades desde la última vez que se miró la campanita.
+  Future<void> _cargarNovedades() async {
+    if (_uid.isEmpty) return;
+    try {
+      final publicados = await _campos;
+      final (visto, intereses) = await _novedadesServicio.preferencias(_uid);
+      if (!mounted) return;
+      setState(() {
+        _intereses = intereses;
+        _novedades = NovedadesMercadoService.calcular(publicados,
+            uid: _uid, desde: visto, intereses: intereses);
+      });
+    } catch (_) {
+      // Sin señal: la campanita queda sin número.
+    }
+  }
+
+  Future<void> _abrirNovedades() async {
+    final lista = _novedades;
+    // Al abrirla queda vista: el número vuelve a cero.
+    try {
+      await _novedadesServicio.marcarVisto(_uid);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _novedades = []);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AgroTema.crema,
+      showDragHandle: true,
+      builder: (_) => _HojaNovedades(
+        novedades: lista,
+        intereses: _intereses,
+        alCambiarIntereses: (nuevos) async {
+          _intereses = nuevos;
+          try {
+            await _novedadesServicio.guardarIntereses(_uid, nuevos);
+          } catch (_) {}
+        },
+      ),
+    );
+  }
+
+  Widget _campanita() {
+    final n = _novedades.length;
+    return IconButton(
+      tooltip: 'Novedades del Mercado',
+      onPressed: _uid.isEmpty ? null : _abrirNovedades,
+      icon: Badge(
+        isLabelVisible: n > 0,
+        label: Text(n > 9 ? '9+' : '$n'),
+        backgroundColor: AgroTema.terracota,
+        child: const Icon(Icons.notifications_none,
+            color: Colors.white, size: 28),
+      ),
+    );
   }
 
   @override
@@ -46,6 +115,8 @@ class _CamposScreenState extends State<CamposScreen> {
       appBar: BarraCampo(
         title: const Text("Mercado de campos"),
         centerTitle: true,
+        // AF-161: campanita de novedades del Mercado.
+        actions: [_campanita()],
       ),
       body: FutureBuilder<List<ActivoPublico>>(
         future: _campos,
@@ -132,6 +203,175 @@ class _CamposScreenState extends State<CamposScreen> {
             onSelected: (_) => setState(() => _filtro = valor),
           ),
       ],
+    );
+  }
+}
+
+/// AF-161: la lista de novedades y "¿Qué te interesa?".
+class _HojaNovedades extends StatefulWidget {
+  final List<NovedadMercado> novedades;
+  final Set<String> intereses;
+  final ValueChanged<Set<String>> alCambiarIntereses;
+
+  const _HojaNovedades({
+    required this.novedades,
+    required this.intereses,
+    required this.alCambiarIntereses,
+  });
+
+  @override
+  State<_HojaNovedades> createState() => _HojaNovedadesState();
+}
+
+class _HojaNovedadesState extends State<_HojaNovedades> {
+  late final Set<String> _intereses = {...widget.intereses};
+
+  /// Una sola opción por vez; "Todo" = sin filtro (conjunto vacío).
+  static const _opciones = [
+    ('', 'Todo'),
+    ('venta', 'Venta'),
+    ('alquiler', 'Alquiler'),
+    ('arrendamiento', 'Arrendamiento'),
+  ];
+
+  List<NovedadMercado> get _visibles => _intereses.isEmpty
+      ? widget.novedades
+      : widget.novedades
+          .where((n) =>
+              n.campo.ofertas.any((o) => _intereses.contains(o.operacion)))
+          .toList();
+
+  @override
+  Widget build(BuildContext context) {
+    final visibles = _visibles;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          children: [
+            const Text("Novedades del Mercado",
+                style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AgroTema.pizarra)),
+            const SizedBox(height: 4),
+            const Text(
+                "Campos nuevos o con cambios desde la última vez que miraste.",
+                style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave)),
+            const SizedBox(height: 14),
+            const Text("¿Qué te interesa?",
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AgroTema.pizarra)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (clave, texto) in _opciones)
+                  ChoiceChip(
+                    label: Text(texto),
+                    selected: clave.isEmpty
+                        ? _intereses.isEmpty
+                        : _intereses.contains(clave),
+                    showCheckmark: false,
+                    selectedColor: AgroTema.terracota,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: AgroTema.borde),
+                    labelStyle: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: (clave.isEmpty
+                              ? _intereses.isEmpty
+                              : _intereses.contains(clave))
+                          ? Colors.white
+                          : AgroTema.pizarra,
+                    ),
+                    // Elegir una desmarca la otra.
+                    onSelected: (_) {
+                      setState(() {
+                        _intereses
+                          ..clear()
+                          ..addAll(clave.isEmpty ? const <String>[] : [clave]);
+                      });
+                      widget.alCambiarIntereses({..._intereses});
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            const Text("Elegí una. \"Todo\" te avisa de todas.",
+                style: TextStyle(fontSize: 12, color: AgroTema.pizarraSuave)),
+            const SizedBox(height: 16),
+            if (visibles.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Text("No hay novedades por ahora.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 15, color: AgroTema.pizarraSuave)),
+              ),
+            for (final n in visibles)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TarjetaBlanca(
+                  onTap: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    nav.push(MaterialPageRoute(
+                        builder: (_) => DetalleCampoScreen(activo: n.campo)));
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        IconoCirculo(
+                            n.bajoDePrecio
+                                ? Icons.trending_down
+                                : Icons.fiber_new_outlined,
+                            color: n.bajoDePrecio
+                                ? AgroTema.verde
+                                : AgroTema.terracota,
+                            tamano: 40),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("${n.etiqueta}: ${n.campo.nombre}",
+                                  style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: AgroTema.pizarra)),
+                              Text(
+                                [
+                                  [n.campo.localidad, n.campo.provincia]
+                                      .where((x) => x.trim().isNotEmpty)
+                                      .join(', '),
+                                  if (n.campo.ofertas.isNotEmpty)
+                                    n.campo.ofertas.first.texto,
+                                ].where((x) => x.isNotEmpty).join(' · '),
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AgroTema.pizarraSuave),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right,
+                            color: AgroTema.terracota),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

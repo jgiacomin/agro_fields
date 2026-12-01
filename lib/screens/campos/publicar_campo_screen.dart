@@ -767,39 +767,55 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     return _tarjeta(Icons.folder_shared_outlined, AgroTema.azul,
         'Documentos y datos', [
       const Text(
-        'Marcá qué tenés. No se sube nada ahora: en el Mercado se ve la '
-        'lista y el interesado te lo pide. Vos decidís si lo compartís.',
+        '"Lo tengo" = a pedido: no se sube nada ahora. En el Mercado se ve '
+        'la lista, el interesado te lo pide y vos decidís si lo compartís.',
         style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
       ),
+      // Diseño compacto (01/12/2026): una línea por documento.
       for (final d in DocumentoMercado.lista)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(d.nombre,
-                style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AgroTema.pizarra)),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _chip(
-                    'Lo tengo, a pedido',
-                    _documentos[d.clave] == DocumentoMercado.aPedido,
-                    (_) => _marcarDocumento(d.clave, DocumentoMercado.aPedido),
-                    icono: Icons.check_circle_outline),
-                _chip(
-                    'Sin información',
-                    _documentos[d.clave] == DocumentoMercado.sinInfo,
-                    (_) => _marcarDocumento(d.clave, DocumentoMercado.sinInfo),
-                    icono: Icons.remove_circle_outline),
-              ],
+            Expanded(
+              child: Text(d.nombre,
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AgroTema.pizarra)),
             ),
+            _chipChico(
+                'Lo tengo',
+                _documentos[d.clave] == DocumentoMercado.aPedido,
+                () => _marcarDocumento(d.clave, DocumentoMercado.aPedido),
+                AgroTema.verde),
+            const SizedBox(width: 6),
+            _chipChico(
+                'Sin info',
+                _documentos[d.clave] == DocumentoMercado.sinInfo,
+                () => _marcarDocumento(d.clave, DocumentoMercado.sinInfo),
+                AgroTema.pizarraSuave),
           ],
         ),
     ]);
+  }
+
+  /// Botón corto para la lista compacta de documentos.
+  Widget _chipChico(
+      String texto, bool elegido, VoidCallback alTocar, Color color) {
+    return ChoiceChip(
+      label: Text(texto),
+      selected: elegido,
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      selectedColor: color,
+      backgroundColor: Colors.white,
+      side: const BorderSide(color: AgroTema.borde),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: elegido ? Colors.white : AgroTema.pizarra,
+      ),
+      onSelected: (_) => alTocar(),
+    );
   }
 
   Widget _botonFoto(IconData icono, String ayuda, VoidCallback alTocar) {
