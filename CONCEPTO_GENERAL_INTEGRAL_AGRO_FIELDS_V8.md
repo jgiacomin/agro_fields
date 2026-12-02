@@ -1083,6 +1083,10 @@ Los cinco casos se cargaron a partir de los antecedentes registrados en la jorna
 
 Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como 25.29, 25.30 y 25.31 y los AF como "posible AF-161/162". Como 25.29 ya era miArgentina y GDEBA, y AF-161 y AF-162 ya estaban usados, se numeraron con los siguientes libres.
 
+### Incorporaciones del 01/12/2026
+
+- Caso de referencia: suelos y tierras productivas, a partir de la publicidad de un servicio de asesoría en suelos y SIG (sección 25.35). Matriz AF-170 "Suelos del campo" (🟡 enero). Ligado a AF-038 (K y L, condiciones del aviso), AF-146, AF-162 y AF-169.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1638,3 +1642,37 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Un árbol bueno da frutos buenos (Mt 7,17.20) | Historial de cumplimiento (AF-141), "mirar el fruto" (AF-153) |
 
 **Criterio:** inspiración para el tono y los textos de la página web, junto con el lema de Virgilio (25.27) y la parábola del trigo y la cizaña (25.26); no agrega funciones. Las citas se dan con su referencia y traducción simple.
+
+### 25.34. Datagro, agro-data y fuentes de datos del sector (comparación, diciembre de 2026)
+
+**Fuente:** respuesta de búsqueda de Google con IA que pasó el usuario (01/12/2026). **Estado:** caso de referencia de competencia aprobado y anotado el 01/12/2026; no es especificación técnica. Lo que dicen esas páginas no está verificado por Agro Fields.
+
+**Síntesis:** Datagro es una app gratis para anotar la lluvia del pluviómetro, ver el historial por lote y compartir la lluvia con la zona. agro-data es un portal con IA para presupuesto, granos, clima e imágenes satelitales (NDVI). Los datos abiertos del Ministerio de Agricultura (MAGyP) y los informes de la Bolsa de Comercio de Rosario y CREA no compiten: son fuentes de datos.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Anotar la lluvia del pluviómetro | Registro de lluvia (AF-160, sin programar) | Programarlo; historial por lote más adelante | 🟡 enero |
+| Lluvia compartida por zona | Ubicación (AF-090), alertas por campo (AF-117), Inteligencia hídrica (25.5) | Mapa de lluvia de la zona con datos que cada productor elige compartir (AF-168) | 🟢 marzo |
+| Imágenes satelitales y clima por campo | Monitoreo con "fuente del dato" (GAP-MON-01), AF-117 | NDVI y clima del campo | 🟢 marzo |
+| Presupuesto de la campaña | Gastos por actividad (GAP-ECO-01), Planificación (bloque 4 de Gestión) | Presupuesto planificado contra gastado | Sin decidir |
+| Datos oficiales y de mercado | Precio de referencia con fuente y fecha (AF-140) | Mostrar series del MAGyP, BCR o CREA junto a los datos del productor | 🟢 (vías oficiales y licencias) |
+
+**Lo que Agro Fields tiene y ellos no:** expediente del campo con estados de confianza, Mercado para inmobiliarias y brokers, documentos con vencimiento, trazabilidad, ganadería y otras especies, emergencias, traslados, operaciones y cheques, funcionamiento sin señal.
+
+**Criterio:** las apps de una sola función son gratis y simples; Agro Fields compite con el campo completo y la confianza en los datos. La lluvia es una puerta de entrada barata: conviene que el Registro de lluvia (AF-160) salga sencillo. Lo compartido es voluntario, sin datos privados y con fuente y fecha; la app informa, no pronostica.
+
+### 25.35. Suelos y tierras productivas (publicidad de un servicio de asesoría en suelos y SIG, diciembre de 2026)
+
+**Fuente:** publicidad en redes que pasó el usuario (01/12/2026), sin nombre de la empresa. **Estado:** caso de referencia aprobado y anotado el 01/12/2026; no es especificación técnica. Lo que promete el aviso no está verificado por Agro Fields.
+
+**Síntesis:** el aviso ofrece información de suelos (tipos, características productivas, limitaciones, ubicación en el mapa) para comprar, arrendar o manejar campos, con asesoría gratis por WhatsApp. La idea es cierta: el valor de la tierra depende mucho de sus suelos y muchas decisiones se toman sin ese dato. El aviso no muestra ejemplos, no nombra fuentes (lo habitual son las cartas de suelo del INTA y el Índice de Productividad, IP) y tiene errores de ortografía.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Clase de suelo del campo | Ítem "clase de suelo" en "Documentos y datos" a pedido (AF-038 K y L) | Dato visible en la ficha y en el Mercado | 🟡 enero (AF-170) |
+| Índice de Productividad (IP) y aptitud | Quedó 🟡 en la carga rápida (AF-038 3d) | Campo IP con fuente y fecha | 🟡 enero (AF-170) |
+| Cómo están las hectáreas | AF-146 (limpias, agrícolas, ganaderas, monte) | Relacionarlo con los suelos | 🟡 enero |
+| Quién lo revisó | AF-162 (especialidad y "revisado por") | Sumar la especialidad "Suelos / SIG" | 🟡 enero |
+| Mapa de suelos por lote | Ubicación (AF-090), mapa del aviso | Capa de suelos con fuente oficial | 🟢 marzo |
+
+**Criterio:** las empresas de suelos y SIG no son competencia sino posibles socios: hacen el estudio y lo cargan como profesionales ("revisado por"). Al comprador le sirve para saber si el precio es justo (AF-038 H e I). El dato siempre lleva fuente y fecha; la app informa, no tasa ni recomienda comprar.
