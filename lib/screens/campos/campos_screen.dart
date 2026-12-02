@@ -30,6 +30,9 @@ class _CamposScreenState extends State<CamposScreen> {
   /// null = Todos; si no, 'venta' | 'alquiler' | 'arrendamiento'.
   String? _filtro;
 
+  /// AF-169 (02/12/2026): mostrar solo campos escriturados.
+  bool _soloEscriturados = false;
+
   /// AF-161 (01/12/2026): campanita del Mercado.
   final NovedadesMercadoService _novedadesServicio = NovedadesMercadoService();
   List<NovedadMercado> _novedades = [];
@@ -134,11 +137,17 @@ class _CamposScreenState extends State<CamposScreen> {
             );
           }
           final todos = snapshot.data ?? const <ActivoPublico>[];
-          final filtrados = _filtro == null
+          final porOperacion = _filtro == null
               ? todos
               : todos
                   .where((c) => c.ofertas.any((o) => o.operacion == _filtro))
                   .toList();
+          // AF-169: "Solo escriturados".
+          final filtrados = _soloEscriturados
+              ? porOperacion
+                  .where((c) => c.situacionTitulo == 'escriturado')
+                  .toList()
+              : porOperacion;
 
           return RefreshIndicator(
             onRefresh: _recargar,
@@ -165,7 +174,7 @@ class _CamposScreenState extends State<CamposScreen> {
                     icono: Icons.storefront,
                     texto: todos.isEmpty
                         ? "Todavía no hay campos publicados."
-                        : "No hay campos con esa operación.",
+                        : "No hay campos con ese filtro.",
                   ),
                 for (final campo in filtrados) _TarjetaCampo(campo: campo),
               ],
@@ -202,6 +211,22 @@ class _CamposScreenState extends State<CamposScreen> {
             ),
             onSelected: (_) => setState(() => _filtro = valor),
           ),
+        // AF-169: se suma a la operación elegida.
+        FilterChip(
+          label: const Text("Solo escriturados"),
+          selected: _soloEscriturados,
+          showCheckmark: true,
+          checkmarkColor: Colors.white,
+          selectedColor: AgroTema.verde,
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: AgroTema.borde),
+          labelStyle: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: _soloEscriturados ? Colors.white : AgroTema.pizarra,
+          ),
+          onSelected: (v) => setState(() => _soloEscriturados = v),
+        ),
       ],
     );
   }

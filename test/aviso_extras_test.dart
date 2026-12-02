@@ -23,6 +23,27 @@ void main() {
     expect(AvisoExtras.leer(null, AvisoExtras.condiciones), isEmpty);
   });
 
+  test('AF-169: situación del título (claves de las reglas, leer y guardar)', () {
+    expect([for (final (c, _) in AvisoExtras.titulos) c],
+        ['escriturado', 'adjudicado', 'sucesion', 'posesion']);
+    expect(AvisoExtras.leerTitulo('adjudicado'), 'adjudicado');
+    expect(AvisoExtras.leerTitulo('garantizado'), '');
+    expect(AvisoExtras.leerTitulo(null), '');
+    expect(AvisoExtras.nombre('sucesion'), 'En sucesión');
+    expect(AvisoExtras.explicacionTitulo('posesion'), isNotEmpty);
+
+    final activo = ActivoAgroTestData.crearGranjaAvicola();
+    expect(ActivoPublico.desdeActivo(activo).toMap()
+        .containsKey('situacionTitulo'), isFalse);
+    final mapa = ActivoPublico.desdeActivo(activo,
+        situacionTitulo: 'adjudicado').toMap();
+    expect(mapa['situacionTitulo'], 'adjudicado');
+    expect(ActivoPublico.fromMap(mapa, activo.activoId).situacionTitulo,
+        'adjudicado');
+    expect(ActivoPublico.desdeActivo(activo, situacionTitulo: 'otra')
+        .toMap().containsKey('situacionTitulo'), isFalse);
+  });
+
   test('nombre para mostrar', () {
     expect(AvisoExtras.nombre('tranqueraCerrada'), 'Venta a tranquera cerrada');
     expect(AvisoExtras.nombre('agua'), 'Perforaciones / agua');

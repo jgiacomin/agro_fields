@@ -8524,3 +8524,32 @@ Antes el encargado o profesional tenía que buscar su código (Menú → Mi cód
 * Play Console (cuenta personal) y prueba cerrada (~15/12): cargar el Gmail de cada Fundador y de su gente (encargados y profesionales también tienen que estar en la lista).
 * Actualizar el manual cuando salga AF-171 (invitar por Gmail).
 * 🟢 Marzo: entrar con número de teléfono.
+
+# 02/12/2026 - AF-169 Situación del título (rama af-169-situacion-titulo)
+
+**Estado: PROBADO EN CHROME.** flutter test 361 + 2 fallas conocidas; reglas 401/401 (2 nuevas), publicadas con deploy.
+
+## Por qué
+
+Un aviso real decía "Adjudicado" y no se sabía qué era. Saber en qué situación está el título ayuda al comprador o inversor a decidir y evita que la operación se caiga más adelante.
+
+## Qué se hizo
+
+* `activo_publico_model.dart`: dato nuevo `situacionTitulo` en el aviso (Escriturado / Adjudicado / En sucesión / Solo posesión, o sin informar) con una explicación corta de cada una (`AvisoExtras.titulos`, `explicacionTitulo`, `leerTitulo`).
+* `activo_agro_service_v2.dart`: se guarda al publicar; si no se toca, se conserva lo que tenía.
+* Editar campo: en "Condiciones y mejoras", "Situación del título" (una sola o ninguna; tocar de nuevo desmarca) con la explicación debajo.
+* Ficha del Mercado: cuadro "Título: …" con la explicación y "Es lo que declara quien publica. Pedí el papel en Documentos y datos y consultá con un escribano." (informar ≠ garantizar).
+* Mercado: filtro "Solo escriturados", que se suma a Venta / Alquiler / Arrendamiento.
+* El papel a pedido usa "Escritura" de "Documentos y datos" (sin nada nuevo).
+* `firestore.rules`: `situacionTitulo` solo de esa lista. Pruebas TIT-01 y TIT-02; app: `aviso_extras_test.dart` (1 nueva).
+* Por ahora el dato vive solo en el aviso; llevarlo al expediente privado queda para después si hace falta.
+
+## Prueba en Chrome
+
+* Editar campo "pepe" → Adjudicado → Guardar → en la ficha del Mercado aparece "Título: Adjudicado" con la explicación.
+* "Solo escriturados" → pepe no aparece ("No hay campos con ese filtro").
+
+## Play Console
+
+* 02/12/2026: cuenta de desarrollador PERSONAL creada (pago único USD 25). Mail de desarrollador verificado. Falta que Google apruebe la identidad para verificar los dos teléfonos por SMS; recién ahí se habilita "Crear app".
+* Condición de comerciante: si hoy se eligió "no comerciante", pasarla a comerciante ANTES de cobrar la primera suscripción o publicar en Europa.

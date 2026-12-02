@@ -81,6 +81,9 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   final Set<String> _condiciones = {};
   final Set<String> _mejoras = {};
 
+  /// AF-169: situación del título ('' = sin informar).
+  String _titulo = '';
+
   /// MERC-MAPA (01/12/2026): si el campo está marcado en el mapa y qué se
   /// muestra en el Mercado (zona aproximada por defecto, o exacta).
   late bool _marcadoEnMapa = widget.activo.ubicacion.tieneCoordenadas;
@@ -199,6 +202,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             d.data()?['condiciones'], AvisoExtras.condiciones));
         _mejoras.addAll(
             AvisoExtras.leer(d.data()?['mejoras'], AvisoExtras.mejoras));
+        _titulo = AvisoExtras.leerTitulo(d.data()?['situacionTitulo']);
         final mapa = d.data()?['mapa'];
         _mapaExacto = mapa is Map && mapa['exacta'] == true;
         _documentosLeidos = true;
@@ -348,6 +352,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                   ]
                 : null,
             mapaExacto: _documentosLeidos ? _mapaExacto : null,
+            situacionTitulo: _documentosLeidos ? _titulo : null,
             mejoras: _documentosLeidos
                 ? [
                     for (final (c, _) in AvisoExtras.mejoras)
@@ -753,6 +758,24 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
             _chip(n, _mejoras.contains(c), (_) => tocar(_mejoras, c)),
         ],
       ),
+      // AF-169 (02/12/2026): situación del título (una sola o ninguna).
+      const Text('Situación del título',
+          style: TextStyle(
+              fontWeight: FontWeight.w700, color: AgroTema.pizarra)),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (c, n) in AvisoExtras.titulos)
+            _chip(n, _titulo == c, (_) => setState(() {
+                  _documentosLeidos = true;
+                  _titulo = _titulo == c ? '' : c;
+                })),
+        ],
+      ),
+      if (_titulo.isNotEmpty)
+        Text(AvisoExtras.explicacionTitulo(_titulo),
+            style: const TextStyle(fontSize: 12, color: AgroTema.pizarraSuave)),
       const Text(
         'Tocá lo que corresponda. Se ve en el aviso del Mercado.',
         style: TextStyle(fontSize: 12, color: AgroTema.pizarraSuave),

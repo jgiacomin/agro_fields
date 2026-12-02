@@ -319,6 +319,43 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
                     ],
                   ),
                 ],
+                // AF-169 (02/12/2026): situación del título declarada.
+                if (activo.situacionTitulo.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AgroTema.borde),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                            'Título: ${AvisoExtras.nombre(activo.situacionTitulo)}',
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AgroTema.pizarra)),
+                        const SizedBox(height: 4),
+                        Text(
+                            AvisoExtras.explicacionTitulo(
+                                activo.situacionTitulo),
+                            style: const TextStyle(
+                                fontSize: 13, color: AgroTema.pizarra)),
+                        const SizedBox(height: 4),
+                        const Text(
+                            'Es lo que declara quien publica. Pedí el papel '
+                            'en "Documentos y datos" y consultá con un '
+                            'escribano.',
+                            style: TextStyle(
+                                fontSize: 12, color: AgroTema.pizarraSuave)),
+                      ],
+                    ),
+                  ),
+                ],
                 // GAP-MERC-01 H (25/11/2026): fecha de publicación.
                 if (publicado) ...[
                   const SizedBox(height: 4),

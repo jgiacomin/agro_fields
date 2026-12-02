@@ -3998,3 +3998,10 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ Matriz al día con main y columna "¿Cuándo?"; MIGRACION_SQL al día; mensajes para Fundadores y manual corto.
 
 **Pendiente antes del ~15/12:** Play Console (cuenta personal) y prueba cerrada con 12+ testers durante 14 días; AF-139 plan de emergencia, AF-126 carga animal, AF-169 situación del título, página web simple (AF-156), AF-147 importar Excel y AF-153 moderación si llegan; prueba en Android; copia Word del Concepto. 🟢 Marzo: entrar con teléfono.
+
+## Situación del título (AF-169) y Play Console — Estado (02/12/2026)
+
+✅ **AF-169 Situación del título** — rama `af-169-situacion-titulo`, probada en Chrome (elegir, ver en la ficha y filtrar "Solo escriturados"); reglas 401/401 publicadas; flutter test 361 + 2 conocidas.
+✅ **Cuenta de Google Play Console (personal)** creada; pendiente que Google apruebe la identidad y verificar los teléfonos por SMS.
+
+**Pendiente antes del ~15/12:** verificar teléfonos en Play Console; preparar la versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-139 plan de emergencia, AF-126 carga animal, página web simple (AF-156), AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. Antes de cobrar: pasar la cuenta a "comerciante".

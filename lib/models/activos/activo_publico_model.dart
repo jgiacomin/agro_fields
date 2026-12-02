@@ -26,8 +26,38 @@ class AvisoExtras {
     ('silos', 'Silos'),
   ];
 
+  /// AF-169 (02/12/2026): situación del título que declara quien publica
+  /// (se elige una sola o ninguna). Las mismas claves están en
+  /// firestore.rules. La explicación es orientativa: Agro Fields informa,
+  /// no garantiza.
+  static const titulos = [
+    ('escriturado', 'Escriturado'),
+    ('adjudicado', 'Adjudicado'),
+    ('sucesion', 'En sucesión'),
+    ('posesion', 'Solo posesión'),
+  ];
+
+  static String explicacionTitulo(String clave) {
+    switch (clave) {
+      case 'escriturado':
+        return 'Tiene escritura a nombre de quien vende.';
+      case 'adjudicado':
+        return 'El campo fue adjudicado (por ejemplo, por una colonización '
+            'o el Estado) y la escritura todavía no está hecha.';
+      case 'sucesion':
+        return 'El dueño falleció y la herencia está en trámite.';
+      case 'posesion':
+        return 'Se ocupa el campo, pero no hay título a nombre de quien vende.';
+    }
+    return '';
+  }
+
+  /// Lee la situación guardada: solo una clave conocida, o vacío.
+  static String leerTitulo(dynamic valor) =>
+      titulos.any((t) => t.$1 == valor) ? valor as String : '';
+
   static String nombre(String clave) {
-    for (final (c, n) in [...condiciones, ...mejoras]) {
+    for (final (c, n) in [...condiciones, ...mejoras, ...titulos]) {
       if (c == clave) return n;
     }
     return clave;
@@ -127,6 +157,10 @@ class ActivoPublico {
   /// MERC-3D: mejoras del campo (ver AvisoExtras.mejoras).
   final List<String> mejoras;
 
+  /// AF-169: situación del título declarada (ver AvisoExtras.titulos);
+  /// vacío = sin informar.
+  final String situacionTitulo;
+
   /// MERC-MAPA: centro del mapa del aviso (null = sin marcar). Si no es
   /// exacto, es el centro redondeado de la zona (ver MapaAviso).
   final double? mapaLat;
@@ -165,6 +199,7 @@ class ActivoPublico {
     this.documentos = const {},
     this.condiciones = const [],
     this.mejoras = const [],
+    this.situacionTitulo = '',
     this.mapaLat,
     this.mapaLng,
     this.mapaExacto = false,
@@ -183,6 +218,7 @@ class ActivoPublico {
       Map<String, String> documentos = const {},
       List<String> condiciones = const [],
       List<String> mejoras = const [],
+      String situacionTitulo = '',
       bool mapaExacto = false}) {
     final u = activo.ubicacion;
     final conMapa = u.tieneCoordenadas;
@@ -216,6 +252,7 @@ class ActivoPublico {
       documentos: DocumentoMercado.leer(documentos),
       condiciones: AvisoExtras.leer(condiciones, AvisoExtras.condiciones),
       mejoras: AvisoExtras.leer(mejoras, AvisoExtras.mejoras),
+      situacionTitulo: AvisoExtras.leerTitulo(situacionTitulo),
       mapaLat: !conMapa
           ? null
           : mapaExacto
@@ -264,6 +301,7 @@ class ActivoPublico {
       condiciones:
           AvisoExtras.leer(map['condiciones'], AvisoExtras.condiciones),
       mejoras: AvisoExtras.leer(map['mejoras'], AvisoExtras.mejoras),
+      situacionTitulo: AvisoExtras.leerTitulo(map['situacionTitulo']),
       mapaLat: _mapa(map['mapa'], 'lat'),
       mapaLng: _mapa(map['mapa'], 'lng'),
       mapaExacto: map['mapa'] is Map && map['mapa']['exacta'] == true,
@@ -301,6 +339,7 @@ class ActivoPublico {
       if (documentos.isNotEmpty) 'documentos': documentos,
       if (condiciones.isNotEmpty) 'condiciones': condiciones,
       if (mejoras.isNotEmpty) 'mejoras': mejoras,
+      if (situacionTitulo.isNotEmpty) 'situacionTitulo': situacionTitulo,
       if (tieneMapa)
         'mapa': {'lat': mapaLat, 'lng': mapaLng, 'exacta': mapaExacto},
     };

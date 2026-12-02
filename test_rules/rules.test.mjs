@@ -2823,6 +2823,25 @@ test('MJ-02. Condiciones o mejoras inventadas, o que no son lista [PROHIBIDO]', 
   await assertFails(updateDoc(ref, { condiciones: { negociable: true } }));
 });
 
+// ------------------------- AF-169 SITUACIÓN DEL TÍTULO (02/12/2026) -------------------------
+test('TIT-01. El aviso lleva la situación del título de la lista [PERMITIDO]', async () => {
+  await assertSucceeds(publicarComoLaApp(DUENO));
+  const ref = doc(como(DUENO), 'activos_publicos/a1');
+  for (const t of ['escriturado', 'adjudicado', 'sucesion', 'posesion']) {
+    await assertSucceeds(updateDoc(ref, { situacionTitulo: t }));
+  }
+  await assertSucceeds(updateDoc(ref, { situacionTitulo: deleteField() }));
+});
+
+test('TIT-02. Situación inventada, vacía o que no es texto [PROHIBIDO]', async () => {
+  await publicarComoLaApp(DUENO);
+  const ref = doc(como(DUENO), 'activos_publicos/a1');
+  await assertFails(updateDoc(ref, { situacionTitulo: 'garantizado' }));
+  await assertFails(updateDoc(ref, { situacionTitulo: '' }));
+  await assertFails(updateDoc(ref, { situacionTitulo: ['escriturado'] }));
+  await assertFails(updateDoc(ref, { situacionTitulo: true }));
+});
+
 // ------------------------- MERC-MAPA (01/12/2026) -------------------------
 test('MAP-01. El aviso lleva el mapa (zona o exacto) [PERMITIDO]', async () => {
   await assertSucceeds(publicarComoLaApp(DUENO));

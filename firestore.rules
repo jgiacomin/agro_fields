@@ -399,7 +399,7 @@ service cloud.firestore {
           'estadoPublicacion', 'visible', 'ultimaActualizacion',
           'motivoRevision', 'ofertas', 'fotos',
           'bajoDePrecio', 'ultimoCambioPor', 'hectareas', 'documentos',
-          'condiciones', 'mejoras', 'mapa'])
+          'condiciones', 'mejoras', 'mapa', 'situacionTitulo'])
         && (d.get('mapa', null) == null || mapaAvisoValido(d.mapa))
         && d.get('bajoDePrecio', false) is bool
         && documentosValidos(d.get('documentos', {}))
@@ -413,6 +413,9 @@ service cloud.firestore {
         && d.get('mejoras', []).size() <= 9
         && d.get('mejoras', []).hasOnly(['casco', 'galpones', 'agua',
              'maquinaria', 'luz', 'pista', 'alambrados', 'corrales', 'silos'])
+        // AF-169 (02/12/2026): situación del título, una de esta lista.
+        && (d.get('situacionTitulo', null) == null
+            || d.situacionTitulo in ['escriturado', 'adjudicado', 'sucesion', 'posesion'])
         && hectareasValidas(d.get('hectareas', {}))
         && d.get('ultimoCambioPor', '') is string
         && ofertasValidas(d)
