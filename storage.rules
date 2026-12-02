@@ -121,9 +121,11 @@ service firebase.storage {
     match /activos/{activoId}/publico/{archivo=**} {
       // Antes: cualquier usuario logueado. Ahora: el dueño y quien cargó el
       // campo siempre; los demás, solo si está aprobado en el Mercado.
+      // AF-172 (02/12/2026): las fotos de un aviso publicado se ven sin
+      // iniciar sesión (página pública). Las de avisos sin publicar, no.
       allow read: if esAdmin()
         || puedeActivo(activoId)
-        || (logueado() && publicadoEnMercado(activoId));
+        || publicadoEnMercado(activoId);
 
       allow create: if (esAdmin() || puedeActivo(activoId))
         && esImagen() && pesaMenosDe(10);

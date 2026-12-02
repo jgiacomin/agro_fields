@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agro Fields</title>
+<meta name="description" content="Agro Fields: la información de tu campo ordenada, trazable y en un solo lugar. Gestión del campo, documentos y un Mercado de campos con confianza.">
+<link rel="icon" href="img/logo_agro_fields.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida y clara, como hablarle a un productor en la tranquera.
+   IDEA: un lote visto desde el camino al atardecer: surcos que llevan la vista al sol.
+   PICTURE: la foto del campo a pleno ancho con el logo y los surcos dibujados.
+   COLOUR and TYPE: terracota de la marca, pizarra para el texto, verde solo para lo que crece; Archivo + Source Sans 3.
+   LAYOUT: menú fijo, portada a pleno ancho, bandas de color que alternan, pie oscuro. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffaf3,#161b20);--ink:light-dark(#2f3b46,#eef1f3);--soft:light-dark(#5e6a74,#a9b4bc);
+  --terra:#d96a2b;--terra2:#c2541f;--pale:light-dark(#fbe4d3,#3a2a20);--card:light-dark(#ffffff,#1f262d);
+  --line:light-dark(#ecdcc6,#2f3943);--verde:light-dark(#2e6b4f,#7fc3a0);--night:#1d252c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:21px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;
+  font:700 17px Archivo,sans-serif;text-decoration:none;border:2px solid transparent;transition:background .2s,transform .2s}
+.btn:focus-visible,a:focus-visible{outline:3px solid #ffb27a;outline-offset:3px}
+.btn-main{background:var(--terra);color:#fff}.btn-main:hover{background:var(--terra2)}
+.btn-ghost{border-color:#ffffffb0;color:#fff}.btn-ghost:hover{background:#ffffff1f}
+/* menú */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+.nav{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px Archivo,sans-serif;flex:none}
+.marca img{width:40px;height:40px;border-radius:10px}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;color:#e6ebef}
+.links a:hover{background:#ffffff14;color:#fff}
+.nav .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
+#abrir{display:none;margin-left:auto;background:none;border:0;color:#fff;font:700 15px Archivo;min-height:44px;padding:0 12px;cursor:pointer}
+/* portada */
+.hero{position:relative;color:#fff;min-height:min(86vh,720px);display:grid;align-items:end;
+  background:linear-gradient(180deg,#1d252c66 0%,#1d252c22 35%,#1d252cd9 88%),url(img/encabezado_campo.jpg) 70% 60%/cover no-repeat}
+.hero .wrap{width:100%;padding:0 max(5vw,16px) clamp(40px,7vw,80px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;max-width:13ch;text-shadow:0 2px 24px #0007}
+.lema{margin-top:18px;font-size:clamp(17px,1.6vw,20px);max-width:44ch;color:#f4ede4}
+.acciones{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.sello{width:clamp(110px,14vw,170px);border-radius:28px;box-shadow:0 18px 50px #0008;transform:rotate(-4deg)}
+/* qué es */
+.que{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.que p{font-size:19px;color:var(--soft);margin-top:18px}
+.puntos{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.puntos li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--terra)}
+.ico svg{width:22px;height:22px}
+.puntos b{display:block;font-family:Archivo;font-size:17px}
+.puntos span{color:var(--soft);font-size:15px}
+/* para quién */
+.quien{background:var(--pale)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.tarjeta{background:var(--card);border-radius:20px;padding:26px;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.tarjeta ul{margin:4px 0 0;padding-left:20px;color:var(--soft)}
+.tarjeta li{margin:6px 0}
+.tarjeta .ico{width:52px;height:52px}
+/* cómo funciona */
+.pasos{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:p}
+.pasos li{counter-increment:p;border-top:4px solid var(--terra);padding-top:16px}
+.pasos li::before{content:counter(p);font:800 40px Archivo;color:var(--terra);display:block;line-height:1}
+.pasos b{display:block;font-family:Archivo;font-size:19px;margin:8px 0 4px}
+.pasos span{color:var(--soft)}
+/* mercado */
+.mercado{background:var(--night);color:#eef1f3}
+.mercado .que p{color:#c2ccd3}
+.surcos{width:100%;height:auto;border-radius:22px;display:block}
+/* AF-172: campos publicados */
+.avisos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.aviso{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .2s}
+.aviso:hover{transform:translateY(-3px)}
+.aviso .foto{aspect-ratio:16/10;background:var(--pale) center/cover no-repeat;position:relative}
+/* Sin foto: el dibujo de los surcos y el sol (como en la sección Mercado). */
+.foto.sin{background-position:center;background-size:cover;background-repeat:no-repeat;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232a3640'/><stop offset='1' stop-color='%23e9873f'/></linearGradient><radialGradient id='s'><stop offset='0' stop-color='%23fff4d6'/><stop offset='.45' stop-color='%23ffc062'/><stop offset='1' stop-color='%23ffc062' stop-opacity='0'/></radialGradient></defs><rect width='480' height='300' fill='url(%23c)'/><circle cx='240' cy='150' r='110' fill='url(%23s)'/><circle cx='240' cy='152' r='30' fill='%23fff1cf'/><path d='M0 158 Q120 136 240 152 T480 146 V300 H0Z' fill='%233b2a1f'/><g fill='%23d99a3a'><path d='M240 156 L120 300 H150Z'/><path d='M240 156 L190 300 H214Z'/><path d='M240 156 L266 300 H290Z'/><path d='M240 156 L330 300 H360Z'/><path d='M240 156 L40 300 H76Z'/><path d='M240 156 L410 300 H446Z'/></g></svg>")}
+.aviso .op{position:absolute;left:12px;bottom:12px;background:var(--terra);color:#fff;font:700 14px Archivo,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.aviso .cuerpo{padding:16px;display:grid;gap:4px}
+.aviso .nombre{font:700 19px Archivo,sans-serif}
+.aviso .datos{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:15px}
+.aviso .datos span:last-child{white-space:nowrap}
+.vacio{margin-top:24px;color:var(--soft)}
+.mas{margin-top:28px;display:flex;justify-content:center}
+/* AF-172: ficha pública del campo (ventana sobre la página) */
+dialog.ficha{border:0;padding:0;border-radius:22px;width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0009}
+dialog.ficha::backdrop{background:#1d252cb3}
+.ficha .cab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ficha .cab h3{font-size:22px}
+.cerrar{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.ficha .contenido{padding:18px;display:grid;gap:18px}
+.galeria{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px}
+.galeria img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:cover;scroll-snap-align:start;border-radius:16px}
+.galeria .vaciafoto{flex:0 0 100%;aspect-ratio:16/10;border-radius:16px}
+.precio{font:800 24px Archivo,sans-serif;color:var(--terra)}
+.lugar{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--pale);color:var(--terra2);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.chip.v{background:light-dark(#e4efe8,#20352b);color:var(--verde)}
+.bloque{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.bloque h4{margin:0 0 8px;font:700 17px Archivo,sans-serif}
+.has{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.has div{text-align:center}.has b{display:block;font:800 20px Archivo;color:var(--ink)}.has span{font-size:13px;color:var(--soft)}
+.nota{font-size:13px;color:var(--soft);margin-top:6px}
+#mapa{height:240px;border-radius:14px}
+.ficha .pie-ficha{position:sticky;bottom:0;padding:14px 18px;background:var(--bg);border-top:1px solid var(--line)}
+.ficha .pie-ficha .btn{width:100%}
+@media(max-width:600px){.has{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* principios */
+.principios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.principio{padding:22px;border-left:4px solid var(--verde);background:var(--card);border-radius:0 16px 16px 0}
+.principio p{color:var(--soft);margin-top:8px}
+/* inspiraciones */
+.inspira{background:linear-gradient(0deg,#1d252ce6,#1d252ce6),url(img/fondo_campo.jpg) center/cover;color:#fff}
+.citas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+blockquote{margin:0;padding:24px;border-radius:18px;background:#ffffff10;border:1px solid #ffffff26}
+blockquote p{font:700 23px/1.25 Archivo,sans-serif;font-style:italic}
+blockquote footer{margin-top:12px;color:#ffcfa8;font-size:15px}
+/* fundadores */
+.fundador{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--card);border:2px solid var(--terra);border-radius:24px;padding:clamp(24px,4vw,48px)}
+.fundador p{color:var(--soft);margin-top:12px}
+.mail{margin-top:10px;font-size:15px;color:var(--soft)}
+/* pie */
+footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
+.pie .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+.pie small{display:block;max-width:60ch}
+.pie a{color:#fff}
+@media(max-width:900px){
+  .avisos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tres,.citas{grid-template-columns:minmax(0,1fr)}
+  .pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .que,.fundador{grid-template-columns:minmax(0,1fr)}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--night);flex-direction:column;padding:8px max(5vw,16px) 16px}
+  .links.abierto{display:flex}
+  #abrir{display:block}
+  .nav .btn{display:none}
+}
+@media(max-width:600px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .sello{order:-1;width:96px}
+  .pasos,.principios,.avisos{grid-template-columns:minmax(0,1fr)}
+  .acciones .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.aviso{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav" aria-label="Principal">
+    <a class="marca" href="#inicio"><img src="img/logo_agro_fields.png" alt="">Agro Fields</a>
+    <button id="abrir" aria-expanded="false" aria-controls="menu">Menú</button>
+    <div class="links" id="menu">
+      <a href="#que-es">¿Qué es?</a>
+      <a href="#para-quien">Para quién</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#mercado">Mercado</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
+  </nav>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>El campo también tiene futuro</h1>
+        <p class="lema">Conectar con confianza. Crecer con datos. Resolver con inteligencia. Simplificar la burocracia.</p>
+        <div class="acciones">
+          <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
+          <a class="btn btn-ghost" href="#contacto">Sumate como Fundador</a>
+        </div>
+      </div>
+      <img class="sello" src="img/logo_agro_fields.png" alt="Logo de Agro Fields: un sol saliendo detrás de un engranaje sobre surcos">
+    </div>
+  </section>
+
+  <section class="band" id="que-es">
+    <div class="wrap que">
+      <div>
+        <h2>Toda la información de tu campo, ordenada y en un solo lugar</h2>
+        <p>Agro Fields es una herramienta pensada para la gente del campo. Junta lo que hoy está disperso en papeles, mensajes y planillas: lo que producís, lo que gastás, tus documentos y la historia de cada lote. Cada dato dice quién lo cargó y cuándo, para que puedas decidir con confianza.</p>
+        <p>Es sencilla, de pocos pasos, y funciona aunque no tengas señal en el campo.</p>
+      </div>
+      <ul class="puntos">
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 16l4-6 4 3 4-7"/></svg></span><div><b>Gestión del campo</b><span>Rodeos, cultivos, stock, gastos y traslados.</span></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><div><b>Documentos con aviso</b><span>Escrituras, permisos y certificaciones, con aviso antes de que venzan.</span></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/></svg></span><div><b>Mercado de campos</b><span>Venta, alquiler y arrendamiento con datos ordenados.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band quien" id="para-quien">
+    <div class="wrap">
+      <h2>Para quién es</h2>
+      <div class="tres">
+        <article class="tarjeta">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg></span>
+          <h3>Dueños y productores</h3>
+          <ul>
+            <li>Lotes, rodeos y cultivos con sus movimientos</li>
+            <li>Stock de insumos, gastos del mes y traslados</li>
+            <li>Registro de emergencias e historia del territorio</li>
+            <li>Invitás a tu encargado o agrónomo con su mail</li>
+          </ul>
+        </article>
+        <article class="tarjeta">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 11h6"/></svg></span>
+          <h3>Inmobiliarias y brokers</h3>
+          <ul>
+            <li>Publicás un campo en pocos pasos, con fotos y precio</li>
+            <li>Zona aproximada en el mapa, sin mostrar el punto exacto</li>
+            <li>Documentos "a pedido": los compartís solo con quien los pide</li>
+            <li>Consultas y chat con los interesados</li>
+          </ul>
+        </article>
+        <article class="tarjeta">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+          <h3>Profesionales del agro</h3>
+          <ul>
+            <li>Agrónomos, veterinarios y técnicos invitados por el dueño</li>
+            <li>Registrás visitas y recomendaciones con fecha</li>
+            <li>Todo queda en la historia del campo, con tu nombre</li>
+            <li>Atendés varios campos desde la misma app</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="como-funciona">
+    <div class="wrap">
+      <h2>Cómo funciona</h2>
+      <ol class="pasos">
+        <li><b>Entrás con Google</b><span>Sin contraseñas nuevas, desde el celular o la compu.</span></li>
+        <li><b>Cargás tu campo</b><span>Nombre, lugar, hectáreas y qué hacés. Lo demás, después.</span></li>
+        <li><b>Seguís los primeros pasos</b><span>Mapa, documentos, suelo, lotes y animales o cultivos.</span></li>
+        <li><b>Sumás a tu gente</b><span>Encargados y profesionales, cada uno con lo suyo.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band mercado" id="mercado">
+    <div class="wrap que">
+      <div>
+        <h2>Un Mercado de campos que conecta con confianza</h2>
+        <p>Cada campo es un solo aviso, con su precio, sus fotos, las mejoras y la situación del título. Quien busca ve la zona en el mapa y pide los papeles que necesita; quien publica decide qué compartir y con quién.</p>
+        <p>Agro Fields no fija precios ni cobra comisiones: conecta a las partes. La decisión y el acuerdo son de ellas.</p>
+        <div class="acciones"><a class="btn btn-main" href="#campos">Ver campos publicados</a></div>
+      </div>
+      <svg class="surcos" viewBox="0 0 480 320" role="img" aria-label="Dibujo de surcos que llevan a un sol en el horizonte">
+        <defs>
+          <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3640"/><stop offset="1" stop-color="#e9873f"/></linearGradient>
+          <radialGradient id="sol"><stop offset="0" stop-color="#fff4d6"/><stop offset=".45" stop-color="#ffc062"/><stop offset="1" stop-color="#ffc06200"/></radialGradient>
+        </defs>
+        <rect width="480" height="320" fill="url(#cielo)"/>
+        <circle cx="240" cy="168" r="120" fill="url(#sol)"/>
+        <circle cx="240" cy="170" r="34" fill="#fff1cf"/>
+        <path d="M0 176 Q120 150 240 168 T480 160 V320 H0Z" fill="#3b2a1f"/>
+        <g id="s" fill="#d99a3a">
+          <path d="M240 172 L120 320 H150Z"/><path d="M240 172 L190 320 H214Z"/><path d="M240 172 L266 320 H290Z"/><path d="M240 172 L330 320 H360Z"/>
+          <path d="M240 172 L40 320 H76Z"/><path d="M240 172 L410 320 H446Z"/>
+        </g>
+        <path d="M0 176 Q120 150 240 168 T480 160" fill="none" stroke="#f5b25c" stroke-width="2" opacity=".7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- AF-172 (02/12/2026): últimos avisos publicados (se ven sin entrar). -->
+  <section class="band" id="campos">
+    <div class="wrap">
+      <h2>Campos en el Mercado</h2>
+      <p class="vacio" id="estado">Cargando los últimos campos publicados…</p>
+      <div class="avisos" id="avisos"></div>
+      <div class="mas"><a class="btn btn-main" href="/app/">Ver todos y consultar</a></div>
+    </div>
+  </section>
+
+  <section class="band" id="principios">
+    <div class="wrap">
+      <h2>En qué creemos</h2>
+      <div class="principios">
+        <div class="principio"><h3>El productor en el centro</h3><p>Las personas como prioridad y la familia rural, los trabajadores y los técnicos alrededor. La tecnología es una herramienta, nunca un fin.</p></div>
+        <div class="principio"><h3>Tus datos son tuyos</h3><p>Privacidad primero: solo vos y quienes invitás ven tu información. En el Mercado se muestra el resumen que elegís publicar.</p></div>
+        <div class="principio"><h3>Confianza con datos trazables</h3><p>Cada dato dice quién lo cargó, cuándo y si está declarado, con documento o verificado. Agro Fields informa y conecta; no certifica ni garantiza.</p></div>
+        <div class="principio"><h3>Menos burocracia</h3><p>Pocos pasos, lenguaje simple y que funcione en el campo, aunque no haya señal.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band inspira" id="inspiraciones">
+    <div class="wrap">
+      <h2>Lo que nos inspira</h2>
+      <div class="citas">
+        <blockquote><p>«Labor omnia vicit improbus»</p><footer>El trabajo tenaz todo lo vence. Virgilio, Geórgicas I, 145</footer></blockquote>
+        <blockquote><p>«Todo empezó con alguien trabajando la tierra»</p><footer>No solo contás tu historia, sino la de un pueblo</footer></blockquote>
+        <blockquote><p>«Ex fructibus eorum cognoscetis eos»</p><footer>Por sus frutos los conoceréis. Mt 7,20 (Vulgata)</footer></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="contacto">
+    <div class="wrap fundador">
+      <div>
+        <h2>Sumate como Fundador</h2>
+        <p>Estamos armando el primer grupo de prueba con productores, inmobiliarias y profesionales de Argentina y Paraguay. La prueba es gratis y tu opinión nos ayuda a mejorar la app.</p>
+        <p>Escribinos con tu nombre, qué hacés y el Gmail que usás en tu celular Android.</p>
+      </div>
+      <div>
+        <a class="btn btn-main" style="width:100%" href="mailto:giacojavier07@gmail.com?subject=Quiero%20sumarme%20como%20Fundador%20de%20Agro%20Fields">Escribinos por mail</a>
+        <p class="mail">giacojavier07@gmail.com</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="ficha" id="ficha" aria-labelledby="fichaNombre">
+  <div class="cab"><h3 id="fichaNombre">Campo</h3><button class="cerrar" id="fichaCerrar" aria-label="Cerrar">×</button></div>
+  <div class="contenido" id="fichaContenido"></div>
+  <div class="pie-ficha"><a class="btn btn-main" href="/app/">Consultar en la app</a><p class="nota" style="text-align:center">Para consultar, chatear o pedir papeles, entrás con tu cuenta de Google.</p></div>
+</dialog>
+
+<footer class="pie">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="img/logo_agro_fields.png" alt="">Agro Fields</a>
+    <small>Los términos de uso y la política de privacidad se aceptan al ingresar a la app. Agro Fields no es garante: conecta confianza; la decisión y el riesgo son de las partes.</small>
+    <a href="/app/">Acceso a Agro Fields</a>
+  </div>
+</footer>
+
+<script>
+{
+  const b = document.getElementById('abrir'), m = document.getElementById('menu');
+  b.addEventListener('click', () => {
+    const abierto = m.classList.toggle('abierto');
+    b.setAttribute('aria-expanded', abierto);
+  });
+  for (const a of m.querySelectorAll('a')) a.addEventListener('click', () => {
+    m.classList.remove('abierto'); b.setAttribute('aria-expanded', 'false');
+  });
+}
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+// AF-172: lee los avisos PUBLICADOS del Mercado sin iniciar sesión.
+// Solo datos públicos del aviso; consultar o chatear se hace en la app.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, query, where, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getStorage, ref, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+// Mismas claves y textos que la app (AvisoExtras, MERC-3D y AF-169).
+const CONDICIONES = { negociable: 'Se escucha oferta', financiacion: 'Acepta financiación', tranqueraCerrada: 'Venta a tranquera cerrada' };
+const MEJORAS = { casco: 'Casco', galpones: 'Galpones', agua: 'Perforaciones / agua', maquinaria: 'Maquinaria', luz: 'Luz', pista: 'Pista', alambrados: 'Alambrados', corrales: 'Corrales', silos: 'Silos' };
+const TITULOS = {
+  escriturado: ['Escriturado', 'Tiene escritura a nombre de quien vende.'],
+  adjudicado: ['Adjudicado', 'El campo fue adjudicado (por ejemplo, por una colonización o el Estado) y la escritura todavía no está hecha.'],
+  sucesion: ['En sucesión', 'El dueño falleció y la herencia está en trámite.'],
+  posesion: ['Solo posesión', 'Se ocupa el campo, pero no hay título a nombre de quien vende.'],
+};
+const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+
+const estado = document.getElementById('estado');
+const lista = document.getElementById('avisos');
+const operaciones = { venta: 'Venta', alquiler: 'Alquiler', arrendamiento: 'Arrendamiento' };
+const numero = (n) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n);
+const precio = (o) => {
+  if (o.precio == null) return 'Consultar precio';
+  const unidad = o.precioPor === 'hectarea' ? '/ha' : o.precioPor === 'hectarea_anio' ? '/ha/año' : '';
+  return `${o.moneda || 'USD'} ${numero(o.precio)}${unidad}`;
+};
+let storage = null;
+const fecha = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : 0;
+
+try {
+  const app = initializeApp({
+    apiKey: 'AIzaSyBzsJWyc3RyndnxeE9rvEMSksDpqQUZHx0',
+    authDomain: 'agro-conecta-887df.firebaseapp.com',
+    projectId: 'agro-conecta-887df',
+    storageBucket: 'agro-conecta-887df.firebasestorage.app',
+    appId: '1:305755168371:web:37a1c2085e7bef1ce41406',
+  });
+  const db = getFirestore(app);
+  storage = getStorage(app);
+  const q = query(collection(db, 'activos_publicos'),
+    where('estadoPublicacion', '==', 'publicado'), where('visible', '==', true), limit(30));
+  const snap = await getDocs(q);
+  const campos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => fecha(b.ultimaActualizacion) - fecha(a.ultimaActualizacion))
+    .slice(0, 6);
+
+  if (!campos.length) {
+    estado.textContent = 'Todavía no hay campos publicados. ¡Pronto vas a verlos acá!';
+  } else {
+    estado.remove();
+    for (const c of campos) {
+      const a = document.createElement('a');
+      a.className = 'aviso';
+      a.href = '#campos';
+      a.addEventListener('click', (ev) => { ev.preventDefault(); abrirFicha(c); });
+      const foto = document.createElement('div');
+      foto.className = 'foto sin';
+      const o = (Array.isArray(c.ofertas) && c.ofertas[0]) || null;
+      if (o) {
+        const op = document.createElement('span');
+        op.className = 'op';
+        op.textContent = `${operaciones[o.operacion] || 'Venta'} · ${precio(o)}`;
+        foto.appendChild(op);
+      }
+      const cuerpo = document.createElement('div');
+      cuerpo.className = 'cuerpo';
+      const nombre = document.createElement('span');
+      nombre.className = 'nombre';
+      nombre.textContent = String(c.nombre || 'Campo');
+      const datos = document.createElement('div');
+      datos.className = 'datos';
+      const lugar = document.createElement('span');
+      lugar.textContent = [c.localidad, c.provincia].filter(Boolean).join(', ');
+      const ha = document.createElement('span');
+      ha.textContent = c.superficie ? `${numero(c.superficie)} ha` : '';
+      datos.append(lugar, ha);
+      cuerpo.append(nombre, datos);
+      a.append(foto, cuerpo);
+      lista.appendChild(a);
+      const ruta = Array.isArray(c.fotos) ? c.fotos[0] : null;
+      if (typeof ruta === 'string' && ruta.startsWith(`activos/${c.id}/publico/`)) {
+        getDownloadURL(ref(storage, ruta))
+          .then((url) => { foto.classList.remove('sin'); foto.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`; })
+          .catch(() => {});
+      }
+    }
+  }
+} catch (e) {
+  estado.textContent = 'No se pudieron cargar los campos ahora. Podés verlos entrando a la app.';
+}
+
+// ---------- Ficha pública (AF-172) ----------
+function abrirFicha(c) {
+  const dlg = document.getElementById('ficha');
+  const cont = document.getElementById('fichaContenido');
+  document.getElementById('fichaNombre').textContent = String(c.nombre || 'Campo');
+  cont.replaceChildren();
+
+  // Fotos
+  const gal = el('div', 'galeria');
+  const rutas = (Array.isArray(c.fotos) ? c.fotos : []).filter((r) => typeof r === 'string' && r.startsWith(`activos/${c.id}/publico/`));
+  if (!rutas.length) gal.appendChild(el('div', 'vaciafoto foto sin'));
+  for (const r of rutas) {
+    const img = el('img'); img.alt = `Foto de ${c.nombre || 'el campo'}`; img.loading = 'lazy';
+    gal.appendChild(img);
+    getDownloadURL(ref(storage, r)).then((u) => { img.src = u; }).catch(() => img.remove());
+  }
+  cont.appendChild(gal);
+
+  // Operación, precio y lugar
+  const cab = el('div');
+  for (const o of (Array.isArray(c.ofertas) ? c.ofertas : [])) {
+    cab.appendChild(el('div', 'precio', `${operaciones[o.operacion] || 'Venta'} · ${precio(o)}`));
+  }
+  const lugar = [c.localidad, c.provincia, c.pais].filter(Boolean).join(', ');
+  cab.appendChild(el('div', 'lugar', `${lugar}${c.superficie ? ' · ' + numero(c.superficie) + ' ha' : ''}`));
+  cont.appendChild(cab);
+
+  // Condiciones
+  const cond = (Array.isArray(c.condiciones) ? c.condiciones : []).filter((k) => CONDICIONES[k]);
+  if (cond.length) { const ch = el('div', 'chips'); for (const k of cond) ch.appendChild(el('span', 'chip', CONDICIONES[k])); cont.appendChild(ch); }
+
+  // Descripción
+  if (c.descripcion) { const b = el('div', 'bloque'); b.append(el('h4', null, 'Descripción'), el('p', null, String(c.descripcion))); cont.appendChild(b); }
+
+  // Hectáreas
+  const h = c.hectareas || {};
+  const partes = [['limpias', 'Limpias'], ['agricolas', 'Agrícolas'], ['ganaderas', 'Ganaderas'], ['monte', 'Monte']].filter(([k]) => Number(h[k]) > 0);
+  if (partes.length) {
+    const b = el('div', 'bloque'); b.appendChild(el('h4', null, '¿Cómo están las hectáreas?'));
+    const g = el('div', 'has');
+    for (const [k, n] of partes) { const d = el('div'); d.append(el('b', null, numero(h[k])), el('span', null, n)); g.appendChild(d); }
+    b.append(g, el('p', 'nota', 'Dato declarado por quien publica.'));
+    cont.appendChild(b);
+  }
+
+  // Mejoras
+  const mej = (Array.isArray(c.mejoras) ? c.mejoras : []).filter((k) => MEJORAS[k]);
+  if (mej.length) {
+    const b = el('div', 'bloque'); b.appendChild(el('h4', null, 'Mejoras'));
+    const ch = el('div', 'chips'); for (const k of mej) ch.appendChild(el('span', 'chip v', '✓ ' + MEJORAS[k]));
+    b.appendChild(ch); cont.appendChild(b);
+  }
+
+  // Situación del título
+  const t = TITULOS[c.situacionTitulo];
+  if (t) {
+    const b = el('div', 'bloque');
+    b.append(el('h4', null, `Título: ${t[0]}`), el('p', null, t[1]),
+      el('p', 'nota', 'Es lo que declara quien publica. Pedí el papel en la app y consultá con un escribano.'));
+    cont.appendChild(b);
+  }
+
+  // Mapa (zona aproximada de 5 km, salvo que se haya elegido la ubicación exacta)
+  const m = c.mapa || {};
+  if (typeof m.lat === 'number' && typeof m.lng === 'number' && window.L) {
+    const b = el('div', 'bloque');
+    b.appendChild(el('h4', null, m.exacta ? 'Ubicación' : 'Zona aproximada'));
+    const div = el('div'); div.id = 'mapa'; b.appendChild(div);
+    if (!m.exacta) b.appendChild(el('p', 'nota', 'Se muestra un círculo de 5 km. La ubicación exacta se pide en la app.'));
+    cont.appendChild(b);
+    setTimeout(() => {
+      const mapa = L.map(div, { scrollWheelZoom: false }).setView([m.lat, m.lng], m.exacta ? 13 : 11);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(mapa);
+      if (m.exacta) L.marker([m.lat, m.lng]).addTo(mapa);
+      else L.circle([m.lat, m.lng], { radius: 5000, color: '#d96a2b', fillOpacity: 0.15 }).addTo(mapa);
+    }, 60);
+  }
+
+  cont.appendChild(el('p', 'nota', 'Agro Fields no fija precios ni cobra comisiones: conecta a las partes. La decisión y el acuerdo son de ustedes.'));
+  dlg.showModal();
+  cont.scrollTop = 0;
+}
+document.getElementById('fichaCerrar').addEventListener('click', () => document.getElementById('ficha').close());
+document.getElementById('ficha').addEventListener('click', (ev) => { if (ev.target.id === 'ficha') ev.currentTarget.close(); });
+</script>
+</body>
+</html>

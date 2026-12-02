@@ -493,21 +493,24 @@ service cloud.firestore {
     }
 
     match /activos_publicos/{activoId} {
+      // AF-172 (02/12/2026): los avisos PUBLICADOS y visibles se ven sin
+      // iniciar sesión (página pública agrofields.web.app). Son el resumen
+      // pensado para mostrarse: nada privado. Lo demás sigue cerrado.
       allow get: if esAdmin()
+        || (resource != null
+            && resource.data.estadoPublicacion == 'publicado'
+            && resource.data.visible == true)
         || (logueado()
             && (resource == null
-                || (resource.data.estadoPublicacion == 'publicado'
-                    && resource.data.visible == true)
                 || resource.data.propietarioId == request.auth.uid
                 // MERC-3A: quien maneja el campo ve su aviso aunque no esté
                 // publicado y todavía figure a nombre del broker.
                 || puedeActivo(activoId)));
 
       allow list: if esAdmin()
-        || (logueado()
-            && ((resource.data.estadoPublicacion == 'publicado'
-                 && resource.data.visible == true)
-                || resource.data.propietarioId == request.auth.uid));
+        || (resource.data.estadoPublicacion == 'publicado'
+            && resource.data.visible == true)
+        || (logueado() && resource.data.propietarioId == request.auth.uid);
 
       // El dueÃ±o solo puede pedir revisiÃ³n (nunca publicar directo).
       allow create: if esAdmin()

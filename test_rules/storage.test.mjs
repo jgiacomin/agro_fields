@@ -128,9 +128,23 @@ test('ST-04. Un tercero NO sube documentos a un campo ajeno [PROHIBIDO]', async 
   await assertFails(uploadBytes(ref(como(OTRO), RUTA_DOC), bytes(), PDF));
 });
 
-test('ST-05. Sin sesión no se lee nada [PROHIBIDO]', async () => {
+test('ST-05. Sin sesión no se lee nada privado [PROHIBIDO]', async () => {
   await cargarArchivo(RUTA_DOC);
   await assertFails(getMetadata(ref(sinSesion(), RUTA_DOC)));
+});
+
+// AF-172 (02/12/2026): página pública.
+test('ST-PUB-01. Sin sesión se ve la foto de un aviso publicado [PERMITIDO]', async () => {
+  await publicarEnMercado(true);
+  await cargarArchivo(RUTA_PUBLICA, { contentType: 'image/jpeg' });
+  await assertSucceeds(getMetadata(ref(sinSesion(), RUTA_PUBLICA)));
+});
+
+test('ST-PUB-02. Sin sesión NO se ve la foto de un aviso sin publicar, ni se sube [PROHIBIDO]', async () => {
+  await publicarEnMercado(false);
+  await cargarArchivo(RUTA_PUBLICA, { contentType: 'image/jpeg' });
+  await assertFails(getMetadata(ref(sinSesion(), RUTA_PUBLICA)));
+  await assertFails(uploadBytes(ref(sinSesion(), 'activos/a1/publico/nueva.jpg'), bytes(), { contentType: 'image/jpeg' }));
 });
 
 // ------------------------- AUTORIZACIONES (documentacion) -------------------------

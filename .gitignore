@@ -46,3 +46,6 @@ app.*.map.json
 
 # Firebase
 android/app/google-services.json
+
+# AF-156: copia armada de la app para la web (la genera publicar_web.ps1)
+/web_publica/app/

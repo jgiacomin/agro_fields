@@ -69,8 +69,34 @@ const como = (uid) => env.authenticatedContext(uid).firestore();
 const sinSesion = () => env.unauthenticatedContext().firestore();
 
 // ------------------------- 1. SIN SESIÓN -------------------------
-test('1. Sin iniciar sesión no se puede leer nada [PROHIBIDO]', async () => {
-  await assertFails(getDoc(doc(sinSesion(), 'activos_publicos/p1')));
+// AF-172 (02/12/2026): sin sesión solo se ven los avisos publicados del
+// Mercado (página pública). Todo lo demás sigue cerrado.
+test('1. Sin iniciar sesión no se lee nada privado [PROHIBIDO]', async () => {
+  await assertFails(getDoc(doc(sinSesion(), 'activos_agro/a1')));
+  await assertFails(getDoc(doc(sinSesion(), 'activos_publicos/p2')));
+  await assertFails(getDoc(doc(sinSesion(), 'usuarios/user1')));
+  await assertFails(getDoc(doc(sinSesion(), 'chats/c1')));
+});
+
+test('PUB-01. Sin sesión se ve un aviso publicado y la lista del Mercado [PERMITIDO]', async () => {
+  await assertSucceeds(getDoc(doc(sinSesion(), 'activos_publicos/p1')));
+  await assertSucceeds(getDocs(query(collection(sinSesion(), 'activos_publicos'),
+    where('estadoPublicacion', '==', 'publicado'), where('visible', '==', true))));
+});
+
+test('PUB-02. Sin sesión no se listan avisos sin filtrar ni pendientes [PROHIBIDO]', async () => {
+  await assertFails(getDocs(collection(sinSesion(), 'activos_publicos')));
+  await assertFails(getDocs(query(collection(sinSesion(), 'activos_publicos'),
+    where('estadoPublicacion', '==', 'pendienteRevision'))));
+  await assertFails(getDocs(query(collection(sinSesion(), 'activos_publicos'),
+    where('propietarioId', '==', DUENO))));
+});
+
+test('PUB-03. Sin sesión no se escribe nada en el Mercado [PROHIBIDO]', async () => {
+  await assertFails(setDoc(doc(sinSesion(), 'activos_publicos/p9'),
+    { propietarioId: OTRO, estadoPublicacion: 'publicado', visible: true }));
+  await assertFails(updateDoc(doc(sinSesion(), 'activos_publicos/p1'), { visible: false }));
+  await assertFails(deleteDoc(doc(sinSesion(), 'activos_publicos/p1')));
 });
 
 // ------------------------- 2. USUARIOS Y ROL -------------------------
