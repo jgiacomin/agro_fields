@@ -1,6 +1,6 @@
 # Agro Fields V8 — Camino de migración a SQL (PostgreSQL)
 
-**Fecha:** 12/11/2026 · **Matriz:** AF-050 (separación de capas) y AF-051 (camino a SQL sin migrar antes de tiempo)
+**Fecha:** 12/11/2026 · **Actualizado:** 02/12/2026 (9 colecciones nuevas, 388 pruebas de reglas) · **Matriz:** AF-050 (separación de capas) y AF-051 (camino a SQL sin migrar antes de tiempo)
 
 > Decisión vigente (06/11/2026): seguimos con **Firebase**, con seguridad muy fuerte, y dejamos el sistema **preparado** para migrar a SQL **si crece**, después del lanzamiento. Este documento **no** pide migrar ahora: es el mapa para cuando haga falta.
 
@@ -14,7 +14,7 @@
 4. **Relaciones explícitas:** casi todo cuelga de un `activoAgroId` (o `activoId`), que en SQL es la clave foránea a `activos_agro`.
 5. **Eventos de solo agregar** (no se editan ni se borran): ideales para SQL y auditoría.
 6. **Los cálculos viven en la app** (existencias, rendimiento, coherencia de traslados, vigencia de documentos, control de operaciones): se mueven tal cual.
-7. **Cada regla de seguridad tiene su prueba** (224 en `test_rules`): son la lista de control para verificar que el servidor nuevo proteja igual.
+7. **Cada regla de seguridad tiene su prueba** (388 en `test_rules` al 02/12/2026): son la lista de control para verificar que el servidor nuevo proteja igual.
 
 ---
 
@@ -33,11 +33,11 @@
 | `movimientos_stock` | `movimientos_stock` | `movimiento_id` | `recurso_id`, `activo_agro_id` | Stock = suma de movimientos. |
 | `trabajos` | `trabajos` | `trabajo_id` | `activo_agro_id` | |
 | `oportunidades_agro` | `oportunidades_agro` | `oportunidad_id` | `activo_id` | Privada. |
-| `solicitudes_contacto` | `solicitudes_contacto` | `solicitud_id` | `activo_id`, usuarios | |
+| `solicitudes_contacto` | `solicitudes_contacto` | `solicitud_id` | `activo_id`, usuarios | Endurecida en GAP-SEG-02. |
 | `chats` / `mensajes` | `chats`, `mensajes` | `chat_id` / `mensaje_id` | `mensajes.chat_id` → chats | Subcolección → tabla hija. |
 | `campos` | `campos_legacy` | `campo_id` | — | Congelada, solo lectura (paso 5). Migrar como archivo histórico. |
-| `inversiones` | `inversiones` | `inversion_id` | usuarios | Pendiente de auditoría de seguridad. |
-| `publicaciones_inversion` | `publicaciones_inversion` | `publicacion_id` | — | Pendiente de auditoría de seguridad. |
+| `inversiones` | `inversiones` | `inversion_id` | usuarios | Congelada (GAP-SEG-01): solo escribe el admin; inversiones con porcentaje tendrán su propio GAP después del lanzamiento. |
+| `publicaciones_inversion` | `publicaciones_inversion` | `publicacion_id` | — | Congelada (GAP-SEG-01): solo escribe el admin. |
 | `autorizaciones_activos` | `autorizaciones` | `autorizacion_id` (nombre armado) | `activo_id`, `usuario_autorizado`, `quien_otorga` | En SQL, además: índice único (activo, usuario, permiso, ámbito). |
 | `intervenciones_profesionales` | `intervenciones_profesionales` | `intervencion_id` | `activo_agro_id`, `profesional_id` | Solo agregar. |
 | `movimientos` | `traslados` | `movimiento_id` | `activo_agro_id`, `destino_activo_id` (opcional) | Núcleo común de transporte, campo `actividad`. |
@@ -46,7 +46,16 @@
 | `eventos_productivos` | `eventos_productivos` | `evento_id` | `grupo_id`, `unidad_id`, `activo_agro_id` | Solo agregar (altas, bajas, siembra, cosecha…). |
 | `operaciones_protegidas` | `operaciones_protegidas` | `operacion_id` | `activo_agro_id` | Garantías → tabla hija. |
 | `eventos_operacion` | `eventos_operacion` | `evento_id` | `operacion_id` | Solo agregar. |
-| Storage (archivos) | almacenamiento de archivos + columna con la ruta | — | — | Los archivos no van a SQL: se guarda la ruta. |
+| `gastos` | `gastos` | `gasto_id` | `activo_agro_id`, `cargado_por` → usuarios | Economía (GAP-ECO-01). Solo agregar; cada gasto en su moneda. |
+| `cambios_territorio` | `cambios_territorio` | `cambio_id` | `activo_agro_id`, `cargado_por` → usuarios | Historia del territorio (AF-109). Solo agregar; correcciones con otro registro. |
+| `aceptaciones_legales` | `aceptaciones_legales` | `usuario_id` + `version` | `usuario_id` → usuarios | Términos (GAP-LEGAL-01). Índice único (usuario, versión). |
+| `solicitudes_baja` | `solicitudes_baja` | `usuario_id` | → usuarios | "Borrar mi cuenta": estado pendiente → completada por el admin. |
+| `planes_usuarios` | `planes_usuarios` | `usuario_id` | → usuarios | Plan de cada usuario (GAP-PLAN-01). Solo escribe el admin. |
+| `avisos_usuario` | `avisos_usuario` | `aviso_id` | `para`, `de` → usuarios; `activo_id` | Campanita (AF-145, MERC-3a/3b). Tipos de aviso permitidos → `CHECK`. |
+| `pedidos_documento` | `pedidos_documento` | `pedido_id` | `interesado_id`, `responsable_id` → usuarios; `activo_id` | "Pedir" en el Mercado (MERC-3c). Lo ven solo interesado, responsable y admin. |
+| `codigos_posesion` | `codigos_posesion` | `codigo` | `activo_id`, `creado_por` → usuarios | Tomar posesión (AF-038 F) y cambio de dueño (AF-165). Un solo uso; vence en 8 días como máximo. |
+| `publicadores_habilitados` | `publicadores_habilitados` | `usuario_id` | → usuarios | Brokers/dueños aprobados una vez por el admin (publican directo). Solo el admin crea o borra. |
+| Storage (archivos) | almacenamiento de archivos + columna con la ruta | — | — | Los archivos no van a SQL: se guarda la ruta. Incluye documentos, adjuntos y fotos del Mercado. |
 
 ---
 
@@ -71,9 +80,9 @@ Esto además permite el **historial unificado** (pendiente 🟡): una sola consu
 
 Hoy las reglas viven en Firebase (`firestore.rules`). En SQL **no hay reglas por documento**: hace falta un **servidor propio (API)** que haga los mismos controles antes de leer o escribir.
 
-* Cada función de las reglas (`puedeActivo`, `esDuenoActivo`, `tieneAutorizacion`, `puedeProduccion`, `puedeOperaciones`, `puedeMovimientos`…) pasa a ser una función del servidor.
+* Cada función de las reglas (`puedeActivo`, `esDuenoActivo`, `tieneAutorizacion`, `puedeProduccion`, `puedeOperaciones`, `puedeMovimientos`, `puedeEconomia`, `puedeTerritorio`…) pasa a ser una función del servidor.
 * Los controles de datos (cantidades > 0, estados permitidos, solo agregar, quién firma) pasan a validaciones del servidor y a restricciones de la base (`CHECK`, `NOT NULL`, claves foráneas).
-* **Las 224 pruebas de `test_rules` se reescriben contra el servidor nuevo.** Hasta que no den todas en verde, no se migra.
+* **Las 388 pruebas de `test_rules` (al 02/12/2026) se reescriben contra el servidor nuevo.** Hasta que no den todas en verde, no se migra.
 
 ---
 
@@ -81,7 +90,7 @@ Hoy las reglas viven en Firebase (`firestore.rules`). En SQL **no hay reglas por
 
 1. **Decidir con datos:** cantidad de usuarios, costo de Firebase, consultas que Firestore no resuelve bien.
 2. **Crear el esquema** (tablas, claves, índices) a partir de la sección 2 y 3.
-3. **Construir la API** con la seguridad de la sección 4 y pasar las 224 pruebas.
+3. **Construir la API** con la seguridad de la sección 4 y pasar las pruebas de `test_rules` (388 al 02/12/2026).
 4. **Escribir un servicio nuevo por módulo** que hable con la API (mismos métodos que hoy). Las pantallas no cambian.
 5. **Copiar los datos** de Firestore a SQL con un script, comparando cantidades por colección.
 6. **Período en paralelo:** leer de los dos lados y comparar.
