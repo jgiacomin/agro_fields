@@ -148,6 +148,63 @@ service cloud.firestore {
     }
 
     // -----------------------------------------------------------------
+    // AF-171 (02/12/2026): INVITAR POR MAIL O CÓDIGO
+    // El dueño deja una invitación (colección "invitaciones"); quien la
+    // acepta la marca como usada y recién ahí crea SUS permisos, con
+    // motivo "invitacion:<código>". Solo los permisos que eligió el dueño.
+    // -----------------------------------------------------------------
+    function permisosInvitacionValidos(d) {
+      return d.permisos is list
+        && d.permisos.size() >= 1
+        && d.permisos.size() <= 13
+        && (
+          (d.rol == 'profesional'
+           && d.permisos.hasOnly(['crear__expedienteProductivo']))
+          || (d.rol == 'encargado'
+           && d.permisos.hasOnly([
+                'ver__produccion', 'crear__produccion', 'modificar__produccion',
+                'ver__recursosInventario', 'crear__recursosInventario',
+                'modificar__recursosInventario',
+                'ver__economia', 'crear__economia',
+                'ver__movimientos', 'crear__movimientos', 'modificar__movimientos',
+                'ver__territorio', 'crear__territorio']))
+        );
+    }
+
+    // El mail lo comprueba Google (no se puede inventar).
+    function mailVerificado() {
+      return logueado()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') is string
+        && request.auth.token.get('email', '') != '';
+    }
+
+    function motivoDeInvitacion(d) {
+      return d.get('motivo', '') is string
+        && d.get('motivo', '').matches('^invitacion:[A-Z0-9]{8}$');
+    }
+
+    // La invitación del motivo la aceptó quien escribe, hace menos de una
+    // hora, y el permiso es uno de los que eligió el dueño (que lo sigue
+    // siendo).
+    function invitacionAceptada(d, autorizacionId) {
+      let inv = get(/databases/$(database)/documents/invitaciones/$(d.motivo.split(':')[1])).data;
+      return inv.get('usadoPor', '') == request.auth.uid
+        && request.time < inv.usadoEn + duration.value(1, 'h')
+        && inv.activoId == d.activoId
+        && inv.creadoPor == d.quienOtorga
+        && activoDe(d.activoId).propietarioId == inv.creadoPor
+        && d.rol == inv.rol
+        && (d.permiso + '__' + d.ambito.tipo) in inv.permisos
+        && d.estado == 'activa'
+        && d.get('puedeDelegar', false) == false
+        && d.get('fechaFin', null) == null
+        && d.ambito.get('referenciaId', null) == null
+        && autorizacionId == d.activoId + '__' + request.auth.uid + '__'
+             + d.permiso + '__' + d.ambito.tipo;
+    }
+
+    // -----------------------------------------------------------------
     // USUARIOS
     // Cada uno ve y edita solo lo suyo. El rol NO lo cambia la app.
     // -----------------------------------------------------------------
@@ -1079,7 +1136,13 @@ service cloud.firestore {
                   + request.resource.data.ambito.tipo + '__'
                   + request.resource.data.ambito.referenciaId)
           )
-        ));
+        )
+        // AF-171: quien aceptó una invitación crea sus propios permisos.
+        || (logueado()
+          && request.resource.data.autorizacionId == autorizacionId
+          && request.resource.data.usuarioAutorizado == request.auth.uid
+          && motivoDeInvitacion(request.resource.data)
+          && invitacionAceptada(request.resource.data, autorizacionId)));
 
       allow update: if esAdmin()
         || (
@@ -1101,10 +1164,69 @@ service cloud.firestore {
           && resource.data.quienOtorga != request.auth.uid
           && request.resource.data.estado == 'revocada'
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['estado', 'fechaFin']));
+               .hasOnly(['estado', 'fechaFin']))
+        // AF-171: si ya tenía ese permiso (por ejemplo, quitado), lo vuelve
+        // a activar SOLO con una invitación nueva del dueño.
+        || (logueado()
+          && resource.data.usuarioAutorizado == request.auth.uid
+          && request.resource.data.usuarioAutorizado == request.auth.uid
+          && resource.data.autorizacionId == request.resource.data.autorizacionId
+          && resource.data.activoId == request.resource.data.activoId
+          && resource.data.permiso == request.resource.data.permiso
+          && resource.data.ambito.tipo == request.resource.data.ambito.tipo
+          && resource.data.get('motivo', '') != request.resource.data.get('motivo', '')
+          && motivoDeInvitacion(request.resource.data)
+          && invitacionAceptada(request.resource.data, resource.data.autorizacionId));
 
       allow delete: if false;
     }
+
+    // -----------------------------------------------------------------
+    // INVITACIONES (AF-171, 02/12/2026)
+    // ID = código de 8 letras (el respaldo si el mail no sirve). Solo el
+    // dueño del campo la crea; sirve una vez y vence en 7 días. La lee
+    // quien conoce el código, el dueño que la hizo o la persona del mail
+    // (verificado por Google). Se acepta marcándola como usada.
+    // -----------------------------------------------------------------
+    match /invitaciones/{codigo} {
+      allow get: if logueado();
+      allow list: if logueado()
+        && (resource.data.creadoPor == request.auth.uid
+            || (mailVerificado()
+                && resource.data.email == request.auth.token.email.lower()));
+      allow create: if logueado()
+        && codigo.matches('^[A-Z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(
+             ['activoId', 'nombreCampo', 'creadoPor', 'rol', 'permisos',
+              'email', 'fecha', 'vence'])
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.activoId is string
+        && activoDe(request.resource.data.activoId).propietarioId == request.auth.uid
+        && request.resource.data.nombreCampo is string
+        && request.resource.data.nombreCampo.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email == request.resource.data.email.lower()
+        && (request.resource.data.email == ''
+            || request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'))
+        && request.resource.data.fecha is timestamp
+        && request.resource.data.vence is timestamp
+        && request.resource.data.vence <= request.time + duration.value(8, 'd')
+        && permisosInvitacionValidos(request.resource.data);
+      allow update: if logueado()
+        && resource.data.get('usadoPor', '') == ''
+        && resource.data.vence > request.time
+        && request.auth.uid != resource.data.creadoPor
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['usadoPor', 'usadoEn'])
+        && request.resource.data.usadoPor == request.auth.uid
+        && request.resource.data.usadoEn == request.time;
+      // El dueño la cancela mientras nadie la usó.
+      allow delete: if logueado()
+        && resource.data.creadoPor == request.auth.uid
+        && resource.data.get('usadoPor', '') == '';
+    }
+
     // -----------------------------------------------------------------
     // INTERVENCIONES PROFESIONALES (AF-093, GAP-PROF-01, 12/11/2026)
     // El profesional invitado (autorizacion ACTIVA "crear" en el ambito

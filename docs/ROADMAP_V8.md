@@ -3991,3 +3991,10 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ **3c documentos y datos a pedido (K y L)** — main f9e9d8e. ✅ **3d carga rápida, condiciones y mejoras (E)** — main 36692fe. ✅ **Mapa del aviso** (zona de 5 km o exacto; ubicación exacta a pedido). ✅ **AF-161 campanita del Mercado** (versión chica). ✅ **Casita para volver al Inicio**, **"Documentos pedidos" en el Menú**, **ficha del campo nueva** (4 botones grandes, "Para atender", Mercado) y **"Documentos y datos" compacto**. flutter test 354 + 2 conocidas; reglas 388/388 publicadas.
 
 **Pendiente antes del ~15/12:** cuenta de Google Play Console (personal) y prueba cerrada con 12+ testers durante 14 días. 🟡 "Pedírselo al dueño", escritura + admin (AF-153), pegar texto de un aviso, notificaciones al teléfono.
+
+## Invitar por mail (AF-171) — Estado (02/12/2026)
+
+✅ **Invitar encargados y profesionales por Gmail, con código del dueño de respaldo** — rama `af-171-invitar-mail`, probada en Chrome con dos cuentas (mail, código, código ya usado y sumar tareas); reglas 399/399 publicadas; flutter test 360 + 2 conocidas.
+✅ Matriz al día con main y columna "¿Cuándo?"; MIGRACION_SQL al día; mensajes para Fundadores y manual corto.
+
+**Pendiente antes del ~15/12:** Play Console (cuenta personal) y prueba cerrada con 12+ testers durante 14 días; AF-139 plan de emergencia, AF-126 carga animal, AF-169 situación del título, página web simple (AF-156), AF-147 importar Excel y AF-153 moderación si llegan; prueba en Android; copia Word del Concepto. 🟢 Marzo: entrar con teléfono.

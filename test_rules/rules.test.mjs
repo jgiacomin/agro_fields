@@ -13,7 +13,7 @@ import {
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc,
   addDoc, collection, getDocs, query, where, runTransaction, writeBatch,
-  deleteField,
+  deleteField, serverTimestamp,
 } from 'firebase/firestore';
 
 const ADMIN = 'RtUPcWdZHuQMNsDrza7firR2X2j1'; // tu UID
@@ -2861,3 +2861,153 @@ test('MAP-04. Al dejar de compartir, el punto se tiene que borrar [PERMITIDO / P
   await assertFails(updateDoc(ref, { estado: 'revocado', fechaRespuesta: new Date() }));
   await assertSucceeds(updateDoc(ref, { estado: 'revocado', punto: deleteField(), fechaRespuesta: new Date() }));
 });
+
+
+// ------------------------- INV. INVITAR POR MAIL O CÓDIGO (AF-171, 02/12/2026) -------------------------
+// El dueño deja una invitación (Gmail y/o código). Quien la acepta la marca
+// como usada y crea SUS permisos con motivo "invitacion:<código>".
+
+const MAIL_ENC = 'encargado@gmail.com';
+const conMail = (uid, email, verificado = true) =>
+  env.authenticatedContext(uid, { email, email_verified: verificado }).firestore();
+
+const PERMISOS_PROD = ['ver__produccion', 'crear__produccion', 'modificar__produccion'];
+
+const invitacionDe = (extra = {}) => ({
+  activoId: 'a1', nombreCampo: 'Campo de prueba', creadoPor: DUENO, rol: 'encargado',
+  permisos: PERMISOS_PROD, email: MAIL_ENC, fecha: new Date(), vence: enDias(7), ...extra,
+});
+
+const guardarInvitacion = (id, extra = {}) => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), `invitaciones/${id}`), invitacionDe(extra));
+});
+
+const permisoInvitado = (codigo, permiso, ambito, extra = {}) => autorizacionDe(permiso, ambito, {
+  fechaInicio: new Date(Date.now() - 60 * 1000), fechaOtorgamiento: new Date(),
+  motivo: `invitacion:${codigo}`, ...extra,
+});
+
+// Acepta: primero marca la invitación (hora del servidor), después crea un permiso.
+const aceptar = async (db, codigo, permiso = 'crear', ambito = 'produccion', extra = {}) => {
+  await updateDoc(doc(db, `invitaciones/${codigo}`), { usadoPor: extra.usuarioAutorizado ?? ENCARGADO, usadoEn: serverTimestamp() });
+  return setDoc(doc(db, 'autorizaciones_activos', idAut(permiso, ambito, extra.usuarioAutorizado ?? ENCARGADO, extra.activoId ?? 'a1')),
+    permisoInvitado(codigo, permiso, ambito, extra));
+};
+
+test('INV-01. El dueño invita por mail con un código de 8 letras [PERMITIDO]', async () => {
+  await assertSucceeds(setDoc(doc(como(DUENO), 'invitaciones/ABCD2345'), invitacionDe()));
+  await assertSucceeds(setDoc(doc(como(DUENO), 'invitaciones/SINMAIL2'), invitacionDe({ email: '' })));
+  await assertSucceeds(setDoc(doc(como(DUENO), 'invitaciones/PROFE234'),
+    invitacionDe({ rol: 'profesional', permisos: ['crear__expedienteProductivo'] })));
+});
+
+test('INV-02. Invitaciones truchas: no es el dueño, código raro, mail en mayúsculas, vence tarde [PROHIBIDO]', async () => {
+  await assertFails(setDoc(doc(como(BROKER), 'invitaciones/BROK2345'), invitacionDe({ creadoPor: BROKER })));
+  await assertFails(setDoc(doc(como(OTRO), 'invitaciones/OTRO2345'), invitacionDe({ creadoPor: OTRO })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/corto'), invitacionDe()));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/MAYU2345'), invitacionDe({ email: 'Encargado@Gmail.com' })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/MALM2345'), invitacionDe({ email: 'no-es-mail' })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/TARD2345'), invitacionDe({ vence: enDias(30) })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/EXTR2345'), invitacionDe({ usadoPor: ENCARGADO })));
+});
+
+test('INV-03. No se invita con permisos de más (cheques, documentos, otro rol) [PROHIBIDO]', async () => {
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/MASP2345'),
+    invitacionDe({ permisos: ['ver__produccion', 'crear__operaciones'] })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/PROF2345'),
+    invitacionDe({ rol: 'profesional', permisos: ['ver__produccion'] })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/ROLX2345'), invitacionDe({ rol: 'administrador' })));
+  await assertFails(setDoc(doc(como(DUENO), 'invitaciones/VACI2345'), invitacionDe({ permisos: [] })));
+});
+
+test('INV-04. La persona del mail (verificado) ve su invitación; otro mail no [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarInvitacion('VERM2345');
+  const q = (db, email) => getDocs(query(collection(db, 'invitaciones'), where('email', '==', email)));
+  await assertSucceeds(q(conMail(ENCARGADO, MAIL_ENC), MAIL_ENC));
+  await assertFails(q(conMail(OTRO, 'otro@gmail.com'), MAIL_ENC));
+  await assertFails(q(conMail(ENCARGADO, MAIL_ENC, false), MAIL_ENC));
+  // El dueño lista las que hizo.
+  await assertSucceeds(getDocs(query(collection(como(DUENO), 'invitaciones'), where('creadoPor', '==', DUENO))));
+});
+
+test('INV-05. Acepta por mail o por código y crea sus permisos; ya carga en Producción [PERMITIDO]', async () => {
+  await guardarInvitacion('ACEP2345');
+  const db = conMail(ENCARGADO, MAIL_ENC);
+  await assertSucceeds(aceptar(db, 'ACEP2345', 'ver', 'produccion'));
+  await assertSucceeds(setDoc(doc(db, 'autorizaciones_activos', idAut('crear', 'produccion')),
+    permisoInvitado('ACEP2345', 'crear', 'produccion')));
+  // Por código, sin mail (otro usuario registrado).
+  await guardarInvitacion('CODI2345', { email: '' });
+  await assertSucceeds(aceptar(como('user1'), 'CODI2345', 'ver', 'produccion', { usuarioAutorizado: 'user1' }));
+});
+
+test('INV-06. Una invitación usada, vencida o propia no se acepta [PROHIBIDO]', async () => {
+  await guardarInvitacion('USAD2345', { usadoPor: 'user1', usadoEn: new Date() });
+  await assertFails(updateDoc(doc(como(ENCARGADO), 'invitaciones/USAD2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() }));
+  await guardarInvitacion('VENC2345', { vence: enDias(-1) });
+  await assertFails(updateDoc(doc(como(ENCARGADO), 'invitaciones/VENC2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() }));
+  await guardarInvitacion('PROP2345');
+  await assertFails(updateDoc(doc(como(DUENO), 'invitaciones/PROP2345'), { usadoPor: DUENO, usadoEn: serverTimestamp() }));
+  // No se acepta a nombre de otro ni con una hora inventada.
+  await guardarInvitacion('AJEN2345');
+  await assertFails(updateDoc(doc(como(OTRO), 'invitaciones/AJEN2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() }));
+  await assertFails(updateDoc(doc(como(ENCARGADO), 'invitaciones/AJEN2345'), { usadoPor: ENCARGADO, usadoEn: enDias(1) }));
+});
+
+test('INV-07. Sin aceptar, o con permisos que el dueño no eligió, no hay permiso [PROHIBIDO]', async () => {
+  await guardarInvitacion('SINA2345');
+  // No la aceptó: no puede crearse el permiso.
+  await assertFails(setDoc(doc(como(ENCARGADO), 'autorizaciones_activos', idAut('ver', 'produccion')),
+    permisoInvitado('SINA2345', 'ver', 'produccion')));
+  const db = como(ENCARGADO);
+  await updateDoc(doc(db, 'invitaciones/SINA2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() });
+  // Permiso que el dueño no marcó (gastos), otro rol, o para otro campo.
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'economia')),
+    permisoInvitado('SINA2345', 'ver', 'economia')));
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'produccion')),
+    permisoInvitado('SINA2345', 'ver', 'produccion', { rol: 'profesional' })));
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'produccion', ENCARGADO, 'a9')),
+    permisoInvitado('SINA2345', 'ver', 'produccion', { activoId: 'a9' })));
+  // Que se pueda delegar, o a nombre de otro, tampoco.
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'produccion')),
+    permisoInvitado('SINA2345', 'ver', 'produccion', { puedeDelegar: true })));
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'produccion', 'user1')),
+    permisoInvitado('SINA2345', 'ver', 'produccion', { usuarioAutorizado: 'user1' })));
+});
+
+test('INV-08. Otro no usa la invitación que aceptó el encargado [PROHIBIDO]', async () => {
+  await guardarInvitacion('ROBA2345');
+  await updateDoc(doc(como(ENCARGADO), 'invitaciones/ROBA2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() });
+  await assertFails(setDoc(doc(como('user1'), 'autorizaciones_activos', idAut('ver', 'produccion', 'user1')),
+    permisoInvitado('ROBA2345', 'ver', 'produccion', { usuarioAutorizado: 'user1' })));
+});
+
+test('INV-09. Si el dueño quitó el acceso, la invitación vieja no lo devuelve; una nueva sí [PROHIBIDO / PERMITIDO]', async () => {
+  await guardarInvitacion('VIEJ2345');
+  await aceptar(como(ENCARGADO), 'VIEJ2345', 'ver', 'produccion');
+  await assertSucceeds(updateDoc(doc(como(DUENO), 'autorizaciones_activos', idAut('ver', 'produccion')),
+    { estado: 'revocada', fechaFin: new Date() }));
+  // Con la misma invitación no vuelve.
+  await assertFails(setDoc(doc(como(ENCARGADO), 'autorizaciones_activos', idAut('ver', 'produccion')),
+    permisoInvitado('VIEJ2345', 'ver', 'produccion')));
+  // Con una invitación nueva del dueño, sí.
+  await guardarInvitacion('NUEV2345');
+  await assertSucceeds(aceptar(como(ENCARGADO), 'NUEV2345', 'ver', 'produccion'));
+});
+
+test('INV-10. El dueño cancela su invitación sin usar; nadie más la borra [PERMITIDO / PROHIBIDO]', async () => {
+  await guardarInvitacion('CANC2345');
+  await assertFails(deleteDoc(doc(como(ENCARGADO), 'invitaciones/CANC2345')));
+  await assertSucceeds(deleteDoc(doc(como(DUENO), 'invitaciones/CANC2345')));
+  await guardarInvitacion('USAB2345', { usadoPor: ENCARGADO, usadoEn: new Date() });
+  await assertFails(deleteDoc(doc(como(DUENO), 'invitaciones/USAB2345')));
+});
+
+test('INV-11. Si el campo cambió de dueño, la invitación del dueño anterior no sirve [PROHIBIDO]', async () => {
+  await guardarInvitacion('ANTE2345', { creadoPor: 'duenoAnterior' });
+  const db = como(ENCARGADO);
+  await updateDoc(doc(db, 'invitaciones/ANTE2345'), { usadoPor: ENCARGADO, usadoEn: serverTimestamp() });
+  await assertFails(setDoc(doc(db, 'autorizaciones_activos', idAut('ver', 'produccion')),
+    permisoInvitado('ANTE2345', 'ver', 'produccion', { quienOtorga: 'duenoAnterior' })));
+});
+

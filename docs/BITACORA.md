@@ -8487,3 +8487,40 @@ El Mercado no muestra precio, venta o alquiler, ni fotos; confianza y madurez no
 
 * Play Console (cuenta personal) y prueba cerrada (~15/12).
 * 🟡 "Pedírselo al dueño" (código por WhatsApp); escritura + admin cuando el dueño anterior no colabora (AF-153); notificaciones al teléfono (Android).
+
+# 02/12/2026 - AF-171 Invitar encargados y profesionales por mail o código (rama af-171-invitar-mail)
+
+**Estado: PROBADO EN CHROME.** flutter test 360 + 2 fallas conocidas; reglas 399/399 (11 nuevas), publicadas con deploy. `flutter analyze`: sin errores en `lib` (los errores que aparecen son de la carpeta suelta `diseno_v8_parte3`, que no es parte de la app).
+
+## Por qué
+
+Antes el encargado o profesional tenía que buscar su código (Menú → Mi código) y pasárselo al dueño; muchos no saben que existe. Propuesta del usuario: que el dueño arranque la invitación, por Gmail, y si no, con un código suyo. Teléfono/SMS queda para marzo (tiene costo).
+
+## Qué se hizo
+
+* `invitacion_model.dart` y `invitacion_service.dart` (nuevos): colección `invitaciones` (nombre = código de 8 letras; Gmail en minúsculas o vacío; rol encargado/profesional; permisos "permiso__ámbito"; vence en 7 días; sirve una vez). Crear, buscar, cancelar, aceptar y armar el mensaje para WhatsApp.
+* `invitar_persona.dart` (nuevo): diálogo "Invitar" (Gmail + tareas del encargado), ventana "Invitación lista" con el código (tocarlo copia solo el código) y "Copiar mensaje", y la lista "Invitaciones sin aceptar" con cancelar.
+* `invitaciones_para_mi.dart` (nuevo): tarjeta del Inicio "Te invitaron al campo X como encargado/profesional" con "Aceptar" / "Ahora no"; al aceptar lleva a "Campos donde soy encargado/profesional".
+* Encargados y Profesionales: "+ Invitar" usa el diálogo nuevo. Se sacó el camino viejo de pegar el código del profesional; cambiar tareas de un encargado que ya está sigue igual. Lo ya invitado sigue andando.
+* "Tengo un código de mi campo": también acepta códigos de invitación.
+* `firestore.rules`: colección `invitaciones` (solo el dueño la crea, con permisos de una lista cerrada; la ve quien tiene el código, el dueño o la persona del mail verificado por Google; se acepta una sola vez con la hora del servidor). En `autorizaciones_activos`, quien aceptó crea SUS permisos con motivo "invitacion:<código>" (menos de 1 hora después, solo lo que eligió el dueño, que lo siga siendo). Un permiso quitado vuelve solo con una invitación nueva.
+* Pruebas: reglas INV-01 a INV-11; app `invitacion_test.dart` (6).
+
+## Prueba en Chrome
+
+* Dueño invitó a compradorb por Gmail al campo "pepe" (Producción + Gastos) → le apareció la tarjeta → Aceptar → ve solo Producción y Gastos.
+* El código ya usado se rechaza ("Esa invitación ya se usó").
+* Invitación solo con código (Stock e insumos) al mismo encargado → "Tengo un código de mi campo" → Aceptar → quedó Producción · Stock e insumos · Gastos.
+
+## Otros del día
+
+* Git: Concepto 25.34/25.35 y Matriz AF-168 a AF-170 (main = e883b0b).
+* Matriz: columna "Estado" al día con main (16 AF a "Validado"; AF-169 corregido a "Planificado") y columna nueva "¿Cuándo?" (🔴 antes del ~15/12, 🟡 enero, 🟢 marzo) (main = ff2b1d7). AF-171 anotado y, al cerrar, "Validado".
+* `docs/MIGRACION_SQL.md` al día: 9 colecciones nuevas y pruebas de reglas (main = a80b986).
+* Mensajes para invitar a los Fundadores (WhatsApp y mail, uno por tipo: inmobiliarias/brokers, dueños/productores, profesionales; piden el Gmail del Android) y manual corto para Fundadores (documento de Claude, se baja en Word o PDF).
+
+### Pendiente
+
+* Play Console (cuenta personal) y prueba cerrada (~15/12): cargar el Gmail de cada Fundador y de su gente (encargados y profesionales también tienen que estar en la lista).
+* Actualizar el manual cuando salga AF-171 (invitar por Gmail).
+* 🟢 Marzo: entrar con número de teléfono.

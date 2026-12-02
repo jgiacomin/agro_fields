@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_agro_model_v2.dart';
+import '../../models/activos/invitacion_model.dart';
+import '../../services/invitacion_service.dart';
+import '../../widgets/invitaciones_para_mi.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../services/posesion_service.dart';
 import '../../widgets/barra_campo.dart';
@@ -22,6 +25,9 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
   final _servicio = PosesionService();
   final _codigo = TextEditingController();
   CodigoPosesion? _encontrado;
+
+  /// AF-171: el mismo lugar sirve para los códigos de invitación.
+  Invitacion? _invitacion;
   String? _error;
   bool _ocupado = false;
 
@@ -36,10 +42,20 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
       _ocupado = true;
       _error = null;
       _encontrado = null;
+      _invitacion = null;
     });
     try {
+      // AF-171: primero se fija si es una invitación de encargado o
+      // profesional; si no, sigue como código de posesión.
+      final inv = await InvitacionService().buscar(_codigo.text);
+      if (inv != null) {
+        if (mounted) setState(() => _invitacion = inv);
+        return;
+      }
       final c = await _servicio.buscar(_codigo.text);
       if (mounted) setState(() => _encontrado = c);
+    } on InvitacionNoValida catch (e) {
+      if (mounted) setState(() => _error = e.mensaje);
     } on CodigoPosesionNoValido catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
     } catch (e) {
@@ -98,7 +114,9 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
               const Text(
                 'Si un broker o una inmobiliaria cargó tu campo, o si '
                 'compraste un campo que ya está en Agro Fields, te mandaron '
-                'un código. Pegalo acá para que el campo quede a tu nombre.',
+                'un código. Pegalo acá para que el campo quede a tu nombre. '
+                'También sirve si el dueño te invitó como encargado o '
+                'profesional.',
                 style: TextStyle(fontSize: 15, color: AgroTema.pizarra),
               ),
               const SizedBox(height: 16),
@@ -127,6 +145,16 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
                 Text(_error!,
                     style: const TextStyle(
                         color: AgroTema.rojo, fontWeight: FontWeight.w600)),
+              ],
+              if (_invitacion != null) ...[
+                const SizedBox(height: 20),
+                TarjetaInvitacion(
+                  invitacion: _invitacion!,
+                  onListo: () => setState(() {
+                    _invitacion = null;
+                    _codigo.clear();
+                  }),
+                ),
               ],
               if (c != null) ...[
                 const SizedBox(height: 20),

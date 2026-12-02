@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/activos/invitacion_model.dart';
 import '../../models/activos/permisos_encargado.dart';
 import '../../services/encargado_service.dart';
 import '../../widgets/aviso_codigo_equivocado.dart';
 import '../../widgets/barra_campo.dart';
+import '../../widgets/invitar_persona.dart';
 import '../produccion/produccion_estilo.dart';
 import '../profesionales/profesionales_textos.dart';
 
@@ -29,6 +31,9 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
   bool cargando = true;
   String? error;
   List<EncargadoDelCampo> encargados = [];
+
+  /// AF-171: cambia para recargar las invitaciones sin aceptar.
+  int _versionInvitaciones = 0;
 
   @override
   void initState() {
@@ -57,7 +62,19 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
     }
   }
 
-  /// Diálogo para invitar (sin código previo) o cambiar tareas (con código).
+  /// AF-171 (02/12/2026): invitar por Gmail o con código del dueño.
+  Future<void> _invitar() async {
+    final creada = await invitarPersona(
+      context,
+      activoId: widget.activoAgroId,
+      nombreCampo: widget.nombreActivo,
+      rol: Invitacion.rolEncargado,
+    );
+    if (creada && mounted) setState(() => _versionInvitaciones++);
+  }
+
+  /// Diálogo para cambiar las tareas de un encargado que ya está.
+  /// (Invitar uno nuevo es [_invitar], AF-171.)
   Future<void> _abrirDialogo({EncargadoDelCampo? existente}) async {
     final control = TextEditingController(text: existente?.usuarioId ?? '');
     final elegidas = <AreaEncargado>{...?existente?.areas};
@@ -215,11 +232,16 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
                       if (encargados.isEmpty)
                         const EstadoVacio(
                           icono: Icons.engineering_outlined,
-                          texto: 'Todavía no invitaste a nadie. Tu encargado '
-                              'te pasa su código y lo invitás acá, eligiendo '
-                              'qué puede cargar.',
+                          texto: 'Todavía no invitaste a nadie. Tocá '
+                              '"+ Invitar encargado", escribí su Gmail y '
+                              'elegí qué puede cargar.',
                         ),
                       for (final e in encargados) _tarjeta(e),
+                      InvitacionesPendientes(
+                        activoId: widget.activoAgroId,
+                        rol: Invitacion.rolEncargado,
+                        version: _versionInvitaciones,
+                      ),
                     ],
                   ),
                 ),
@@ -228,7 +250,7 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: BotonGrande(
             texto: '+ Invitar encargado',
-            onPressed: cargando ? null : () => _abrirDialogo(),
+            onPressed: cargando ? null : _invitar,
           ),
         ),
       ),

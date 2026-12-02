@@ -12,6 +12,7 @@ import '../../models/activos/activo_agro_model_v2.dart';
 import '../../models/activos/documento_activo_model.dart';
 import '../../core/auth/admin.dart';
 import '../../widgets/aviso_pendientes.dart';
+import '../../widgets/invitaciones_para_mi.dart';
 import '../admin/admin_screen.dart';
 import '../legal/borrar_cuenta_screen.dart';
 import '../legal/terminos_screen.dart';
@@ -513,6 +514,8 @@ debugPrint(
                         const SizedBox(height: 14),
                         // GAP-OFF-01: datos guardados sin señal.
                         const AvisoPendientes(),
+                        // AF-171: "Te invitaron a un campo" (por su Gmail).
+                        const InvitacionesParaMi(),
                         // GAP-MERC-01 G: publicaciones para aprobar (admin).
                         const AvisoPublicacionesAdmin(),
                         // INICIO-BOTONES (27/11/2026): el Inicio con botones

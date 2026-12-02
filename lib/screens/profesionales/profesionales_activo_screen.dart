@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/activos/autorizacion_activo_model.dart';
@@ -8,8 +7,8 @@ import '../produccion/produccion_estilo.dart';
 import 'intervenciones_screen.dart';
 import 'profesionales_textos.dart';
 import '../../widgets/barra_campo.dart';
-import '../../widgets/aviso_codigo_equivocado.dart';
-import '../../services/encargado_service.dart' show CodigoNoValido;
+import '../../models/activos/invitacion_model.dart';
+import '../../widgets/invitar_persona.dart';
 
 /// AF-093: el dueño invita profesionales a su campo, les quita el acceso
 /// y ve todo lo que registraron.
@@ -34,6 +33,9 @@ class _ProfesionalesActivoScreenState extends State<ProfesionalesActivoScreen> {
   String? error;
   List<AutorizacionActivo> profesionales = [];
   List<IntervencionProfesional> intervenciones = [];
+
+  /// AF-171: cambia para recargar las invitaciones sin aceptar.
+  int _versionInvitaciones = 0;
 
   @override
   void initState() {
@@ -74,63 +76,15 @@ class _ProfesionalesActivoScreenState extends State<ProfesionalesActivoScreen> {
     return 'Profesional (código ${codigoCorto(uid)})';
   }
 
+  /// AF-171 (02/12/2026): invitar por Gmail o con código del dueño.
   Future<void> _invitar() async {
-    final control = TextEditingController();
-    final codigo = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Invitar profesional'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Pegá el código que te pasó el profesional (lo encuentra en '
-              'Menú → Mi código de profesional).',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: control,
-              autofocus: true,
-              decoration: decoracionCampo(ayuda: 'Código'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(control.text),
-            child: const Text('Invitar'),
-          ),
-        ],
-      ),
+    final creada = await invitarPersona(
+      context,
+      activoId: widget.activoAgroId,
+      nombreCampo: widget.nombreActivo,
+      rol: Invitacion.rolProfesional,
     );
-    control.dispose();
-    if (codigo == null || codigo.trim().isEmpty) return;
-
-    try {
-      await _servicio.invitarProfesional(
-        activoId: widget.activoAgroId,
-        nombreActivo: widget.nombreActivo,
-        duenoId: FirebaseAuth.instance.currentUser?.uid ?? '',
-        codigoProfesional: codigo,
-      );
-      await cargar();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profesional invitado.')),
-      );
-    } on CodigoNoValido {
-      if (!mounted) return;
-      await mostrarCodigoEquivocado(context);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo invitar: $e')),
-      );
-    }
+    if (creada && mounted) setState(() => _versionInvitaciones++);
   }
 
   Future<void> _revocar(AutorizacionActivo a) async {
@@ -201,14 +155,19 @@ class _ProfesionalesActivoScreenState extends State<ProfesionalesActivoScreen> {
                       const TituloSeccion('Profesionales invitados', icono: Icons.badge_outlined),
                       if (profesionales.isEmpty)
                         const Text(
-                          'Todavía no invitaste a nadie. Tu agrónomo, '
-                          'veterinario o técnico te pasa su código y lo '
-                          'invitás acá. Solo registra lo suyo: no ve el '
-                          'resto del expediente.',
+                          'Todavía no invitaste a nadie. Tocá "+ Invitar '
+                          'profesional" y escribí el Gmail de tu agrónomo, '
+                          'veterinario o técnico. Solo registra lo suyo: no '
+                          've el resto del expediente.',
                           style: TextStyle(
                               color: EstiloProduccion.textoSuave, height: 1.4),
                         ),
                       for (final a in profesionales) _tarjetaProfesional(a),
+                      InvitacionesPendientes(
+                        activoId: widget.activoAgroId,
+                        rol: Invitacion.rolProfesional,
+                        version: _versionInvitaciones,
+                      ),
                       const SizedBox(height: 24),
                       const TituloSeccion('Intervenciones registradas', icono: Icons.assignment_outlined),
                       if (intervenciones.isEmpty)
