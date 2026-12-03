@@ -41,7 +41,7 @@ Agro Fields es independiente de plataformas comerciales o de certificación (por
 ### Alcance tecnológico
 
 - Aplicaciones Web, Android e iOS.
-- Idiomas español e inglés.
+- Idiomas español, inglés y portugués (decisión del 03/12/2026: primero la página web y la ficha de Google Play; después la app por partes, empezando por el Mercado).
 - Arquitectura modular.
 - Funcionamiento con conectividad limitada.
 - Almacenamiento local y sincronización.
@@ -1097,6 +1097,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: la trucha como frontera productiva, a partir de una nota de Clarín Rural y datos de la Dirección Nacional de Acuicultura (sección 25.37). Matriz AF-174 "Acuicultura de exportación (truchas en jaulas)" (🟡 febrero-marzo; chip del Mercado con la ficha estilo portal). Amplía AF-110 y AF-129; ligado a AF-173, AF-086, AF-140 y AF-038.
 - Caso de referencia: ¿dónde se pierden los terneros?, a partir de una nota de Clarín Rural de un veterinario de Biogénesis Bagó (sección 25.38). Matriz AF-175 "¿Dónde se pierden mis terneros?" (🟡 enero-febrero). Ligado a 25.30 (costo del ternero), 25.28 (calor extremo), AF-104, AF-130 y AF-126.
 - Web: sección "El campo no está solo. Somos una familia." (emergencias, texto del usuario, con Gál 6,2 de la Vulgata).
+- Idiomas: se suma el portugués al inglés (AF-048 y AF-049). 🟡 enero: página web y ficha de Google Play en inglés y portugués; 🟡 febrero: base de idiomas en la app y el Mercado traducido; 🟢 marzo en adelante: el resto de la app y formatos por país.
 
 ---
 
