@@ -1087,6 +1087,10 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Caso de referencia: suelos y tierras productivas, a partir de la publicidad de un servicio de asesoría en suelos y SIG (sección 25.35). Matriz AF-170 "Suelos del campo" (🟡 enero). Ligado a AF-038 (K y L, condiciones del aviso), AF-146, AF-162 y AF-169.
 
+### Incorporaciones del 02/12/2026
+
+- Caso de referencia: campo libre de desmonte para exportar, a partir de un reel de Infocampo sobre los productores anotados en VISEC (sección 25.36). Matriz AF-173 "Listo para exportar" (🔴 enero la casilla en la ficha; 🟡 febrero-marzo el aviso de qué falta; 🟢 después en el paquete de origen y el Mercado). Ligado a 25.8, 25.13, 25.23, AF-118, AF-104 y AF-130.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1676,3 +1680,18 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Mapa de suelos por lote | Ubicación (AF-090), mapa del aviso | Capa de suelos con fuente oficial | 🟢 marzo |
 
 **Criterio:** las empresas de suelos y SIG no son competencia sino posibles socios: hacen el estudio y lo cargan como profesionales ("revisado por"). Al comprador le sirve para saber si el precio es justo (AF-038 H e I). El dato siempre lleva fuente y fecha; la app informa, no tasa ni recomienda comprar.
+
+### 25.36. Campo libre de desmonte para exportar (reel de Infocampo y panel de Forbes, diciembre de 2026)
+
+**Fuente:** reel de Infocampo que pasó el usuario (02/12/2026); cifras dichas por Fernando Brun (secretario de Relaciones Económicas Internacionales, Cancillería) en el Forbes Agro Tech & Campo Summit, noviembre de 2026. **Estado:** caso de referencia aprobado y anotado el 02/12/2026; no es especificación técnica ni toma posición en la polémica (ver 25.8). En el reel se entendió "SIEL"; se trata de VISEC.
+
+**Síntesis:** según el funcionario, hay unos 45.500 productores anotados en la plataforma sectorial (VISEC Carne), con 38 frigoríficos habilitados para la Unión Europea, 507 consignatarios y 67 importadores. El Reglamento (UE) 2023/1115 pide demostrar que el campo no tuvo desmonte desde el 31/12/2020; la aplicación quedó prorrogada y Europa la aplicaría desde 2027. VISEC es privada, gratuita para el productor y la financian los frigoríficos exportadores; usa el polígono del campo registrado en el RENSPA y, si los animales comen soja, pide los papeles de VISEC Soja. Europa no exige una plataforma determinada: hay alternativas públicas (por ejemplo "Santa Fe Produce Sustentable") y grupos de productores autoconvocados la critican.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Saber si el campo está anotado para exportar | Documentos del campo con tipo "certificación" (AF-095) | Casilla "¿Anotado en VISEC u otra plataforma?" (Sí / No / En trámite, cuál, fecha) en la ficha | 🔴 enero (AF-173) |
+| Qué le falta para exportar | Ubicación y dibujo del campo (AF-090), documentos, rodeo | Aviso de faltantes: polígono, RENSPA, caravana, papeles de la soja si la usa | 🟡 febrero-marzo (AF-173) |
+| Mostrar "listo para Europa" al comprador | Paquete de origen (AF-118), caravana individual (AF-104), genética (AF-130) | Marca en el paquete de origen y en el Mercado | 🟢 después |
+| Conexión con VISEC u otras plataformas | — | Interoperabilidad por vías oficiales (sección 17) | 🟢 |
+
+**Criterio:** el objetivo es que el productor pueda exportar. Agro Fields no certifica ni elige la plataforma por el productor: guarda sus datos, le dice qué le falta y los muestra a quien él autorice. Informar ≠ certificar. Cifras a confirmar con fuente oficial antes de usarlas en la web.
