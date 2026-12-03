@@ -3,7 +3,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/activos/disponibilidad_recepcion_model.dart';
 import '../../models/activos/evento_afectacion_model.dart';
+import '../../models/activos/plan_emergencia_model.dart';
 import '../../services/activo_agro_service_v2.dart';
+import '../../services/produccion_service.dart';
+import '../traslados/nuevo_traslado_screen.dart';
+import 'plan_emergencia_screen.dart';
 import '../produccion/produccion_estilo.dart';
 import 'emergencias_textos.dart';
 import 'registrar_emergencia_screen.dart';
@@ -42,6 +46,10 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
   bool disponible = false;
   Set<String> recursos = {};
 
+  /// AF-139: plan de emergencia del campo y nombres de sus lugares.
+  PlanEmergencia? plan;
+  Map<String, String> nombresLugares = {};
+
   @override
   void initState() {
     super.initState();
@@ -62,10 +70,22 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
     try {
       final activo = await _activos.obtenerActivoPorId(widget.activoAgroId);
       final lista = await _activos.listarEventosAfectacion(widget.activoAgroId);
+      // AF-139: nombres de potreros para mostrar los lugares seguros. Si
+      // no se pueden leer, el plan se muestra igual.
+      var nombres = <String, String>{};
+      if (activo?.planEmergencia?.lugaresSeguros.isNotEmpty ?? false) {
+        try {
+          final u = await ProduccionService()
+              .unidadesDeActivo(widget.activoAgroId);
+          nombres = {for (final x in u) x.unidadId: x.nombre};
+        } catch (_) {}
+      }
       if (!mounted) return;
       final d = activo?.disponibleParaRecibir;
       setState(() {
         eventos = lista;
+        plan = activo?.planEmergencia;
+        nombresLugares = nombres;
         pais = activo?.ubicacion.pais;
         disponible = d?.activa ?? false;
         recursos = {...?d?.recursos};
@@ -109,6 +129,44 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
       );
     } finally {
       if (mounted) setState(() => guardandoMarca = false);
+    }
+  }
+
+  Future<void> _editarPlan() async {
+    final guardo = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PlanEmergenciaScreen(
+            activoAgroId: widget.activoAgroId, plan: plan),
+      ),
+    );
+    if (guardo == true) await cargar();
+  }
+
+  /// AF-139: desde una emergencia, el traslado propone los lugares seguros
+  /// y el vecino del plan.
+  Future<void> _trasladar(EventoAfectacion e) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => NuevoTrasladoScreen(
+          activoAgroId: widget.activoAgroId,
+          destinosSugeridos:
+              plan?.destinosSugeridos(nombresLugares) ?? const [],
+          notaInicial:
+              'Por la emergencia: ${nombreTipoEmergencia(e.subtipoEvento)} '
+              '(${fechaCorta(e.fechaInicio)})',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _llamar(String telefono) async {
+    final mensajero = ScaffoldMessenger.of(context);
+    try {
+      final ok = await launchUrl(Uri(scheme: 'tel', path: telefono));
+      if (!ok) throw StateError('no se pudo');
+    } catch (_) {
+      mensajero.showSnackBar(
+          SnackBar(content: Text('No se pudo llamar. El número es $telefono')));
     }
   }
 
@@ -158,6 +216,8 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
                       ),
                       const SizedBox(height: 12),
                       _botonAlertasOficiales(),
+                      const SizedBox(height: 12),
+                      _tarjetaPlan(),
                       const SizedBox(height: 12),
                       _tarjetaDisponible(),
                       const SizedBox(height: 24),
@@ -211,6 +271,91 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
       },
     );
   }
+
+  /// AF-139: "Mi plan de emergencia" (resumen y botón para armarlo).
+  Widget _tarjetaPlan() {
+    final p = plan ?? const PlanEmergencia();
+    final vacio = p.vacio;
+    final lugares = [
+      for (final id in p.lugaresSeguros)
+        if (nombresLugares[id] != null) nombresLugares[id]!,
+      if (p.otroLugarSeguro.isNotEmpty) p.otroLugarSeguro,
+    ];
+    final contactos = [
+      if (p.vecinoQueRecibe != null) p.vecinoQueRecibe!,
+      ...p.contactos,
+    ];
+    return TarjetaBlanca(
+      colorBorde: vacio ? EstiloProduccion.terracota : EstiloProduccion.borde,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.shield_outlined, color: EstiloProduccion.verde),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('Mi plan de emergencia',
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (vacio)
+              const Text(
+                'Armalo antes de la lluvia: a dónde mover los animales, qué '
+                'caminos se cortan y a quién llamar.',
+                style: TextStyle(color: EstiloProduccion.textoSuave, height: 1.4),
+              )
+            else ...[
+              if (lugares.isNotEmpty)
+                _linea(Icons.terrain, 'Lugares seguros: ${lugares.join(', ')}'),
+              if (p.caminosQueSeCortan.isNotEmpty)
+                _linea(Icons.alt_route, p.caminosQueSeCortan),
+              if (p.vecinoQueRecibe != null && p.notaVecino.isNotEmpty)
+                _linea(Icons.home_work_outlined,
+                    'Vecino: ${p.vecinoQueRecibe!.nombre}. ${p.notaVecino}'),
+              for (final c in contactos)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.phone, color: EstiloProduccion.verde),
+                  title: Text(c.nombre.isEmpty ? c.telefono : c.nombre),
+                  subtitle: Text([
+                    ContactoEmergencia.nombreRol(c.rol),
+                    if (c.telefono.isNotEmpty) c.telefono,
+                  ].join(' · ')),
+                  onTap: c.telefonoParaLlamar.isEmpty
+                      ? null
+                      : () => _llamar(c.telefonoParaLlamar),
+                ),
+            ],
+            const SizedBox(height: 10),
+            BotonGrande(
+              texto: vacio ? 'Armar mi plan' : 'Editar plan',
+              contorno: !vacio,
+              onPressed: _editarPlan,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _linea(IconData icono, String texto) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icono, size: 18, color: EstiloProduccion.textoSuave),
+            const SizedBox(width: 8),
+            Expanded(child: Text(texto, style: const TextStyle(height: 1.35))),
+          ],
+        ),
+      );
 
   Widget _tarjetaDisponible() {
     return TarjetaBlanca(
@@ -304,6 +449,15 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
                 const SizedBox(height: 6),
                 Text(e.descripcion, style: const TextStyle(height: 1.4)),
               ],
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => _trasladar(e),
+                  icon: const Icon(Icons.local_shipping_outlined),
+                  label: const Text('Trasladar animales'),
+                ),
+              ),
             ],
           ),
         ),

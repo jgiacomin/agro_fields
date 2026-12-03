@@ -12,7 +12,19 @@ import '../../widgets/barra_campo.dart';
 class NuevoTrasladoScreen extends StatefulWidget {
   final String activoAgroId;
 
-  const NuevoTrasladoScreen({super.key, required this.activoAgroId});
+  /// AF-139: destinos para elegir tocando (lugares seguros del plan de
+  /// emergencia y vecino que puede recibir).
+  final List<String> destinosSugeridos;
+
+  /// AF-139: nota que se propone (ej.: "Por la emergencia: Inundación").
+  final String? notaInicial;
+
+  const NuevoTrasladoScreen({
+    super.key,
+    required this.activoAgroId,
+    this.destinosSugeridos = const [],
+    this.notaInicial,
+  });
 
   @override
   State<NuevoTrasladoScreen> createState() => _NuevoTrasladoScreenState();
@@ -37,6 +49,12 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
   DateTime fechaSalida = DateTime.now();
   bool yaSalio = false;
   bool guardando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.notaInicial != null) _observaciones.text = widget.notaInicial!;
+  }
 
   @override
   void dispose() {
@@ -146,8 +164,54 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
             ),
           ],
           const EtiquetaCampo('¿A dónde va?'),
+          if (widget.destinosSugeridos.isNotEmpty) ...[
+            const Text('De tu plan de emergencia:',
+                style: TextStyle(
+                    fontSize: 14, color: EstiloProduccion.textoSuave)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final d in widget.destinosSugeridos)
+                  Builder(builder: (_) {
+                    final activo = _destino.text.trim() == d;
+                    return ChoiceChip(
+                      avatar: Icon(
+                          activo ? Icons.check_circle : Icons.shield_outlined,
+                          size: 18,
+                          color: activo
+                              ? EstiloProduccion.verde
+                              : EstiloProduccion.terracota),
+                      label: Text(d),
+                      selected: activo,
+                      showCheckmark: false,
+                      selectedColor: EstiloProduccion.verdeClaro,
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        fontWeight:
+                            activo ? FontWeight.w600 : FontWeight.w400,
+                        color: activo
+                            ? const Color(0xFF1F4A27)
+                            : EstiloProduccion.texto,
+                      ),
+                      side: BorderSide(
+                        color: activo
+                            ? EstiloProduccion.verde
+                            : const Color(0xFFC9CFC2),
+                        width: activo ? 2 : 1,
+                      ),
+                      onSelected: (_) => setState(() => _destino.text = d),
+                    );
+                  }),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           TextField(
             controller: _destino,
+            // AF-139: al escribir a mano se actualiza qué destino queda marcado.
+            onChanged: (_) => setState(() {}),
             textCapitalization: TextCapitalization.sentences,
             decoration: decoracionCampo(
                 ayuda: 'Ej.: Feedlot Los Aromos, Cafferata (Santa Fe)'),

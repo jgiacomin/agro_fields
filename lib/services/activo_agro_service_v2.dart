@@ -22,6 +22,7 @@ import '../models/activos/economia_activo_model.dart';
 import '../models/activos/derecho_activo_model.dart';
 import '../models/activos/evento_afectacion_model.dart';
 import '../models/activos/disponibilidad_recepcion_model.dart';
+import '../models/activos/plan_emergencia_model.dart';
 import 'evidencia_service.dart';
 import 'confianza_activo_service.dart';
 
@@ -1976,6 +1977,73 @@ Future<void> actualizarDisponibilidadRecepcion(
         'emergencias',
     accion:
         'actualizar_disponibilidad_recepcion',
+    elementoAfectado:
+        activoId,
+    referencia:
+        activoId,
+  );
+}
+
+// =====================================================
+// PLAN DE EMERGENCIA DEL CAMPO (AF-139)
+// Lo arma el dueño antes de la emergencia; historial + auditoría.
+// Privado: no se copia a activos_publicos.
+// =====================================================
+
+Future<void> actualizarPlanEmergencia(
+  String activoId,
+  PlanEmergencia plan,
+) async {
+
+  final activo =
+      await obtenerActivoPorId(activoId);
+
+  if (activo == null) {
+    throw Exception(
+      'Activo no encontrado',
+    );
+  }
+
+  final evento =
+      _crearEventoHistorial(
+    tipoEvento:
+        'actualizacion_plan_emergencia',
+    descripcion:
+        'Se actualizó el plan de emergencia del campo',
+    usuarioId:
+        activo.creadorId,
+    moduloOrigen:
+        'emergencias',
+  );
+
+  final activoActualizado =
+      activo.copyWith(
+    planEmergencia:
+        plan,
+    historial: [
+      ...activo.historial,
+      evento,
+    ],
+  );
+
+  await _db
+      .collection(coleccion)
+      .doc(activoId)
+      .update(
+    activoActualizado.toMap(),
+  );
+
+  await _auditService.registrar(
+    activoId:
+        activoId,
+    usuarioId:
+        activo.creadorId,
+    tipo:
+        AuditType.modificacion,
+    modulo:
+        'emergencias',
+    accion:
+        'actualizar_plan_emergencia',
     elementoAfectado:
         activoId,
     referencia:

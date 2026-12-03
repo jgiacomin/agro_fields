@@ -18,6 +18,7 @@ import 'relacion_juridica_model.dart';
 import 'historial_activo_model.dart';
 import 'infraestructura_activo_model.dart';
 import 'disponibilidad_recepcion_model.dart';
+import 'plan_emergencia_model.dart';
 
 
 
@@ -211,6 +212,10 @@ class ActivoAgroV2 {
   /// null = el dueño no la marcó nunca.
   final DisponibilidadRecepcion? disponibleParaRecibir;
 
+  /// AF-139: plan de emergencia armado antes (privado; nunca va al
+  /// Mercado). null = todavía no se armó.
+  final PlanEmergencia? planEmergencia;
+
 
   final DateTime fechaCreacion;
 
@@ -285,6 +290,8 @@ class ActivoAgroV2 {
     this.datos,
 
     this.disponibleParaRecibir,
+
+    this.planEmergencia,
 
     required this.fechaCreacion,
 
@@ -625,6 +632,13 @@ class ActivoAgroV2 {
                 )
               : null,
 
+      planEmergencia:
+          map['planEmergencia'] is Map
+              ? PlanEmergencia.fromMap(
+                  Map<String, dynamic>.from(map['planEmergencia']),
+                )
+              : null,
+
 
 
       fechaCreacion:
@@ -796,6 +810,9 @@ class ActivoAgroV2 {
       if (disponibleParaRecibir != null)
         'disponibleParaRecibir': disponibleParaRecibir!.toMap(),
 
+      if (planEmergencia != null)
+        'planEmergencia': planEmergencia!.toMap(),
+
       'fechaCreacion':
       Timestamp.fromDate(fechaCreacion),
 
@@ -857,6 +874,8 @@ class ActivoAgroV2 {
     Map<String,dynamic>? datos,
 
     DisponibilidadRecepcion? disponibleParaRecibir,
+
+    PlanEmergencia? planEmergencia,
 
   }){
 
@@ -925,6 +944,8 @@ class ActivoAgroV2 {
 
       disponibleParaRecibir:
           disponibleParaRecibir ?? this.disponibleParaRecibir,
+
+      planEmergencia: planEmergencia ?? this.planEmergencia,
 
       fechaCreacion: fechaCreacion,
 

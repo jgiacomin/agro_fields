@@ -4014,3 +4014,9 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ Concepto 25.36/AF-173 y 25.37/AF-174 (truchas) anotados.
 
 **Pendiente antes del ~15/12:** verificar teléfonos en Play Console; versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-139 plan de emergencia, AF-126 carga animal; AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. 🟡 Abrir la app directo en un campo, Comparar campos, link público del manual. 🟢 Dominio agrofields.com.ar.
+
+## Plan de emergencia del campo (AF-139) — Estado (03/12/2026)
+
+✅ **AF-139 Plan de emergencia** — rama `af-139-plan-emergencia`, probado en Chrome (armar el plan, ver el resumen y "Trasladar animales" con los destinos del plan); flutter test 368 + 2 conocidas; sin cambios de reglas.
+
+**Pendiente antes del ~15/12:** AF-126 carga animal; verificar teléfonos en Play Console; versión de Android firmada y prueba cerrada (12+ testers, 14 días); AF-147 y AF-153 si llegan; copia Word del Concepto. 🟡 Encargado ve el plan.

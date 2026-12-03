@@ -8591,3 +8591,31 @@ Hacía falta una página para mostrar Agro Fields a los Fundadores y a quien lle
 * Botón "Manual de uso" del menú: oculto hasta tener un link público del manual.
 * 🟡 Abrir la app directo en el campo desde "Consultar en la app"; "Comparar campos"; chip "Con agua" (AF-174).
 * 🟢 Dominio agrofields.com.ar y mail con el dominio.
+
+# 03/12/2026 - AF-139 Plan de emergencia del campo (rama af-139-plan-emergencia)
+
+**Estado: PROBADO EN CHROME.** flutter test 368 + 2 fallas conocidas (7 nuevas). Sin cambios en reglas ni colecciones nuevas.
+
+## Por qué
+
+Caso El Niño muy fuerte 2026-2027 (Concepto 25.17): que el productor esté preparado ANTES de la lluvia y, si pasa algo, sepa a dónde mover los animales y a quién llamar.
+
+## Qué se hizo
+
+* `plan_emergencia_model.dart` (nuevo): lugares seguros (potreros marcados), otro lugar seguro, caminos que se cortan, contactos de emergencia (nombre, teléfono, rol; hasta 8) y vecino que puede recibir con nota. Limpia datos raros y recorta textos largos.
+* `activo_agro_model_v2.dart`: el campo guarda `planEmergencia` (privado; no se copia a activos_publicos).
+* `activo_agro_service_v2.dart`: `actualizarPlanEmergencia` con historial y auditoría (igual que "puede recibir").
+* `plan_emergencia_screen.dart` (nuevo): pantalla "Mi plan de emergencia" para armarlo.
+* Emergencias: tarjeta "Mi plan de emergencia" con el resumen (tocar un contacto llama) y botón "Armar mi plan" / "Editar plan"; en cada emergencia registrada, botón "Trasladar animales".
+* Nuevo traslado: arriba de "¿A dónde va?" propone los lugares seguros y el vecino del plan (el elegido se pinta de verde) y trae la nota "Por la emergencia: …".
+* Pruebas: `test/plan_emergencia_test.dart` (7).
+* Corrección durante el trabajo: una copia vieja del servicio había borrado lo de AF-169; se rehízo sobre la versión correcta antes del commit.
+
+## Prueba en Chrome
+
+* Campo "La tana": plan con Potrero 1 y "La loma del fondo", camino que se corta, vecino Juan Gómez y Dr. Pérez (veterinario). La tarjeta muestra todo.
+* Emergencia Inundación → "Trasladar animales": aparecen los 3 destinos, tocar uno completa el destino y lo marca en verde; la nota viene escrita.
+
+### Pendiente
+
+* 🟡 Que el encargado vea el plan (hoy no lee el expediente; toca reglas). Caminos en el mapa.
