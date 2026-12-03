@@ -8553,3 +8553,41 @@ Un aviso real decía "Adjudicado" y no se sabía qué era. Saber en qué situaci
 
 * 02/12/2026: cuenta de desarrollador PERSONAL creada (pago único USD 25). Mail de desarrollador verificado. Falta que Google apruebe la identidad para verificar los dos teléfonos por SMS; recién ahí se habilita "Crear app".
 * Condición de comerciante: si hoy se eligió "no comerciante", pasarla a comerciante ANTES de cobrar la primera suscripción o publicar en Europa.
+
+# 03/12/2026 - AF-156 Página web pública y AF-172 Campos del Mercado en la web (rama af-172-mercado-publico)
+
+**Estado: PUBLICADO Y PROBADO** en agrofields.web.app (sin sesión, en incógnito). Reglas 406/406 (PUB-01 a PUB-03, ST-PUB-01/02), publicadas.
+
+## Por qué
+
+Hacía falta una página para mostrar Agro Fields a los Fundadores y a quien llega por un link, y que los campos publicados se vean como en un portal de campos sin tener que entrar con Google. Quien compra o alquila un campo se hace dueño y sigue con la app.
+
+## Qué se hizo
+
+* 02/12: página pública `web_publica/index.html` (sitio "agrofields" de Firebase Hosting); la app quedó en `/app/` (`publicar_web.ps1` arma la app con `--base-href /app/`, la copia y publica). Dominio agrofields.web.app agregado en Auth.
+* 02/12: reglas: `activos_publicos` se lee sin sesión solo si está publicado y visible; las fotos de `activos/{id}/publico` igual. Lo demás sigue cerrado.
+* 03/12: "Campos en el Mercado" estilo portal: tarjetas con operación, precio, precio por hectárea, lugar, hectáreas, actividades y chips (Escriturado, Se escucha oferta, Acepta financiación, Bajó de precio); filtros por operación, provincia, hectáreas y "Solo escriturados".
+* 03/12: ficha grande: carrusel de fotos con miniaturas, caja de precio con "Consultar en la app", "Compartir por WhatsApp" y "Copiar link"; datos principales, descripción, actividades, hectáreas, mejoras, título, documentos disponibles a pedido (solo la lista) y mapa con la zona de 5 km.
+* 03/12: link para compartir `agrofields.web.app/#campo-ID` que abre directo la ficha.
+* 03/12: sección "¿Compraste o alquilaste un campo? Seguí con Agro Fields" (texto del paso 2 del usuario: código de transferencia, cambia el titular pero no la identidad del campo ni su historia).
+* 03/12: menú claro (crema, letras oscuras, botón naranja); se probó celeste y se descartó por no ir con los colores del logo. Mercado oscuro.
+* 03/12: mail de contacto agrofields.app@gmail.com (cuenta nueva de la empresa) solo en el botón "Escribinos por mail"; el mail personal ya no aparece.
+* En la web no se usa la palabra "expediente".
+
+## Prueba
+
+* Incógnito: tarjetas, filtros, ficha con fotos, precio de venta y alquiler, documentos a pedido y mapa.
+* "Compartir por WhatsApp": llegó el mensaje con nombre, lugar y link; el link abre la ficha de ese campo.
+
+## Otros del día
+
+* Concepto 25.36 (VISEC / listo para exportar) y Matriz AF-173 subidos; caso del amigo despachante de aduana anotado en 25.36.
+* Concepto 25.37 y Matriz AF-174 "Acuicultura de exportación (truchas en jaulas)" 🟡 (nota de Clarín Rural; amplía AF-110 y AF-129).
+* AF-038: pendiente revisar Alquilar / Arrendar (casi lo mismo) y si los tres botones quedan prendidos sin tocarlos.
+
+### Pendiente
+
+* Pausar la "Estancia Demo La Esperanza" (fotos de avisos de otras inmobiliarias).
+* Botón "Manual de uso" del menú: oculto hasta tener un link público del manual.
+* 🟡 Abrir la app directo en el campo desde "Consultar en la app"; "Comparar campos"; chip "Con agua" (AF-174).
+* 🟢 Dominio agrofields.com.ar y mail con el dominio.

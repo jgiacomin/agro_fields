@@ -4005,3 +4005,12 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ **Cuenta de Google Play Console (personal)** creada; pendiente que Google apruebe la identidad y verificar los teléfonos por SMS.
 
 **Pendiente antes del ~15/12:** verificar teléfonos en Play Console; preparar la versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-139 plan de emergencia, AF-126 carga animal, página web simple (AF-156), AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. Antes de cobrar: pasar la cuenta a "comerciante".
+
+## Página web pública (AF-156) y campos del Mercado en la web (AF-172) — Estado (03/12/2026)
+
+✅ **Página pública agrofields.web.app** con la app en `/app/` — rama `af-172-mercado-publico`; reglas 406/406 publicadas.
+✅ **Campos del Mercado sin iniciar sesión, estilo portal**: tarjetas con precio por hectárea y chips, filtros, ficha con carrusel, documentos a pedido, mapa, "Compartir por WhatsApp" y link directo a cada campo. Probado en incógnito.
+✅ Mail de contacto agrofields.app@gmail.com; menú claro con los colores del logo.
+✅ Concepto 25.36/AF-173 y 25.37/AF-174 (truchas) anotados.
+
+**Pendiente antes del ~15/12:** verificar teléfonos en Play Console; versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-139 plan de emergencia, AF-126 carga animal; AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. 🟡 Abrir la app directo en un campo, Comparar campos, link público del manual. 🟢 Dominio agrofields.com.ar.
