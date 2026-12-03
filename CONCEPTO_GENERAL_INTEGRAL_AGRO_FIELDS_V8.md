@@ -1091,6 +1091,11 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Caso de referencia: campo libre de desmonte para exportar, a partir de un reel de Infocampo sobre los productores anotados en VISEC (sección 25.36). Matriz AF-173 "Listo para exportar" (🔴 enero la casilla en la ficha; 🟡 febrero-marzo el aviso de qué falta; 🟢 después en el paquete de origen y el Mercado). Ligado a 25.8, 25.13, 25.23, AF-118, AF-104 y AF-130.
 
+### Incorporaciones del 03/12/2026
+
+- Caso relacionado en 25.36: amigo del usuario que trabaja como despachante de aduana, posible socio en tres niveles (profesional invitado, despachante recomendado y, según la charla, Fundador).
+- Caso de referencia: la trucha como frontera productiva, a partir de una nota de Clarín Rural y datos de la Dirección Nacional de Acuicultura (sección 25.37). Matriz AF-174 "Acuicultura de exportación (truchas en jaulas)" (🟡 febrero-marzo; chip del Mercado con la ficha estilo portal). Amplía AF-110 y AF-129; ligado a AF-173, AF-086, AF-140 y AF-038.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1695,3 +1700,25 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Conexión con VISEC u otras plataformas | — | Interoperabilidad por vías oficiales (sección 17) | 🟢 |
 
 **Criterio:** el objetivo es que el productor pueda exportar. Agro Fields no certifica ni elige la plataforma por el productor: guarda sus datos, le dice qué le falta y los muestra a quien él autorice. Informar ≠ certificar. Cifras a confirmar con fuente oficial antes de usarlas en la web.
+
+**Caso relacionado (03/12/2026): amigo del usuario, despachante de aduana.** Es un posible socio en tres niveles: 1) como profesional invitado por Gmail (AF-171) con la especialidad "Despachante de aduana" (AF-162), que ve solo los datos de exportación que el dueño autorice (AF-173, AF-086); 2) su empresa en una lista de "Despachantes recomendados" para quien quiera exportar (🟢, sin comisión ni condiciones definidas); 3) Fundador, si surge de la charla. Pendiente: que el usuario hable con él. La app no hace trámites de aduana: ordena los datos y conecta con el profesional.
+
+### 25.37. La trucha, próxima frontera productiva (nota de Clarín Rural y datos oficiales, diciembre de 2026)
+
+**Fuente:** nota de Clarín Rural que pasó el usuario (03/12/2026; no se pudo abrir el texto completo), completada con datos de la Dirección Nacional de Acuicultura (Producción acuícola argentina 2024) y notas de Bichos de Campo. **Estado:** caso de referencia aprobado y anotado el 03/12/2026; no es especificación técnica.
+
+**Síntesis:** la trucha arcoíris es la principal especie de la acuicultura argentina. Más del 99 % se cría en jaulas flotantes en los embalses del río Limay (Neuquén y Río Negro), sobre todo Piedra del Águila. En 2024 se exportaron unas 3.400 toneladas, con Chile y Estados Unidos como destino del 95 %; entre 2024 y 2025 las exportaciones casi se duplicaron. El diferencial argentino es la sanidad: se cría sin vacunas ni antibióticos. También se habla de un "feedlot de truchas" para darle más valor a los granos.
+
+**Lo que ya existe:** la versión mínima de piscicultura está hecha (AF-110: lotes de peces en estanque, alta, mortandad, pesaje, sanidad y traslados) y está planificada la piscicultura chica con biomasa, conversión alimenticia y registro de agua (AF-129). Este caso no crea un módulo nuevo: suma lo que necesita el productor de trucha para crecer y exportar.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Lotes de peces, mortandad, pesaje, sanidad | AF-110 (hecho) | — | ✅ |
+| Biomasa, conversión alimenticia y agua | AF-129 (planificado) | — | 🟡 enero / marzo |
+| Jaulas flotantes en un embalse | Unidad "estanque" | Unidad "jaula" y permiso o concesión del agua con vencimiento | 🟡 febrero-marzo (AF-174) |
+| Exportar trucha | AF-173 (pensado para carne), AF-086 | Requisitos propios del pescado: planta habilitada, certificado sanitario, destino | 🟡 febrero-marzo (AF-174 con AF-173) |
+| Criado sin antibióticos | Eventos de sanidad (AF-110) | Mostrarlo como dato del lote en el paquete de origen (AF-118) | 🟢 después |
+| Granos convertidos en alimento | Precio de referencia del maíz (AF-140) | Cuánto vale el grano usado como alimento de peces | 🟢 después |
+| Campos con agua en el Mercado | Aviso del Mercado (AF-038), hectáreas (AF-146) | Chip "Con agua (laguna, arroyo, costa de embalse)" | 🟡 con la ficha estilo portal |
+
+**Criterio:** la acuicultura entra como una actividad más sobre el mismo núcleo (sección 4), sin sistema separado. La app informa y ordena los datos; no promete rentabilidad ni certifica sanidad. Cifras y requisitos a confirmar con fuente oficial (Dirección Nacional de Acuicultura, SENASA, autoridad del agua de cada provincia) antes de usarlos en la web.
