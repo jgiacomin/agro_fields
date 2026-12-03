@@ -37,15 +37,15 @@ a{color:inherit}
 .btn-main{background:var(--terra);color:#fff}.btn-main:hover{background:var(--terra2)}
 .btn-ghost{border-color:#ffffffb0;color:#fff}.btn-ghost:hover{background:#ffffff1f}
 /* menú */
-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+header{position:sticky;top:0;z-index:10;color:var(--ink);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px #1d252c14}
 .nav{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
 .marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px Archivo,sans-serif;flex:none}
 .marca img{width:40px;height:40px;border-radius:10px}
 .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;color:#e6ebef}
-.links a:hover{background:#ffffff14;color:#fff}
+.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;color:var(--ink)}
+.links a:hover{background:var(--pale);color:var(--terra2)}
 .nav .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
-#abrir{display:none;margin-left:auto;background:none;border:0;color:#fff;font:700 15px Archivo;min-height:44px;padding:0 12px;cursor:pointer}
+#abrir{display:none;margin-left:auto;background:none;border:0;color:var(--ink);font:700 15px Archivo;min-height:44px;padding:0 12px;cursor:pointer}
 /* portada */
 .hero{position:relative;color:#fff;min-height:min(86vh,720px);display:grid;align-items:end;
   background:linear-gradient(180deg,#1d252c66 0%,#1d252c22 35%,#1d252cd9 88%),url(img/encabezado_campo.jpg) 70% 60%/cover no-repeat}
@@ -186,7 +186,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
   .tres,.citas{grid-template-columns:minmax(0,1fr)}
   .pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .que,.fundador{grid-template-columns:minmax(0,1fr)}
-  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--night);flex-direction:column;padding:8px max(5vw,16px) 16px}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(5vw,16px) 16px}
   .links.abierto{display:flex}
   #abrir{display:block}
   .nav .btn{display:none}
