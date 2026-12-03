@@ -458,6 +458,10 @@ const lugarDe = (c) => [c.localidad, c.provincia].filter(Boolean).map(String).jo
 const fecha = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : 0;
 const fotosDe = (c) => lista(c.fotos).filter((r) => typeof r === 'string' && r.startsWith(`activos/${c.id}/publico/`));
 const sup = (c) => Number(c.superficie) > 0 ? Number(c.superficie) : 0;
+// La app guarda algunas actividades como clave ("ganaderia"): en la web se muestran bien escritas.
+const ACTIVIDADES = { ganaderia: 'Ganadería', agricultura: 'Agricultura', avicultura: 'Avicultura', piscicultura: 'Piscicultura', apicultura: 'Apicultura', horticultura: 'Horticultura', fruticultura: 'Fruticultura', forestal: 'Forestal', tambo: 'Tambo', porcinos: 'Porcinos', ovinos: 'Ovinos', caprinos: 'Caprinos', general: 'General' };
+const actividades = (c) => lista(c.producciones).filter((p) => typeof p === 'string' && p.trim())
+  .map((p) => { const t = p.trim(); return ACTIVIDADES[t.toLowerCase()] || t.charAt(0).toUpperCase() + t.slice(1); });
 
 // Precio principal y precio por hectárea (o total aproximado).
 function montos(o, c) {
@@ -527,7 +531,7 @@ function tarjeta(c) {
   const datos = el('div', 'datos');
   datos.append(el('span', null, lugarDe(c)), el('span', null, sup(c) ? `${numero(sup(c))} ha` : ''));
   cuerpo.appendChild(datos);
-  const acts = lista(c.producciones).filter((p) => typeof p === 'string' && p.trim());
+  const acts = actividades(c);
   if (acts.length) cuerpo.appendChild(el('span', 'acts', acts.slice(0, 3).join(' · ')));
   const ch = chipsDe(c);
   if (ch.length) { const d = el('div', 'chips'); for (const [t, k] of ch) d.appendChild(el('span', `chip ${k}`, t)); cuerpo.appendChild(d); }
@@ -659,7 +663,7 @@ function abrirFicha(c) {
   if (c.descripcion) principal.appendChild(bloque('Descripción', el('p', null, String(c.descripcion))));
 
   // Actividades
-  const acts = lista(c.producciones).filter((p) => typeof p === 'string' && p.trim());
+  const acts = actividades(c);
   if (acts.length) { const d = el('div', 'chips'); for (const a of acts) d.appendChild(el('span', 'chip v', a)); principal.appendChild(bloque('Actividades del campo', d)); }
 
   // Hectáreas
