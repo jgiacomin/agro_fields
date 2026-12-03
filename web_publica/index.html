@@ -80,44 +80,88 @@ header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--night
 .mercado{background:var(--night);color:#eef1f3}
 .mercado .que p{color:#c2ccd3}
 .surcos{width:100%;height:auto;border-radius:22px;display:block}
-/* AF-172: campos publicados */
-.avisos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
-.aviso{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .2s}
-.aviso:hover{transform:translateY(-3px)}
+/* AF-172 (03/12/2026): campos publicados, estilo portal de campos */
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.filtros label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--soft);flex:1 1 150px}
+.filtros select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Source Sans 3",sans-serif;padding:0 10px}
+.filtros .tilde{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-height:44px;font-size:15px;color:var(--ink)}
+.filtros .tilde input{width:20px;height:20px;accent-color:var(--terra)}
+.cuantos{margin-top:14px;color:var(--soft);font-size:15px}
+.avisos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px}
+.aviso{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.aviso:hover{transform:translateY(-3px);box-shadow:0 14px 34px #0000001f}
 .aviso .foto{aspect-ratio:16/10;background:var(--pale) center/cover no-repeat;position:relative}
 /* Sin foto: el dibujo de los surcos y el sol (como en la sección Mercado). */
 .foto.sin{background-position:center;background-size:cover;background-repeat:no-repeat;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 300' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232a3640'/><stop offset='1' stop-color='%23e9873f'/></linearGradient><radialGradient id='s'><stop offset='0' stop-color='%23fff4d6'/><stop offset='.45' stop-color='%23ffc062'/><stop offset='1' stop-color='%23ffc062' stop-opacity='0'/></radialGradient></defs><rect width='480' height='300' fill='url(%23c)'/><circle cx='240' cy='150' r='110' fill='url(%23s)'/><circle cx='240' cy='152' r='30' fill='%23fff1cf'/><path d='M0 158 Q120 136 240 152 T480 146 V300 H0Z' fill='%233b2a1f'/><g fill='%23d99a3a'><path d='M240 156 L120 300 H150Z'/><path d='M240 156 L190 300 H214Z'/><path d='M240 156 L266 300 H290Z'/><path d='M240 156 L330 300 H360Z'/><path d='M240 156 L40 300 H76Z'/><path d='M240 156 L410 300 H446Z'/></g></svg>")}
-.aviso .op{position:absolute;left:12px;bottom:12px;background:var(--terra);color:#fff;font:700 14px Archivo,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
-.aviso .cuerpo{padding:16px;display:grid;gap:4px}
-.aviso .nombre{font:700 19px Archivo,sans-serif}
+.etiq{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+.etiq span{background:var(--terra);color:#fff;font:700 13px Archivo,sans-serif;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.etiq .baja{background:#2e6b4f}
+.aviso .cuerpo{padding:16px;display:grid;gap:6px;align-content:start;flex:1}
+.aviso .monto{font:800 22px Archivo,sans-serif;color:var(--ink)}
+.aviso .xha{font-size:14px;color:var(--soft)}
+.aviso .nombre{font:700 18px Archivo,sans-serif}
 .aviso .datos{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:15px}
-.aviso .datos span:last-child{white-space:nowrap}
-.vacio{margin-top:24px;color:var(--soft)}
-.mas{margin-top:28px;display:flex;justify-content:center}
-/* AF-172: ficha pública del campo (ventana sobre la página) */
-dialog.ficha{border:0;padding:0;border-radius:22px;width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0009}
-dialog.ficha::backdrop{background:#1d252cb3}
-.ficha .cab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
-.ficha .cab h3{font-size:22px}
-.cerrar{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
-.ficha .contenido{padding:18px;display:grid;gap:18px}
-.galeria{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px}
-.galeria img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:cover;scroll-snap-align:start;border-radius:16px}
-.galeria .vaciafoto{flex:0 0 100%;aspect-ratio:16/10;border-radius:16px}
-.precio{font:800 24px Archivo,sans-serif;color:var(--terra)}
-.lugar{color:var(--soft)}
+.aviso .datos span:last-child{white-space:nowrap;font-weight:600;color:var(--ink)}
+.aviso .acts{font-size:14px;color:var(--verde)}
+.aviso .chips{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--pale);color:var(--terra2);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.chip{background:var(--pale);color:var(--terra2);padding:5px 11px;border-radius:999px;font-weight:600;font-size:13px}
 .chip.v{background:light-dark(#e4efe8,#20352b);color:var(--verde)}
+.vacio{margin-top:24px;color:var(--soft)}
+.mas{margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn-borde{border-color:var(--terra);color:var(--terra2);background:transparent}.btn-borde:hover{background:var(--pale)}
+/* Ficha pública del campo (ventana grande, como un portal de campos) */
+dialog.ficha{border:0;padding:0;border-radius:22px;width:min(1100px,96vw);max-height:94vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0009}
+dialog.ficha::backdrop{background:#1d252cc7}
+.ficha .cab{position:sticky;top:0;z-index:600;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.ficha .cab h3{font-size:22px}
+.ficha .cab small{display:block;color:var(--soft);font:400 15px "Source Sans 3",sans-serif;margin-top:2px}
+.cerrar{flex:none;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.ficha .contenido{padding:18px;display:grid;gap:18px}
+.carrusel{position:relative;border-radius:18px;overflow:hidden;background:#1d252c}
+.carrusel .pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.carrusel .pista::-webkit-scrollbar{display:none}
+.carrusel .pista>*{flex:0 0 100%;width:100%;aspect-ratio:16/8;object-fit:cover;scroll-snap-align:start}
+.carrusel .flecha{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:#1d252cb3;color:#fff;font-size:24px;cursor:pointer}
+.carrusel .flecha:hover{background:#1d252c}
+.carrusel .ant{left:12px}.carrusel .sig{right:12px}
+.carrusel .cuenta{position:absolute;right:12px;bottom:12px;background:#1d252cb3;color:#fff;font-size:14px;padding:4px 10px;border-radius:999px}
+.miniaturas{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.miniaturas button{flex:0 0 96px;aspect-ratio:16/10;border-radius:10px;border:2px solid transparent;padding:0;background:var(--pale) center/cover;cursor:pointer;opacity:.7}
+.miniaturas button.activa{border-color:var(--terra);opacity:1}
+.columnas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.principal{display:grid;gap:16px}
+.lateral{position:sticky;top:84px;display:grid;gap:12px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.caja .op{font:700 14px Archivo,sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.caja .monto{font:800 30px Archivo,sans-serif;color:var(--terra)}
+.caja .xha{color:var(--soft);font-size:15px;margin-top:-6px}
+.caja .btn{width:100%}
+.btn-wa{background:#1f8f4e;color:#fff}.btn-wa:hover{background:#17733e}
 .bloque{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.bloque h4{margin:0 0 8px;font:700 17px Archivo,sans-serif}
+.bloque h4{margin:0 0 10px;font:700 18px Archivo,sans-serif}
+.bloque p{white-space:pre-line}
+.datosp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.datosp div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.datosp span{display:block;font-size:13px;color:var(--soft)}
+.datosp b{font:700 17px Archivo,sans-serif}
 .has{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .has div{text-align:center}.has b{display:block;font:800 20px Archivo;color:var(--ink)}.has span{font-size:13px;color:var(--soft)}
+.docs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.docs li{display:flex;gap:8px;align-items:center;font-size:15px}
+.docs li::before{content:"";flex:none;width:18px;height:18px;border-radius:5px;background:var(--pale) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2541f' stroke-width='2.4'><path d='M7 3h7l5 5v13H7z'/></svg>") center/12px no-repeat}
 .nota{font-size:13px;color:var(--soft);margin-top:6px}
-#mapa{height:240px;border-radius:14px}
-.ficha .pie-ficha{position:sticky;bottom:0;padding:14px 18px;background:var(--bg);border-top:1px solid var(--line)}
-.ficha .pie-ficha .btn{width:100%}
-@media(max-width:600px){.has{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mapa{height:280px;border-radius:14px;z-index:0}
+@media(max-width:860px){.columnas{grid-template-columns:minmax(0,1fr)}.lateral{position:static;order:-1}.carrusel .pista>*{aspect-ratio:16/10}}
+@media(max-width:600px){.has{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha .contenido{padding:12px}}
+/* Compraste o alquilaste un campo */
+.seguir{background:var(--pale)}
+.seguir .que p{color:var(--soft);font-size:19px;margin-top:16px}
+.pasos2{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:q}
+.pasos2 li{counter-increment:q;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pasos2 li::before{content:counter(q);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--terra);color:#fff;font:800 20px Archivo}
+.pasos2 b{display:block;font-family:Archivo;font-size:17px}
+.pasos2 span{color:var(--soft);font-size:15px}
 /* principios */
 .principios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
 .principio{padding:22px;border-left:4px solid var(--verde);background:var(--card);border-radius:0 16px 16px 0}
@@ -154,6 +198,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
   .acciones .btn{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.aviso{transition:none}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -167,6 +212,8 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <a href="#para-quien">Para quién</a>
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#mercado">Mercado</a>
+      <a href="#campos">Campos</a>
+      <a class="manual" href="#" target="_blank" rel="noopener" hidden>Manual de uso</a>
       <a href="#contacto">Contacto</a>
     </div>
     <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
@@ -279,13 +326,41 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
     </div>
   </section>
 
-  <!-- AF-172 (02/12/2026): últimos avisos publicados (se ven sin entrar). -->
+  <!-- AF-172 (02/12/2026): avisos publicados (se ven sin entrar). 03/12: filtros y ficha estilo portal. -->
   <section class="band" id="campos">
     <div class="wrap">
       <h2>Campos en el Mercado</h2>
-      <p class="vacio" id="estado">Cargando los últimos campos publicados…</p>
+      <form class="filtros" id="filtros" hidden onsubmit="return false" aria-label="Filtrar campos">
+        <label>Operación
+          <select id="fOp"><option value="">Todas</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option><option value="arrendamiento">Arrendamiento</option></select>
+        </label>
+        <label>Provincia
+          <select id="fProv"><option value="">Todas</option></select>
+        </label>
+        <label>Hectáreas
+          <select id="fHa"><option value="">Todas</option><option value="a">Hasta 100 ha</option><option value="b">100 a 500 ha</option><option value="c">500 a 1.000 ha</option><option value="d">1.000 a 5.000 ha</option><option value="e">Más de 5.000 ha</option></select>
+        </label>
+        <label class="tilde"><input type="checkbox" id="fTit"> Solo escriturados</label>
+      </form>
+      <p class="vacio" id="estado">Cargando los campos publicados…</p>
+      <p class="cuantos" id="cuantos" aria-live="polite"></p>
       <div class="avisos" id="avisos"></div>
       <div class="mas"><a class="btn btn-main" href="/app/">Ver todos y consultar</a></div>
+    </div>
+  </section>
+
+  <section class="band seguir" id="seguir">
+    <div class="wrap que">
+      <div>
+        <h2>¿Compraste o alquilaste un campo? Seguí con Agro Fields</h2>
+        <p>El campo cambia de manos, pero la información no se pierde. Desde el primer día llevás tus lotes, tus animales o cultivos, los gastos y los papeles en un solo lugar, y sumás a tu encargado y a tus profesionales.</p>
+        <div class="acciones"><a class="btn btn-main" href="/app/">Empezar con mi campo</a></div>
+      </div>
+      <ol class="pasos2">
+        <li><div><b>Entrás con tu cuenta de Google</b><span>Desde el celular o la compu, sin contraseñas nuevas.</span></div></li>
+        <li><div><b>Cargás tu campo o te sumás a uno existente</b><span>Con un simple código de transferencia cambia el titular, pero no cambia la identidad del campo ni su historia.</span></div></li>
+        <li><div><b>Sumás a tu gente</b><span>Invitás por mail a tu encargado, agrónomo o veterinario, cada uno con lo suyo.</span></div></li>
+      </ol>
     </div>
   </section>
 
@@ -328,9 +403,8 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
 </main>
 
 <dialog class="ficha" id="ficha" aria-labelledby="fichaNombre">
-  <div class="cab"><h3 id="fichaNombre">Campo</h3><button class="cerrar" id="fichaCerrar" aria-label="Cerrar">×</button></div>
+  <div class="cab"><div><h3 id="fichaNombre">Campo</h3><small id="fichaLugar"></small></div><button class="cerrar" id="fichaCerrar" aria-label="Cerrar">×</button></div>
   <div class="contenido" id="fichaContenido"></div>
-  <div class="pie-ficha"><a class="btn btn-main" href="/app/">Consultar en la app</a><p class="nota" style="text-align:center">Para consultar, chatear o pedir papeles, entrás con tu cuenta de Google.</p></div>
 </dialog>
 
 <footer class="pie">
@@ -357,11 +431,13 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
 <script type="module">
 // AF-172: lee los avisos PUBLICADOS del Mercado sin iniciar sesión.
 // Solo datos públicos del aviso; consultar o chatear se hace en la app.
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, collection, query, where, limit, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { getStorage, ref, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+// 03/12/2026: tarjetas y ficha con estilo de portal de campos, filtros,
+// carrusel de fotos y link para compartir (#campo-ID).
 
-// Mismas claves y textos que la app (AvisoExtras, MERC-3D y AF-169).
+// Link público del manual de uso. Vacío = el botón del menú no se muestra.
+const MANUAL_URL = '';
+
+// Mismas claves y textos que la app (AvisoExtras, MERC-3D, AF-169 y MERC-3C).
 const CONDICIONES = { negociable: 'Se escucha oferta', financiacion: 'Acepta financiación', tranqueraCerrada: 'Venta a tranquera cerrada' };
 const MEJORAS = { casco: 'Casco', galpones: 'Galpones', agua: 'Perforaciones / agua', maquinaria: 'Maquinaria', luz: 'Luz', pista: 'Pista', alambrados: 'Alambrados', corrales: 'Corrales', silos: 'Silos' };
 const TITULOS = {
@@ -370,166 +446,284 @@ const TITULOS = {
   sucesion: ['En sucesión', 'El dueño falleció y la herencia está en trámite.'],
   posesion: ['Solo posesión', 'Se ocupa el campo, pero no hay título a nombre de quien vende.'],
 };
-const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+const DOCUMENTOS = { ubicacion: 'Ubicación exacta', escritura: 'Escritura', mensura: 'Plano de mensura', catastro: 'Catastro / impuesto inmobiliario', suelo: 'Clase de suelo', agua: 'Agua', otbn: 'Bosque nativo (OTBN)', territorio: 'Desmonte e historia del territorio', historial: 'Historial productivo', emergencias: 'Emergencias', certificaciones: 'Certificaciones' };
+const OPERACIONES = { venta: 'Venta', alquiler: 'Alquiler', arrendamiento: 'Arrendamiento' };
+const RANGOS = { a: [0, 100], b: [100, 500], c: [500, 1000], d: [1000, 5000], e: [5000, Infinity] };
+const MOSTRAR = 12;
 
-const estado = document.getElementById('estado');
-const lista = document.getElementById('avisos');
-const operaciones = { venta: 'Venta', alquiler: 'Alquiler', arrendamiento: 'Arrendamiento' };
-const numero = (n) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n);
-const precio = (o) => {
-  if (o.precio == null) return 'Consultar precio';
-  const unidad = o.precioPor === 'hectarea' ? '/ha' : o.precioPor === 'hectarea_anio' ? '/ha/año' : '';
-  return `${o.moneda || 'USD'} ${numero(o.precio)}${unidad}`;
-};
-let storage = null;
+const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+const numero = (n) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(n);
+const lista = (v) => Array.isArray(v) ? v : [];
+const ofertas = (c) => lista(c.ofertas).filter((o) => o && typeof o === 'object');
+const lugarDe = (c) => [c.localidad, c.provincia].filter(Boolean).map(String).join(', ');
 const fecha = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : 0;
+const fotosDe = (c) => lista(c.fotos).filter((r) => typeof r === 'string' && r.startsWith(`activos/${c.id}/publico/`));
+const sup = (c) => Number(c.superficie) > 0 ? Number(c.superficie) : 0;
+
+// Precio principal y precio por hectárea (o total aproximado).
+function montos(o, c) {
+  if (!o || o.precio == null || !(Number(o.precio) > 0)) return { monto: 'Consultar precio', extra: '' };
+  const m = o.moneda || 'USD', p = Number(o.precio), ha = sup(c);
+  if (o.precioPor === 'hectarea') return { monto: `${m} ${numero(p)} /ha`, extra: ha ? `Total aprox. ${m} ${numero(p * ha)}` : '' };
+  if (o.precioPor === 'hectarea_anio') return { monto: `${m} ${numero(p)} /ha/año`, extra: ha ? `Aprox. ${m} ${numero(p * ha)} por año` : '' };
+  return { monto: `${m} ${numero(p)}`, extra: ha ? `≈ ${m} ${numero(p / ha)} por hectárea` : '' };
+}
+const chipsDe = (c) => {
+  const r = [];
+  if (c.situacionTitulo === 'escriturado') r.push(['Escriturado', 'v']);
+  for (const k of lista(c.condiciones)) if (CONDICIONES[k]) r.push([CONDICIONES[k], '']);
+  return r;
+};
+
+// <<FIREBASE: lectura real (en la vista previa se reemplaza por datos de ejemplo)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, query, where, limit, getDocs, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getStorage, ref, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+const fb = initializeApp({
+  apiKey: 'AIzaSyBzsJWyc3RyndnxeE9rvEMSksDpqQUZHx0',
+  authDomain: 'agro-conecta-887df.firebaseapp.com',
+  projectId: 'agro-conecta-887df',
+  storageBucket: 'agro-conecta-887df.firebasestorage.app',
+  appId: '1:305755168371:web:37a1c2085e7bef1ce41406',
+});
+const db = getFirestore(fb), storage = getStorage(fb);
+async function cargarCampos() {
+  const q = query(collection(db, 'activos_publicos'),
+    where('estadoPublicacion', '==', 'publicado'), where('visible', '==', true), limit(60));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+async function cargarUno(id) {
+  const d = await getDoc(doc(db, 'activos_publicos', id));
+  return d.exists() ? { id: d.id, ...d.data() } : null;
+}
+const urlFoto = (ruta) => getDownloadURL(ref(storage, ruta));
+// FIREBASE>>
+
+// ---------- Menú: manual de uso ----------
+if (MANUAL_URL) for (const a of document.querySelectorAll('.manual')) { a.href = MANUAL_URL; a.hidden = false; }
+
+// ---------- Lista y filtros ----------
+const estado = document.getElementById('estado');
+const cont = document.getElementById('avisos');
+const cuantos = document.getElementById('cuantos');
+const fOp = document.getElementById('fOp'), fProv = document.getElementById('fProv'), fHa = document.getElementById('fHa'), fTit = document.getElementById('fTit');
+let campos = [];
+
+function tarjeta(c) {
+  const a = el('a', 'aviso');
+  a.href = `#campo-${c.id}`;
+  a.addEventListener('click', (ev) => { ev.preventDefault(); abrirFicha(c); });
+  const foto = el('div', 'foto sin');
+  const et = el('div', 'etiq');
+  const ops = [...new Set(ofertas(c).map((o) => OPERACIONES[o.operacion] || 'Venta'))];
+  for (const o of ops) et.appendChild(el('span', null, o));
+  if (c.bajoDePrecio === true) et.appendChild(el('span', 'baja', 'Bajó de precio'));
+  foto.appendChild(et);
+  const cuerpo = el('div', 'cuerpo');
+  const { monto, extra } = montos(ofertas(c)[0], c);
+  cuerpo.appendChild(el('span', 'monto', monto));
+  if (extra) cuerpo.appendChild(el('span', 'xha', extra));
+  cuerpo.appendChild(el('span', 'nombre', String(c.nombre || 'Campo')));
+  const datos = el('div', 'datos');
+  datos.append(el('span', null, lugarDe(c)), el('span', null, sup(c) ? `${numero(sup(c))} ha` : ''));
+  cuerpo.appendChild(datos);
+  const acts = lista(c.producciones).filter((p) => typeof p === 'string' && p.trim());
+  if (acts.length) cuerpo.appendChild(el('span', 'acts', acts.slice(0, 3).join(' · ')));
+  const ch = chipsDe(c);
+  if (ch.length) { const d = el('div', 'chips'); for (const [t, k] of ch) d.appendChild(el('span', `chip ${k}`, t)); cuerpo.appendChild(d); }
+  a.append(foto, cuerpo);
+  const ruta = fotosDe(c)[0];
+  if (ruta) urlFoto(ruta).then((url) => { foto.classList.remove('sin'); foto.style.backgroundImage = `url("${String(url).replace(/"/g, '%22')}")`; }).catch(() => {});
+  return a;
+}
+
+function pintar() {
+  const op = fOp.value, prov = fProv.value, rango = RANGOS[fHa.value], soloEsc = fTit.checked;
+  const filtrados = campos.filter((c) =>
+    (!op || ofertas(c).some((o) => o.operacion === op)) &&
+    (!prov || c.provincia === prov) &&
+    (!rango || (sup(c) >= rango[0] && sup(c) < rango[1])) &&
+    (!soloEsc || c.situacionTitulo === 'escriturado'));
+  cont.replaceChildren(...filtrados.slice(0, MOSTRAR).map(tarjeta));
+  cuantos.textContent = !filtrados.length ? 'No hay campos con esos filtros. Probá con otros.'
+    : filtrados.length === 1 ? '1 campo publicado.'
+    : `${filtrados.length} campos publicados${filtrados.length > MOSTRAR ? ` (se muestran ${MOSTRAR})` : ''}.`;
+}
 
 try {
-  const app = initializeApp({
-    apiKey: 'AIzaSyBzsJWyc3RyndnxeE9rvEMSksDpqQUZHx0',
-    authDomain: 'agro-conecta-887df.firebaseapp.com',
-    projectId: 'agro-conecta-887df',
-    storageBucket: 'agro-conecta-887df.firebasestorage.app',
-    appId: '1:305755168371:web:37a1c2085e7bef1ce41406',
-  });
-  const db = getFirestore(app);
-  storage = getStorage(app);
-  const q = query(collection(db, 'activos_publicos'),
-    where('estadoPublicacion', '==', 'publicado'), where('visible', '==', true), limit(30));
-  const snap = await getDocs(q);
-  const campos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => fecha(b.ultimaActualizacion) - fecha(a.ultimaActualizacion))
-    .slice(0, 6);
-
+  campos = (await cargarCampos()).sort((a, b) => fecha(b.ultimaActualizacion) - fecha(a.ultimaActualizacion));
   if (!campos.length) {
     estado.textContent = 'Todavía no hay campos publicados. ¡Pronto vas a verlos acá!';
   } else {
     estado.remove();
-    for (const c of campos) {
-      const a = document.createElement('a');
-      a.className = 'aviso';
-      a.href = '#campos';
-      a.addEventListener('click', (ev) => { ev.preventDefault(); abrirFicha(c); });
-      const foto = document.createElement('div');
-      foto.className = 'foto sin';
-      const o = (Array.isArray(c.ofertas) && c.ofertas[0]) || null;
-      if (o) {
-        const op = document.createElement('span');
-        op.className = 'op';
-        op.textContent = `${operaciones[o.operacion] || 'Venta'} · ${precio(o)}`;
-        foto.appendChild(op);
-      }
-      const cuerpo = document.createElement('div');
-      cuerpo.className = 'cuerpo';
-      const nombre = document.createElement('span');
-      nombre.className = 'nombre';
-      nombre.textContent = String(c.nombre || 'Campo');
-      const datos = document.createElement('div');
-      datos.className = 'datos';
-      const lugar = document.createElement('span');
-      lugar.textContent = [c.localidad, c.provincia].filter(Boolean).join(', ');
-      const ha = document.createElement('span');
-      ha.textContent = c.superficie ? `${numero(c.superficie)} ha` : '';
-      datos.append(lugar, ha);
-      cuerpo.append(nombre, datos);
-      a.append(foto, cuerpo);
-      lista.appendChild(a);
-      const ruta = Array.isArray(c.fotos) ? c.fotos[0] : null;
-      if (typeof ruta === 'string' && ruta.startsWith(`activos/${c.id}/publico/`)) {
-        getDownloadURL(ref(storage, ruta))
-          .then((url) => { foto.classList.remove('sin'); foto.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`; })
-          .catch(() => {});
-      }
-    }
+    const provs = [...new Set(campos.map((c) => c.provincia).filter((p) => typeof p === 'string' && p))].sort((a, b) => a.localeCompare(b, 'es'));
+    for (const p of provs) { const o = el('option', null, p); o.value = p; fProv.appendChild(o); }
+    document.getElementById('filtros').hidden = false;
+    for (const f of [fOp, fProv, fHa, fTit]) f.addEventListener('change', pintar);
+    pintar();
   }
 } catch (e) {
   estado.textContent = 'No se pudieron cargar los campos ahora. Podés verlos entrando a la app.';
 }
 
-// ---------- Ficha pública (AF-172) ----------
+// ---------- Ficha pública del campo ----------
+const dlg = document.getElementById('ficha');
+const fichaCont = document.getElementById('fichaContenido');
+
+function carrusel(c) {
+  const rutas = fotosDe(c);
+  const frag = el('div');
+  frag.style.display = 'grid'; frag.style.gap = '10px';
+  const car = el('div', 'carrusel');
+  const pista = el('div', 'pista');
+  car.appendChild(pista);
+  frag.appendChild(car);
+  if (!rutas.length) { pista.appendChild(el('div', 'foto sin')); return frag; }
+  const minis = el('div', 'miniaturas');
+  const cuenta = el('span', 'cuenta', `1 / ${rutas.length}`);
+  rutas.forEach((r, i) => {
+    const img = el('img'); img.alt = `Foto ${i + 1} de ${c.nombre || 'el campo'}`; img.loading = i ? 'lazy' : 'eager';
+    pista.appendChild(img);
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Ver foto ${i + 1}`);
+    if (!i) b.classList.add('activa');
+    b.addEventListener('click', () => pista.scrollTo({ left: i * pista.clientWidth, behavior: 'smooth' }));
+    minis.appendChild(b);
+    urlFoto(r).then((u) => { img.src = u; b.style.backgroundImage = `url("${String(u).replace(/"/g, '%22')}")`; }).catch(() => {});
+  });
+  if (rutas.length > 1) {
+    const ant = el('button', 'flecha ant', '‹'), sig = el('button', 'flecha sig', '›');
+    ant.type = sig.type = 'button'; ant.setAttribute('aria-label', 'Foto anterior'); sig.setAttribute('aria-label', 'Foto siguiente');
+    const ir = (d) => { const i = Math.round(pista.scrollLeft / pista.clientWidth); const n = (i + d + rutas.length) % rutas.length; pista.scrollTo({ left: n * pista.clientWidth, behavior: 'smooth' }); };
+    ant.addEventListener('click', () => ir(-1)); sig.addEventListener('click', () => ir(1));
+    car.append(ant, sig, cuenta);
+    pista.addEventListener('scroll', () => {
+      const i = Math.round(pista.scrollLeft / pista.clientWidth);
+      cuenta.textContent = `${i + 1} / ${rutas.length}`;
+      [...minis.children].forEach((m, k) => m.classList.toggle('activa', k === i));
+    }, { passive: true });
+    frag.appendChild(minis);
+  }
+  return frag;
+}
+
+function bloque(titulo, ...hijos) { const b = el('div', 'bloque'); b.appendChild(el('h4', null, titulo)); b.append(...hijos); return b; }
+
 function abrirFicha(c) {
-  const dlg = document.getElementById('ficha');
-  const cont = document.getElementById('fichaContenido');
   document.getElementById('fichaNombre').textContent = String(c.nombre || 'Campo');
-  cont.replaceChildren();
+  document.getElementById('fichaLugar').textContent = [lugarDe(c), sup(c) ? `${numero(sup(c))} ha` : ''].filter(Boolean).join(' · ');
+  fichaCont.replaceChildren();
+  fichaCont.appendChild(carrusel(c));
 
-  // Fotos
-  const gal = el('div', 'galeria');
-  const rutas = (Array.isArray(c.fotos) ? c.fotos : []).filter((r) => typeof r === 'string' && r.startsWith(`activos/${c.id}/publico/`));
-  if (!rutas.length) gal.appendChild(el('div', 'vaciafoto foto sin'));
-  for (const r of rutas) {
-    const img = el('img'); img.alt = `Foto de ${c.nombre || 'el campo'}`; img.loading = 'lazy';
-    gal.appendChild(img);
-    getDownloadURL(ref(storage, r)).then((u) => { img.src = u; }).catch(() => img.remove());
+  const cols = el('div', 'columnas');
+  const principal = el('div', 'principal'), lateral = el('aside', 'lateral');
+  cols.append(principal, lateral);
+  fichaCont.appendChild(cols);
+
+  // Caja de precio (al costado; arriba en el celular)
+  const caja = el('div', 'caja');
+  const ofs = ofertas(c);
+  if (!ofs.length) caja.appendChild(el('span', 'monto', 'Consultar precio'));
+  for (const o of ofs) {
+    const { monto, extra } = montos(o, c);
+    caja.appendChild(el('span', 'op', OPERACIONES[o.operacion] || 'Venta'));
+    caja.appendChild(el('span', 'monto', monto));
+    if (extra) caja.appendChild(el('span', 'xha', extra));
   }
-  cont.appendChild(gal);
+  const ch = chipsDe(c);
+  if (c.bajoDePrecio === true) ch.unshift(['Bajó de precio', 'v']);
+  if (ch.length) { const d = el('div', 'chips'); for (const [t, k] of ch) d.appendChild(el('span', `chip ${k}`, t)); caja.appendChild(d); }
+  const consultar = el('a', 'btn btn-main', 'Consultar en la app'); consultar.href = '/app/';
+  const link = `${location.origin}${location.pathname}#campo-${c.id}`;
+  const wa = el('a', 'btn btn-wa', 'Compartir por WhatsApp');
+  wa.href = `https://wa.me/?text=${encodeURIComponent(`Mirá este campo en Agro Fields: ${c.nombre || 'Campo'}${lugarDe(c) ? ' (' + lugarDe(c) + ')' : ''} ${link}`)}`;
+  wa.target = '_blank'; wa.rel = 'noopener';
+  const copiar = el('button', 'btn btn-borde', 'Copiar link'); copiar.type = 'button';
+  copiar.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); copiar.textContent = '¡Link copiado!'; } catch { copiar.textContent = link; }
+    setTimeout(() => { copiar.textContent = 'Copiar link'; }, 2500);
+  });
+  caja.append(consultar, wa, copiar, el('p', 'nota', 'Para consultar, chatear o pedir papeles, entrás con tu cuenta de Google.'));
+  lateral.appendChild(caja);
 
-  // Operación, precio y lugar
-  const cab = el('div');
-  for (const o of (Array.isArray(c.ofertas) ? c.ofertas : [])) {
-    cab.appendChild(el('div', 'precio', `${operaciones[o.operacion] || 'Venta'} · ${precio(o)}`));
-  }
-  const lugar = [c.localidad, c.provincia, c.pais].filter(Boolean).join(', ');
-  cab.appendChild(el('div', 'lugar', `${lugar}${c.superficie ? ' · ' + numero(c.superficie) + ' ha' : ''}`));
-  cont.appendChild(cab);
-
-  // Condiciones
-  const cond = (Array.isArray(c.condiciones) ? c.condiciones : []).filter((k) => CONDICIONES[k]);
-  if (cond.length) { const ch = el('div', 'chips'); for (const k of cond) ch.appendChild(el('span', 'chip', CONDICIONES[k])); cont.appendChild(ch); }
+  // Datos principales
+  const dp = el('div', 'datosp');
+  const dato = (t, v) => { if (!v) return; const d = el('div'); d.append(el('span', null, t), el('b', null, v)); dp.appendChild(d); };
+  dato('Superficie', sup(c) ? `${numero(sup(c))} ha` : '');
+  dato('Operación', [...new Set(ofs.map((o) => OPERACIONES[o.operacion] || 'Venta'))].join(' y '));
+  dato('Provincia', c.provincia ? String(c.provincia) : '');
+  dato('Localidad', c.localidad ? String(c.localidad) : '');
+  dato('Título', TITULOS[c.situacionTitulo] ? TITULOS[c.situacionTitulo][0] : 'Sin informar');
+  principal.appendChild(bloque('Datos principales', dp));
 
   // Descripción
-  if (c.descripcion) { const b = el('div', 'bloque'); b.append(el('h4', null, 'Descripción'), el('p', null, String(c.descripcion))); cont.appendChild(b); }
+  if (c.descripcion) principal.appendChild(bloque('Descripción', el('p', null, String(c.descripcion))));
+
+  // Actividades
+  const acts = lista(c.producciones).filter((p) => typeof p === 'string' && p.trim());
+  if (acts.length) { const d = el('div', 'chips'); for (const a of acts) d.appendChild(el('span', 'chip v', a)); principal.appendChild(bloque('Actividades del campo', d)); }
 
   // Hectáreas
   const h = c.hectareas || {};
   const partes = [['limpias', 'Limpias'], ['agricolas', 'Agrícolas'], ['ganaderas', 'Ganaderas'], ['monte', 'Monte']].filter(([k]) => Number(h[k]) > 0);
   if (partes.length) {
-    const b = el('div', 'bloque'); b.appendChild(el('h4', null, '¿Cómo están las hectáreas?'));
     const g = el('div', 'has');
-    for (const [k, n] of partes) { const d = el('div'); d.append(el('b', null, numero(h[k])), el('span', null, n)); g.appendChild(d); }
-    b.append(g, el('p', 'nota', 'Dato declarado por quien publica.'));
-    cont.appendChild(b);
+    for (const [k, n] of partes) { const d = el('div'); d.append(el('b', null, numero(Number(h[k]))), el('span', null, n)); g.appendChild(d); }
+    principal.appendChild(bloque('¿Cómo están las hectáreas?', g, el('p', 'nota', 'Dato declarado por quien publica.')));
   }
 
   // Mejoras
-  const mej = (Array.isArray(c.mejoras) ? c.mejoras : []).filter((k) => MEJORAS[k]);
-  if (mej.length) {
-    const b = el('div', 'bloque'); b.appendChild(el('h4', null, 'Mejoras'));
-    const ch = el('div', 'chips'); for (const k of mej) ch.appendChild(el('span', 'chip v', '✓ ' + MEJORAS[k]));
-    b.appendChild(ch); cont.appendChild(b);
-  }
+  const mej = lista(c.mejoras).filter((k) => MEJORAS[k]);
+  if (mej.length) { const d = el('div', 'chips'); for (const k of mej) d.appendChild(el('span', 'chip v', '✓ ' + MEJORAS[k])); principal.appendChild(bloque('Mejoras', d)); }
 
   // Situación del título
   const t = TITULOS[c.situacionTitulo];
-  if (t) {
-    const b = el('div', 'bloque');
-    b.append(el('h4', null, `Título: ${t[0]}`), el('p', null, t[1]),
-      el('p', 'nota', 'Es lo que declara quien publica. Pedí el papel en la app y consultá con un escribano.'));
-    cont.appendChild(b);
+  if (t) principal.appendChild(bloque(`Título: ${t[0]}`, el('p', null, t[1]), el('p', 'nota', 'Es lo que declara quien publica. Pedí el papel en la app y consultá con un escribano.')));
+
+  // Documentos a pedido (solo la lista; ningún archivo se muestra en la web)
+  const docs = c.documentos && typeof c.documentos === 'object' ? Object.keys(DOCUMENTOS).filter((k) => c.documentos[k] === 'aPedido') : [];
+  if (docs.length) {
+    const ul = el('ul', 'docs'); for (const k of docs) ul.appendChild(el('li', null, DOCUMENTOS[k]));
+    principal.appendChild(bloque('Documentos disponibles a pedido', ul, el('p', 'nota', 'Se piden desde la app. Quien publica decide si los comparte y con quién.')));
   }
 
   // Mapa (zona aproximada de 5 km, salvo que se haya elegido la ubicación exacta)
   const m = c.mapa || {};
   if (typeof m.lat === 'number' && typeof m.lng === 'number' && window.L) {
-    const b = el('div', 'bloque');
-    b.appendChild(el('h4', null, m.exacta ? 'Ubicación' : 'Zona aproximada'));
-    const div = el('div'); div.id = 'mapa'; b.appendChild(div);
+    const div = el('div', 'mapa');
+    const b = bloque(m.exacta ? 'Ubicación' : 'Zona aproximada', div);
     if (!m.exacta) b.appendChild(el('p', 'nota', 'Se muestra un círculo de 5 km. La ubicación exacta se pide en la app.'));
-    cont.appendChild(b);
+    principal.appendChild(b);
     setTimeout(() => {
       const mapa = L.map(div, { scrollWheelZoom: false }).setView([m.lat, m.lng], m.exacta ? 13 : 11);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(mapa);
       if (m.exacta) L.marker([m.lat, m.lng]).addTo(mapa);
       else L.circle([m.lat, m.lng], { radius: 5000, color: '#d96a2b', fillOpacity: 0.15 }).addTo(mapa);
-    }, 60);
+    }, 80);
   }
 
-  cont.appendChild(el('p', 'nota', 'Agro Fields no fija precios ni cobra comisiones: conecta a las partes. La decisión y el acuerdo son de ustedes.'));
-  dlg.showModal();
-  cont.scrollTop = 0;
+  principal.appendChild(el('p', 'nota', 'Agro Fields no fija precios ni cobra comisiones: conecta a las partes. La decisión y el acuerdo son de ustedes.'));
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0; fichaCont.scrollTop = 0;
+  history.replaceState(null, '', `#campo-${c.id}`);
 }
-document.getElementById('fichaCerrar').addEventListener('click', () => document.getElementById('ficha').close());
-document.getElementById('ficha').addEventListener('click', (ev) => { if (ev.target.id === 'ficha') ev.currentTarget.close(); });
+
+function cerrarFicha() { if (dlg.open) dlg.close(); }
+dlg.addEventListener('close', () => { if (location.hash.startsWith('#campo-')) history.replaceState(null, '', '#campos'); });
+document.getElementById('fichaCerrar').addEventListener('click', cerrarFicha);
+dlg.addEventListener('click', (ev) => { if (ev.target === dlg) cerrarFicha(); });
+
+// Link compartido: agrofields.web.app/#campo-ID abre la ficha de ese campo.
+async function abrirDesdeLink() {
+  const id = decodeURIComponent(location.hash.slice('#campo-'.length));
+  if (!location.hash.startsWith('#campo-') || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return;
+  let c = campos.find((x) => x.id === id);
+  if (!c) { try { c = await cargarUno(id); } catch { c = null; } }
+  if (c) abrirFicha(c);
+  else { document.getElementById('campos').scrollIntoView(); cuantos.textContent = 'Ese campo ya no está publicado. Mirá los otros campos del Mercado.'; }
+}
+abrirDesdeLink();
+window.addEventListener('hashchange', abrirDesdeLink);
 </script>
 </body>
 </html>
