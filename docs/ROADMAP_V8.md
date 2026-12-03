@@ -4020,3 +4020,10 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ **AF-139 Plan de emergencia** — rama `af-139-plan-emergencia`, probado en Chrome (armar el plan, ver el resumen y "Trasladar animales" con los destinos del plan); flutter test 368 + 2 conocidas; sin cambios de reglas.
 
 **Pendiente antes del ~15/12:** AF-126 carga animal; verificar teléfonos en Play Console; versión de Android firmada y prueba cerrada (12+ testers, 14 días); AF-147 y AF-153 si llegan; copia Word del Concepto. 🟡 Encargado ve el plan.
+
+## Carga animal (AF-126) — Estado (03/12/2026)
+
+✅ **AF-126 Carga animal** — rama `af-126-carga-animal`, probado en Chrome (receptividad por potrero y semáforo Bien / Justo / Pasado); flutter test 375 + 2 conocidas; reglas 409/409 publicadas.
+✅ Web: sección "El campo no está solo. Somos una familia."; Concepto 25.38 / AF-175 anotados.
+
+**Pendiente antes del ~15/12:** verificar teléfonos en Play Console; versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. 🟡 Enero-febrero: AF-175 embudo de la cría.

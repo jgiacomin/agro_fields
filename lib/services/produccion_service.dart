@@ -58,6 +58,26 @@ class ProduccionService {
     });
   }
 
+  /// AF-126: corrige las hectáreas y la receptividad (EV/ha) de una
+  /// unidad. null = "no se sabe" (se borra el dato, nunca se pone 0).
+  Future<void> actualizarDatosUnidad(
+    String unidadId, {
+    required double? superficieHa,
+    required double? receptividadEvHa,
+  }) async {
+    if (superficieHa != null && superficieHa <= 0) {
+      throw ArgumentError('Las hectáreas tienen que ser más que 0.');
+    }
+    if (receptividadEvHa != null &&
+        (receptividadEvHa <= 0 || receptividadEvHa > 10)) {
+      throw ArgumentError('La receptividad tiene que estar entre 0 y 10 EV/ha.');
+    }
+    await _db.collection(coleccionUnidades).doc(unidadId).update({
+      'superficieHa': superficieHa,
+      'receptividadEvHa': receptividadEvHa,
+    });
+  }
+
   Future<List<UnidadProductiva>> unidadesDeActivo(String activoAgroId) async {
     final snapshot = await _db
         .collection(coleccionUnidades)

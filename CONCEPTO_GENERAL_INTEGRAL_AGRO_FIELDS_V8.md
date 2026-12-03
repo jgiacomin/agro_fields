@@ -1095,6 +1095,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Caso relacionado en 25.36: amigo del usuario que trabaja como despachante de aduana, posible socio en tres niveles (profesional invitado, despachante recomendado y, según la charla, Fundador).
 - Caso de referencia: la trucha como frontera productiva, a partir de una nota de Clarín Rural y datos de la Dirección Nacional de Acuicultura (sección 25.37). Matriz AF-174 "Acuicultura de exportación (truchas en jaulas)" (🟡 febrero-marzo; chip del Mercado con la ficha estilo portal). Amplía AF-110 y AF-129; ligado a AF-173, AF-086, AF-140 y AF-038.
+- Caso de referencia: ¿dónde se pierden los terneros?, a partir de una nota de Clarín Rural de un veterinario de Biogénesis Bagó (sección 25.38). Matriz AF-175 "¿Dónde se pierden mis terneros?" (🟡 enero-febrero). Ligado a 25.30 (costo del ternero), 25.28 (calor extremo), AF-104, AF-130 y AF-126.
+- Web: sección "El campo no está solo. Somos una familia." (emergencias, texto del usuario, con Gál 6,2 de la Vulgata).
 
 ---
 
@@ -1722,3 +1724,19 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Campos con agua en el Mercado | Aviso del Mercado (AF-038), hectáreas (AF-146) | Chip "Con agua (laguna, arroyo, costa de embalse)" | 🟡 con la ficha estilo portal |
 
 **Criterio:** la acuicultura entra como una actividad más sobre el mismo núcleo (sección 4), sin sistema separado. La app informa y ordena los datos; no promete rentabilidad ni certifica sanidad. Cifras y requisitos a confirmar con fuente oficial (Dirección Nacional de Acuicultura, SENASA, autoridad del agua de cada provincia) antes de usarlos en la web.
+
+### 25.38. ¿Dónde se pierden los terneros? (nota de Clarín Rural, diciembre de 2026)
+
+**Fuente:** nota de Clarín Rural del 01/12/2026, firmada por un médico veterinario del departamento técnico de Biogénesis Bagó, que pasó el usuario (03/12/2026). **Estado:** caso de referencia aprobado y anotado el 03/12/2026; no es especificación técnica.
+
+**Síntesis:** en la cría, una buena preñez no alcanza: entre el servicio y el destete (unos 18 meses) se pierden terneros y hay que saber en qué etapa. El ejemplo de la nota: 530 vacas entoradas, 500 preñadas y 430 terneros destetados son dos problemas distintos (30 vacas vacías y 70 preñeces que no llegaron a destete), cada uno con su propia investigación. Propone contar las pérdidas por etapa (vacías, pérdidas de gestación y abortos, muertes al parto y en la crianza), seguir a las vaquillonas de reposición de forma individual y que el personal avise a tiempo durante el servicio (un toro con problemas, poco pasto, estrés por calor).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Embudo de la cría por rodeo y temporada | Altas, bajas con motivo, cambios de categoría y sanidad (núcleo productivo) | Entoradas → preñadas (tacto) → paridas → destetados, con cuántos se perdieron en cada paso y el porcentaje | 🟡 enero-febrero (AF-175) |
+| Avisos a tiempo durante el servicio | Encargados con permisos (AF-171), emergencias y calor extremo (25.28) | Botón rápido "Novedad" del encargado (toro, pasto, calor) que le llega al dueño | 🟡 enero-febrero (AF-175) |
+| Costo de cada ternero perdido | Costo del ternero (25.30) | Mostrar cuánto sube el costo por ternero logrado con las pérdidas | 🟡 febrero-marzo |
+| Seguimiento individual de vaquillonas | Caravana individual (AF-104), genética (AF-130) | Tactos seriados y registros individuales hasta el destete | 🟢 después |
+| Diagnóstico con el veterinario | Profesional invitado (AF-093/AF-171), intervenciones | Que el veterinario cargue tactos y estudios de laboratorio con fecha | 🟢 después |
+
+**Criterio:** la app cuenta y ordena lo que pasa en el rodeo para que el productor y su veterinario investiguen el porqué; no diagnostica ni recomienda tratamientos. Los laboratorios y asesores veterinarios son posibles socios, no competencia.

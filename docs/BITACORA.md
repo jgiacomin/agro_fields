@@ -8619,3 +8619,33 @@ Caso El Niño muy fuerte 2026-2027 (Concepto 25.17): que el productor esté prep
 ### Pendiente
 
 * 🟡 Que el encargado vea el plan (hoy no lee el expediente; toca reglas). Caminos en el mapa.
+
+# 03/12/2026 - AF-126 Carga animal (rama af-126-carga-animal)
+
+**Estado: PROBADO EN CHROME.** flutter test 375 + 2 fallas conocidas (7 nuevas); reglas 409/409 (CA-01 a CA-03), publicadas con deploy.
+
+## Por qué
+
+Que el productor vea de un vistazo si tiene más animales de los que aguanta cada potrero.
+
+## Qué se hizo
+
+* `calculo_carga.dart` (nuevo): pasa los animales a EV con valores orientativos (vaca 1, toro 1,3, novillo 0,9, vaquillona 0,8, novillito 0,7, ternero/a 0,5; otra categoría = 1 y se avisa) y compara con la receptividad: hasta 90 % Bien, hasta 110 % Justo, más Pasado; sin dato, "Sin información". Sin Firebase, con pruebas.
+* `unidad_productiva_model.dart`: dato `receptividadEvHa` (EV por hectárea; null = no se sabe).
+* `produccion_service.dart`: `actualizarDatosUnidad` (hectáreas y receptividad).
+* Producción: tarjeta "Carga animal" (solo ganadería) con el semáforo por potrero; tocar un potrero (en la tarjeta o en la lista, con lápiz y fondo naranja al pasar el mouse) abre la ventanita de hectáreas y receptividad con ayuda ("campo natural 0,3 a 0,8; pasturas 1 a 2,5; lo ideal es tu ingeniero").
+* `firestore.rules`: `receptividadEvHa` en unidades, número entre 0 y 10 o vacío. Pruebas CA-01 a CA-03.
+
+## Prueba en Chrome
+
+* La tana, Potrero 1: 200 ha, aguanta 0,8 EV/ha; rodeo con 150 vacas → 0,75 EV/ha → "Justo".
+* Antes del deploy de reglas, guardar daba permission-denied (esperado); después del deploy, guarda.
+
+## Otros del día
+
+* Web: sección "El campo no está solo. Somos una familia." (texto del usuario, tres tarjetas de emergencias y Gál 6,2 de la Vulgata). Se publica con este cierre.
+* Concepto 25.38 y Matriz AF-175 "¿Dónde se pierden mis terneros?" 🟡 (nota de Clarín Rural).
+
+### Pendiente
+
+* 🟢 Marzo: receptividad por época del año, aviso automático cuando un potrero se pasa, editar los EV.

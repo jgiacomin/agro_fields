@@ -4,6 +4,7 @@ import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../models/activos/evento_productivo_model.dart';
 import '../../services/calculo_agricola.dart';
+import '../../services/calculo_carga.dart';
 import '../../services/calculo_existencias.dart';
 import '../../services/produccion_service.dart';
 import 'cultivos_textos.dart';
@@ -260,6 +261,11 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                               'animales.',
                         ),
                       ...rodeos.map(_tarjetaRodeo),
+                      // AF-126: carga animal por potrero (solo ganadería).
+                      if (rodeos.any((r) => r.grupo.esGanadero)) ...[
+                        const SizedBox(height: 8),
+                        _tarjetaCarga(),
+                      ],
                       const SizedBox(height: 24),
                       ],
                       if (verCultivos) ...[
@@ -612,6 +618,257 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     );
   }
 
+  // ---------------------------------------------------------------
+  // AF-126 (03/12/2026): carga animal
+  // ---------------------------------------------------------------
+
+  ResultadoCarga get _carga => calcularCarga(
+        unidades: unidades,
+        existenciasPorUnidad: sumarExistencias(rodeos
+            .where((r) => r.grupo.esGanadero)
+            .map((r) => r.existencias.porUnidad)),
+      );
+
+  static String _dec(double v, {int decimales = 1}) {
+    final t = v.toStringAsFixed(decimales);
+    final limpio = t.contains('.')
+        ? t.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+        : t;
+    return limpio.replaceAll('.', ',');
+  }
+
+  Widget _tarjetaCarga() {
+    final carga = _carga;
+    return TarjetaBlanca(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.speed, color: EstiloProduccion.terracota),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('Carga animal',
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Tocá un potrero para cargar sus hectáreas y cuántos EV por '
+              'hectárea aguanta.',
+              style: TextStyle(fontSize: 14, color: EstiloProduccion.textoSuave),
+            ),
+            const SizedBox(height: 8),
+            if (carga.potreros.isEmpty)
+              const Text(
+                'Los animales todavía no están en ningún potrero. Al cargarlos, '
+                'elegí en qué potrero están.',
+                style: TextStyle(color: EstiloProduccion.textoSuave, height: 1.4),
+              ),
+            for (final p in carga.potreros) _filaCarga(p),
+            if (carga.cabezasSinUbicacion > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  '${carga.cabezasSinUbicacion} cabezas no dicen en qué potrero '
+                  'están: no entran en la cuenta.',
+                  style: const TextStyle(
+                      fontSize: 13, color: EstiloProduccion.textoSuave),
+                ),
+              ),
+            if (carga.categoriasSinTabla.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  '${carga.categoriasSinTabla.join(', ')}: se cuenta como 1 EV '
+                  'por cabeza.',
+                  style: const TextStyle(
+                      fontSize: 13, color: EstiloProduccion.textoSuave),
+                ),
+              ),
+            const SizedBox(height: 8),
+            const Text(
+              'EV orientativos: vaca 1 · toro 1,3 · novillo 0,9 · vaquillona '
+              '0,8 · novillito 0,7 · ternero/a 0,5. Agro Fields no recomienda '
+              'cuántos animales tener: hacé la cuenta con tu ingeniero.',
+              style: TextStyle(
+                  fontSize: 12, height: 1.4, color: EstiloProduccion.textoSuave),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _filaCarga(CargaPotrero p) {
+    final (color, fondo, texto) = switch (p.estado) {
+      EstadoCarga.bien => (
+          EstiloProduccion.verde,
+          EstiloProduccion.verdeClaro,
+          'Bien'
+        ),
+      EstadoCarga.justo => (
+          const Color(0xFF8A6100),
+          const Color(0xFFFFF1C7),
+          'Justo'
+        ),
+      EstadoCarga.pasado => (
+          EstiloProduccion.rojo,
+          EstiloProduccion.rojoFondo,
+          'Pasado'
+        ),
+      _ => (
+          EstiloProduccion.textoSuave,
+          const Color(0xFFF1EFEA),
+          'Sin información'
+        ),
+    };
+    final detalle = <String>[
+      '${p.cabezas} cab. = ${_dec(p.ev)} EV',
+      if (p.hectareas != null) 'en ${_dec(p.hectareas!)} ha',
+      if (p.evPorHa != null) '${_dec(p.evPorHa!, decimales: 2)} EV/ha',
+      if (p.receptividad != null)
+        'aguanta ${_dec(p.receptividad!, decimales: 2)} EV/ha'
+      else if (p.hectareas != null)
+        'falta cuánto aguanta'
+      else
+        'faltan las hectáreas',
+    ].join(' · ');
+    return InkWell(
+      onTap: () => _editarCarga(p.unidad),
+      borderRadius: BorderRadius.circular(10),
+      // AF-126: al pasar el mouse se pinta de naranja suave (se nota que
+      // se puede tocar).
+      hoverColor: const Color(0x1FD96A2B),
+      mouseCursor: SystemMouseCursors.click,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.unidad.nombre,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(detalle,
+                      style: const TextStyle(
+                          fontSize: 13, color: EstiloProduccion.textoSuave)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.edit_outlined,
+                size: 20, color: EstiloProduccion.terracota),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: fondo,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: color),
+              ),
+              child: Text(texto,
+                  style: TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w700, color: color)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Ventanita para cargar hectáreas y receptividad (EV/ha) del potrero.
+  Future<void> _editarCarga(UnidadProductiva u) async {
+    final ha = TextEditingController(
+        text: u.superficieHa == null ? '' : _dec(u.superficieHa!, decimales: 2));
+    final rec = TextEditingController(
+        text: u.receptividadEvHa == null
+            ? ''
+            : _dec(u.receptividadEvHa!, decimales: 2));
+    double? leer(TextEditingController c) {
+      final t = c.text.trim().replaceAll(',', '.');
+      return t.isEmpty ? null : double.tryParse(t);
+    }
+
+    final guardar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(u.nombre),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const EtiquetaCampo('Hectáreas'),
+              TextField(
+                controller: ha,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: decoracionCampo(ayuda: 'Ej.: 50'),
+              ),
+              const EtiquetaCampo('¿Cuántos EV por hectárea aguanta?'),
+              TextField(
+                controller: rec,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: decoracionCampo(ayuda: 'Ej.: 0,8'),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Ej.: campo natural 0,3 a 0,8; pasturas 1 a 2,5. Depende del '
+                'pasto, la zona y el año: lo ideal es que te lo diga tu '
+                'ingeniero.',
+                style: TextStyle(
+                    fontSize: 13, height: 1.4, color: EstiloProduccion.textoSuave),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Guardar')),
+        ],
+      ),
+    );
+    final nuevaHa = leer(ha);
+    final nuevaRec = leer(rec);
+    final textoHa = ha.text.trim();
+    final textoRec = rec.text.trim();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ha.dispose();
+      rec.dispose();
+    });
+    if (guardar != true || !mounted) return;
+    final mensajero = ScaffoldMessenger.of(context);
+    if ((textoHa.isNotEmpty && (nuevaHa == null || nuevaHa <= 0)) ||
+        (textoRec.isNotEmpty &&
+            (nuevaRec == null || nuevaRec <= 0 || nuevaRec > 10))) {
+      mensajero.showSnackBar(const SnackBar(
+          content: Text('Revisá los números: hectáreas más que 0 y '
+              'receptividad entre 0 y 10 EV/ha.')));
+      return;
+    }
+    try {
+      await _servicio.actualizarDatosUnidad(u.unidadId,
+          superficieHa: nuevaHa, receptividadEvHa: nuevaRec);
+      mensajero.showSnackBar(const SnackBar(content: Text('Guardado.')));
+      await cargar();
+    } catch (e) {
+      mensajero.showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+    }
+  }
+
   Widget _filaUnidad(UnidadProductiva unidad, {required bool ultima}) {
     final ha = unidad.superficieHa != null
         ? '${unidad.superficieHa!.toStringAsFixed(unidad.superficieHa! % 1 == 0 ? 0 : 1)} ha'
@@ -619,14 +876,32 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     // QA T1-07 (18/11/2026): se muestra la capacidad si está cargada.
     final cap =
         unidad.capacidad != null ? 'capacidad ${unidad.capacidad}' : null;
-    final partes = [if (ha != null) ha, if (cap != null) cap];
+    // AF-126: la receptividad, si está cargada.
+    final rec = unidad.receptividadEvHa != null
+        ? 'aguanta ${_dec(unidad.receptividadEvHa!, decimales: 2)} EV/ha'
+        : null;
+    final partes = [
+      if (ha != null) ha,
+      if (cap != null) cap,
+      if (rec != null) rec,
+    ];
     final detalle = partes.isNotEmpty
         ? partes.join(' · ')
         : unidad.tipo == TipoUnidadProductiva.potrero
             ? 'Sin información'
             : nombreTipoUnidad(unidad.tipo);
 
-    return Container(
+    // AF-126: tocar un potrero o corral abre la ventanita de hectáreas y
+    // receptividad (también sin animales).
+    final conCarga = unidad.tipo == TipoUnidadProductiva.potrero ||
+        unidad.tipo == TipoUnidadProductiva.corral ||
+        unidad.tipo == TipoUnidadProductiva.lote;
+    return InkWell(
+      onTap: conCarga ? () => _editarCarga(unidad) : null,
+      hoverColor: const Color(0x1FD96A2B),
+      mouseCursor:
+          conCarga ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         border: ultima
@@ -656,8 +931,15 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   : FontStyle.normal,
             ),
           ),
+          // AF-126: el lápiz muestra que se puede tocar para editar.
+          if (conCarga) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.edit_outlined,
+                size: 20, color: EstiloProduccion.terracota),
+          ],
         ],
       ),
+    ),
     );
   }
 

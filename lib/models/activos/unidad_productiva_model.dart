@@ -39,6 +39,10 @@ class UnidadProductiva {
   /// Cabezas, colmenas, etc. que entran. null = no se sabe.
   final int? capacidad;
 
+  /// AF-126: receptividad que declara el productor, en EV por hectárea
+  /// (cuántos equivalentes vaca aguanta cada hectárea). null = no se sabe.
+  final double? receptividadEvHa;
+
   final String? infraestructuraId;
   final String? moduloProduccionId;
 
@@ -58,6 +62,7 @@ class UnidadProductiva {
     required this.fechaCreacion,
     this.superficieHa,
     this.capacidad,
+    this.receptividadEvHa,
     this.infraestructuraId,
     this.moduloProduccionId,
     this.estado = EstadoUnidadProductiva.activa,
@@ -74,6 +79,7 @@ class UnidadProductiva {
       nombre: map['nombre'] as String? ?? '',
       superficieHa: (map['superficieHa'] as num?)?.toDouble(),
       capacidad: (map['capacidad'] as num?)?.toInt(),
+      receptividadEvHa: (map['receptividadEvHa'] as num?)?.toDouble(),
       infraestructuraId: map['infraestructuraId'] as String?,
       moduloProduccionId: map['moduloProduccionId'] as String?,
       estado: map['estado'] == EstadoUnidadProductiva.archivada.name
@@ -93,6 +99,7 @@ class UnidadProductiva {
       'nombre': nombre,
       'superficieHa': superficieHa,
       'capacidad': capacidad,
+      if (receptividadEvHa != null) 'receptividadEvHa': receptividadEvHa,
       'infraestructuraId': infraestructuraId,
       'moduloProduccionId': moduloProduccionId,
       'estado': estado.name,
@@ -111,6 +118,7 @@ class UnidadProductiva {
       nombre: nombre,
       superficieHa: superficieHa,
       capacidad: capacidad,
+      receptividadEvHa: receptividadEvHa,
       infraestructuraId: infraestructuraId,
       moduloProduccionId: moduloProduccionId,
       estado: EstadoUnidadProductiva.archivada,

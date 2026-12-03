@@ -92,6 +92,14 @@ service cloud.firestore {
     }
 
     // Sobre datos ya leÃ­dos (resource.data) de un activo.
+    // AF-126: receptividad del potrero en EV/ha (0 < x <= 10) o vacía.
+    function receptividadValida(d) {
+      return d.get('receptividadEvHa', null) == null
+        || (d.receptividadEvHa is number
+            && d.receptividadEvHa > 0
+            && d.receptividadEvHa <= 10);
+    }
+
     function parteDeActivo(d) {
       return d.propietarioId == request.auth.uid
         || d.get('publicadorId', '') == request.auth.uid;
@@ -1352,15 +1360,20 @@ service cloud.firestore {
       allow create: if puedeProduccion(request.resource.data.activoAgroId, 'crear')
         && request.resource.data.unidadId == unidadId
         && request.resource.data.creadoPor == request.auth.uid
-        && request.resource.data.estado == 'activa';
+        && request.resource.data.estado == 'activa'
+        && receptividadValida(request.resource.data);
 
       // Se corrige el nombre o los datos, o se archiva. Nunca cambia de
       // Activo ni de autor.
+      // AF-126 (03/12/2026): también la receptividad (EV/ha) que declara
+      // el productor: un número entre 0 y 10, o vacío.
       allow update: if puedeProduccion(resource.data.activoAgroId, 'modificar')
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['nombre', 'superficieHa', 'capacidad',
-                      'infraestructuraId', 'estado', 'observaciones'])
-        && request.resource.data.estado in ['activa', 'archivada'];
+                      'infraestructuraId', 'estado', 'observaciones',
+                      'receptividadEvHa'])
+        && request.resource.data.estado in ['activa', 'archivada']
+        && receptividadValida(request.resource.data);
 
       allow delete: if false;
     }

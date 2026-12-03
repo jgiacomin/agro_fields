@@ -3056,3 +3056,33 @@ test('INV-11. Si el campo cambió de dueño, la invitación del dueño anterior 
     permisoInvitado('ANTE2345', 'ver', 'produccion', { quienOtorga: 'duenoAnterior' })));
 });
 
+// -----------------------------------------------------------------
+// AF-126 (03/12/2026): carga animal. El productor declara la
+// receptividad del potrero (EV por hectárea), entre 0 y 10.
+// -----------------------------------------------------------------
+
+test('CA-01. El dueño carga hectáreas y receptividad de su potrero [PERMITIDO]', async () => {
+  await cargarUnidad();
+  const ref = doc(como(DUENO), 'unidades_productivas/u1');
+  await assertSucceeds(updateDoc(ref, { superficieHa: 50, receptividadEvHa: 0.8 }));
+  await assertSucceeds(updateDoc(ref, { receptividadEvHa: null }));
+  await assertSucceeds(setDoc(doc(como(DUENO), 'unidades_productivas/u2'),
+    unidadDe(DUENO, { unidadId: 'u2', receptividadEvHa: 1.5 })));
+});
+
+test('CA-02. Receptividad rara: 0, negativa, más de 10 o texto [PROHIBIDO]', async () => {
+  await cargarUnidad();
+  const ref = doc(como(DUENO), 'unidades_productivas/u1');
+  await assertFails(updateDoc(ref, { receptividadEvHa: 0 }));
+  await assertFails(updateDoc(ref, { receptividadEvHa: -1 }));
+  await assertFails(updateDoc(ref, { receptividadEvHa: 25 }));
+  await assertFails(updateDoc(ref, { receptividadEvHa: 'mucha' }));
+  await assertFails(setDoc(doc(como(DUENO), 'unidades_productivas/u2'),
+    unidadDe(DUENO, { unidadId: 'u2', receptividadEvHa: 50 })));
+});
+
+test('CA-03. Un tercero NO cambia la receptividad de un potrero ajeno [PROHIBIDO]', async () => {
+  await cargarUnidad();
+  await assertFails(updateDoc(doc(como(OTRO), 'unidades_productivas/u1'), { receptividadEvHa: 1 }));
+});
+
