@@ -1098,6 +1098,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: ¿dónde se pierden los terneros?, a partir de una nota de Clarín Rural de un veterinario de Biogénesis Bagó (sección 25.38). Matriz AF-175 "¿Dónde se pierden mis terneros?" (🟡 enero-febrero). Ligado a 25.30 (costo del ternero), 25.28 (calor extremo), AF-104, AF-130 y AF-126.
 - Web: sección "El campo no está solo. Somos una familia." (emergencias, texto del usuario, con Gál 6,2 de la Vulgata).
 - Idiomas: se suma el portugués al inglés (AF-048 y AF-049). 🟡 enero: página web y ficha de Google Play en inglés y portugués; 🟡 febrero: base de idiomas en la app y el Mercado traducido; 🟢 marzo en adelante: el resto de la app y formatos por país.
+- Caso de referencia de competencia: ARGRO.ai (startup de Tandil, asistente con IA por WhatsApp, imágenes satelitales y papeles automáticos), sección 25.39. Matriz AF-176 "Anotar con la voz y preguntarle a mi campo" (🟡 enero la nota rápida por voz; 🟢 marzo la IA que la convierte en registro y responde con los datos del campo; 🟢 después WhatsApp). Ligado a AF-053, AF-082, AF-044, AF-089, AF-148, AF-151 y AF-140.
+- Caso de referencia: maíz de primera y maíz tardío para el feedlot, y el de primera también como grano húmedo, a partir del reel de una ingeniera con feedlot que siembra maíz de semilla Illinois (sección 25.40). Matriz AF-177 "Maíz para el feedlot" (🟡 enero-febrero tipo de siembra, destino y forma de cosecha; 🟢 marzo silobolsa automática de grano húmedo unida a la ración). Amplía AF-140; ligado a AF-132, 25.9, 25.18 y 25.21.
 
 ---
 
@@ -1741,3 +1743,38 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Diagnóstico con el veterinario | Profesional invitado (AF-093/AF-171), intervenciones | Que el veterinario cargue tactos y estudios de laboratorio con fecha | 🟢 después |
 
 **Criterio:** la app cuenta y ordena lo que pasa en el rodeo para que el productor y su veterinario investiguen el porqué; no diagnostica ni recomienda tratamientos. Los laboratorios y asesores veterinarios son posibles socios, no competencia.
+
+### 25.39. ARGRO.ai: competencia con IA por WhatsApp (diciembre de 2026)
+
+**Fuente:** página app.argro.ai y nota de El Día sobre los proyectos tecnológicos que Tandil presenta en Expotan, que buscó Claude a pedido del usuario (03/12/2026). **Estado:** caso de referencia de competencia aprobado y anotado el 03/12/2026; no es especificación técnica. Lo que dice esa página no está verificado por Agro Fields y no muestra precios.
+
+**Síntesis:** ARGRO.ai es una startup argentina (Tandil) para productores de toda América (nombra Argentina, Brasil, Uruguay y Paraguay). Ofrece: 1) imágenes satelitales del lote (NDVI y otros índices cada 5 días) con avisos de falta de agua o anomalías; 2) "CapatAI", un asistente por WhatsApp que responde por audio o texto sobre lotes, clima, rindes y alertas, y permite anotar eventos con un mensaje de voz; 3) papeles automáticos: cartas de porte, DTe, declaraciones de SISA, trazabilidad SENASA, precios de la Bolsa de Comercio de Rosario y avisos de vencimientos; 4) ganadería (stock, cría, recría, feedlot y sanidad) y agricultura (rindes, campaña, insumos).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Anotar hablando, sin escribir | Carga sin señal (AF-044), "Primeros pasos" y una pantalla, una pregunta | Botón 🎤 "Anotar rápido" en el Inicio y en la ficha: el productor o el encargado dicta con el micrófono del teclado del teléfono (gratis, anda sin señal) y queda una nota borrador del campo para pasar después a registro | 🟡 enero (AF-176) |
+| La IA convierte la nota en registro | IA copiloto (AF-053), Asistente del Activo (AF-082) | La IA propone "¿Esto es una vacunación de 120 terneros en el potrero 3?" y el usuario confirma o corrige; nada se guarda sin confirmar | 🟢 marzo (AF-176) |
+| Preguntarle al campo | Expediente, Producción, Economía, Stock, Carga animal | "¿Cuántos terneros tengo?", "¿Cuánto gasté en gasoil este mes?": responde solo con los datos del campo, con fuente y fecha, y dice "Sin información" si no hay | 🟢 marzo (AF-176) |
+| Asistente por WhatsApp | "Copiar mensaje" y "Compartir por WhatsApp" (AF-171, AF-172) | Número oficial de WhatsApp de Agro Fields (tiene costo por mensaje y exige cuenta de empresa de Meta) | 🟢 después, cuando haya usuarios que lo paguen |
+| Imágenes satelitales y avisos de agua | Monitoreo con "fuente del dato", potreros dibujados (AF-151), clima por campo (AF-117) | NDVI por lote | 🟢 marzo (ya anotado en 25.34 y AF-151; no se duplica) |
+| Papeles automáticos (carta de porte, DTe, SISA) | Traslado con guía (AF-089), archivo para SIGSA (AF-148), documentos con vencimiento | Guardar el número de carta de porte o DTe en el traslado y en la venta, con foto, y avisar si falta; no se emiten papeles desde la app | 🟡 enero dentro de AF-089 y AF-148 (sin AF nuevo) |
+| Precios de la Bolsa de Rosario | Precio de referencia con fuente y fecha (AF-140) | Precios automáticos (licencias y vías oficiales) | 🟢 (ya anotado en 25.34) |
+
+**Lo que Agro Fields tiene y ellos no muestran:** expediente del campo con estados de confianza, Mercado de campos para inmobiliarias y brokers (también en la página pública), situación del título, cambio de dueño del campo, operaciones y cheques, emergencias y plan de emergencia, traslados, costo del ternero y carga animal, exportación (VISEC), cooperativas, frutales, horticultura, acuicultura y otras especies, invitación de encargados y profesionales por Gmail.
+
+**Criterio:** la ventaja de ARGRO.ai es la comodidad (hablar en vez de escribir) y quitar papeles. Agro Fields puede dar lo mismo de forma más barata y segura: primero la nota por voz con el teclado del teléfono, que no cuesta nada y anda sin señal; después la IA como copiloto, que propone y el productor confirma. La IA nunca es fuente de verdad ni inventa datos: si no está cargado, dice "Sin información". Agro Fields no emite cartas de porte ni hace trámites ante AFIP/ARCA o SENASA: guarda los números y papeles, avisa qué falta y queda preparado para conectarse por vías oficiales. ARGRO.ai también podría ser un posible socio por interoperabilidad ("Una plataforma propia. Muchas conexiones."), no solo competencia.
+
+### 25.40. Maíz de primera, maíz tardío y grano húmedo para el feedlot (reel de una ingeniera con feedlot, diciembre de 2026)
+
+**Fuente:** reel de una ingeniera que tiene feedlot y siembra maíz de semilla Illinois, que pasó el usuario (03/12/2026). **Estado:** caso de referencia aprobado y anotado el 03/12/2026; no es especificación técnica.
+
+**Síntesis:** la ingeniera siembra maíz de primera (septiembre-octubre, se cosecha a fines del verano) y maíz tardío (diciembre-enero, se cosecha en otoño-invierno), los dos para su feedlot. Al maíz de primera además lo cosecha como grano húmedo: se levanta antes, con más humedad, se muele y se guarda en silobolsa para la ración, sin pasar por la secadora.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Cuándo se sembró el maíz | Cultivo y cosecha (Agricultura, 25.21) | Elegir "de primera", "tardío" o "de segunda" en el lote de maíz | 🟡 enero-febrero (AF-177) |
+| Para qué es el maíz | Ventas, ración del feedlot (25.9, AF-140) | Elegir "para vender", "para el feedlot propio" o las dos cosas | 🟡 enero-febrero (AF-177) |
+| Cómo se cosecha | Cosecha parcial y pausada (25.21) | Elegir "grano seco", "grano húmedo" o "silo de planta entera" | 🟡 enero-febrero (AF-177) |
+| Grano húmedo guardado para los animales | Granos guardados (AF-132), ración unida al Stock (AF-140) | Que la cosecha de grano húmedo cree sola la silobolsa y ese maíz quede para la ración: cuánto maíz propio queda | 🟢 marzo (AF-177) |
+
+**Criterio:** Agro Fields registra y ordena lo que el productor hace con su maíz; no recomienda fechas de siembra, híbridos ni formas de cosecha. La semilla (marca e híbrido) se anota tal como la carga el productor, sin promocionar marcas. Todo se carga una sola vez: la cosecha alimenta la silobolsa y la silobolsa alimenta la ración.
