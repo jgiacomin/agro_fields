@@ -214,7 +214,7 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
             OpcionesTocar<String>(
               opciones: monedasGasto,
               elegida: moneda,
-              etiqueta: (m) => '${simboloMoneda(m)}  ${nombreMoneda(m)}',
+              etiqueta: (m) => '${simboloMoneda(m)}  ${nombreMonedaCorto(m)}',
               alElegir: (m) => setState(() => moneda = m),
             ),
           ],

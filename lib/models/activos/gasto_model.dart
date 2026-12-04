@@ -139,7 +139,7 @@ class Gasto {
   }
 }
 
-const List<String> monedasGasto = ['ARS', 'USD', 'PYG'];
+const List<String> monedasGasto = ['ARS', 'USD', 'PYG', 'UYU'];
 
 const List<String> categoriasGasto = [
   'insumos',

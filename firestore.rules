@@ -1541,7 +1541,7 @@ service cloud.firestore {
       return d.monto is number
         && (d.monto > 0
             || (d.monto == 0 && d.get('corrigeGastoId', null) is string))
-        && d.moneda in ['ARS', 'USD', 'PYG']
+        && d.moneda in ['ARS', 'USD', 'PYG', 'UYU']
         && d.categoria in ['insumos', 'combustible', 'manoDeObra',
                            'contratistas', 'sanidad', 'alquiler', 'fletes',
                            'mantenimiento', 'impuestosServicios', 'otros']

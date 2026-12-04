@@ -53,9 +53,20 @@ String nombreActividadGasto(String a) => switch (a) {
     };
 
 String nombreMoneda(String m) => switch (m) {
-      'ARS' => 'Pesos',
+      'ARS' => 'Pesos argentinos',
       'USD' => 'Dólares',
       'PYG' => 'Guaraníes',
+      'UYU' => 'Pesos uruguayos',
+      _ => m,
+    };
+
+/// 04/12/2026: nombre corto para los botones de moneda (el símbolo ya la
+/// distingue), así las cuatro opciones entran en una fila del celular.
+String nombreMonedaCorto(String m) => switch (m) {
+      'ARS' => 'Argentino',
+      'USD' => 'Dólar',
+      'PYG' => 'Guaraní',
+      'UYU' => 'Uruguayo',
       _ => m,
     };
 
@@ -63,6 +74,7 @@ String simboloMoneda(String m) => switch (m) {
       'ARS' => r'$',
       'USD' => r'US$',
       'PYG' => '₲',
+      'UYU' => r'$U',
       _ => m,
     };
 
