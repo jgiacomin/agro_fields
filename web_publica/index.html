@@ -41,8 +41,8 @@ header{position:sticky;top:0;z-index:10;color:var(--ink);background:color-mix(in
 .nav{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
 .marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px Archivo,sans-serif;flex:none}
 .marca img{width:40px;height:40px;border-radius:10px}
-.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;color:var(--ink)}
+.links{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap}
+.links a{text-decoration:none;white-space:nowrap;padding:10px 11px;border-radius:8px;font-weight:600;color:var(--ink)}
 .links a:hover{background:var(--pale);color:var(--terra2)}
 .nav .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
 #abrir{display:none;margin-left:auto;background:none;border:0;color:var(--ink);font:700 15px Archivo;min-height:44px;padding:0 12px;cursor:pointer}
@@ -193,6 +193,8 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
   .tres,.citas{grid-template-columns:minmax(0,1fr)}
   .pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .que,.fundador{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1080px){
   .links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(5vw,16px) 16px}
   .links.abierto{display:flex}
   #abrir{display:block}
@@ -220,7 +222,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#mercado">Mercado</a>
       <a href="#campos">Campos</a>
-      <a class="manual" href="#" hidden>Manual de uso</a>
+      <a class="manual" href="#" hidden>Manual</a>
       <a href="#contacto">Contacto</a>
     </div>
     <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
