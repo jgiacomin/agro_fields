@@ -1101,6 +1101,11 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia de competencia: ARGRO.ai (startup de Tandil, asistente con IA por WhatsApp, imágenes satelitales y papeles automáticos), sección 25.39. Matriz AF-176 "Anotar con la voz y preguntarle a mi campo" (🟡 enero la nota rápida por voz; 🟢 marzo la IA que la convierte en registro y responde con los datos del campo; 🟢 después WhatsApp). Ligado a AF-053, AF-082, AF-044, AF-089, AF-148, AF-151 y AF-140.
 - Caso de referencia: maíz de primera y maíz tardío para el feedlot, y el de primera también como grano húmedo, a partir del reel de una ingeniera con feedlot que siembra maíz de semilla Illinois (sección 25.40). Matriz AF-177 "Maíz para el feedlot" (🟡 enero-febrero tipo de siembra, destino y forma de cosecha; 🟢 marzo silobolsa automática de grano húmedo unida a la ración). Amplía AF-140; ligado a AF-132, 25.9, 25.18 y 25.21.
 
+
+### Incorporaciones del 04/12/2026
+
+- Actualización del caso 25.36 (VISEC): Santa Fe y el Consorcio de Exportadores de Carnes (ABC) acordaron conectar la plataforma provincial Santa Fe Produce Sustentable con VISEC Carne (nota de Clarín Rural del 03/12/2026). AF-173 no se ata a una sola plataforma de verificación.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1707,6 +1712,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 **Criterio:** el objetivo es que el productor pueda exportar. Agro Fields no certifica ni elige la plataforma por el productor: guarda sus datos, le dice qué le falta y los muestra a quien él autorice. Informar ≠ certificar. Cifras a confirmar con fuente oficial antes de usarlas en la web.
 
 **Caso relacionado (03/12/2026): amigo del usuario, despachante de aduana.** Es un posible socio en tres niveles: 1) como profesional invitado por Gmail (AF-171) con la especialidad "Despachante de aduana" (AF-162), que ve solo los datos de exportación que el dueño autorice (AF-173, AF-086); 2) su empresa en una lista de "Despachantes recomendados" para quien quiera exportar (🟢, sin comisión ni condiciones definidas); 3) Fundador, si surge de la charla. Pendiente: que el usuario hable con él. La app no hace trámites de aduana: ordena los datos y conecta con el profesional.
+
+**Actualización (04/12/2026): VISEC tiene compañía.** Según una nota de Clarín Rural del 03/12/2026, el gobierno de Santa Fe y el Consorcio de Exportadores de Carnes (ABC) acordaron avanzar en la interoperabilidad entre Santa Fe Produce Sustentable (plataforma pública, voluntaria y gratuita que cruza datos de SENASA, ARCA, Catastro provincial y Ambiente) y VISEC Carne (plataforma sectorial nacional con datos oficiales e imágenes satelitales), para no duplicar trámites ni costos ante el Reglamento Europeo de Deforestación (EUDR). Las dos están inscriptas en el Directorio Nacional de Esquemas de Verificación. **Para Agro Fields:** "Listo para exportar" (AF-173) no se ata a una sola plataforma: el productor elige con cuál se verifica (VISEC, Santa Fe u otra del Directorio) y la app le ordena los datos que piden (RENSPA, CUIT, catastro, contorno del campo e historia de desmonte, AF-119). Las plataformas de verificación son posibles socias, no competencia. La app no certifica.
 
 ### 25.37. La trucha, próxima frontera productiva (nota de Clarín Rural y datos oficiales, diciembre de 2026)
 
