@@ -8649,3 +8649,47 @@ Que el productor vea de un vistazo si tiene más animales de los que aguanta cad
 ### Pendiente
 
 * 🟢 Marzo: receptividad por época del año, aviso automático cuando un potrero se pasa, editar los EV.
+
+# 04/12/2026 - Android firmado, pesos uruguayos, revisión de pantallas, huella y "Campos donde trabajo"
+
+**Estado:** pesos uruguayos PROBADO EN CHROME y guardado (rama `moneda-uyu`); "Campos donde trabajo" PROBADO EN CHROME; Android, pantallas y huella PROGRAMADOS, falta la prueba en el celular (el usuario la hace en casa con el `.apk` por Drive). Ramas encadenadas: `android-firma` → `moneda-uyu` → `revision-pantallas`; se unen a main juntas después de la prueba en el celular.
+
+## Android para Google Play (03/12, rama android-firma)
+
+* Nombre técnico `ar.com.agrofields` (definitivo), "Agro Fields" debajo del ícono, ícono con el logo (flutter_launcher_icons, ícono adaptativo).
+* Firma de la versión final con la clave de subida (`agrofields-upload.jks`, fuera del proyecto; `android/key.properties` ignorado por git). Huellas SHA-1 de subida y de prueba cargadas en Firebase; `google-services.json` nuevo con la app `ar.com.agrofields`.
+* `flutter build appbundle` OK (`.aab` firmado, CN=Agro Fields, Villa Elisa). Falta: Play Console (identidad en revisión) y, al subir, cargar la tercera huella (firma de Google Play) en Firebase.
+
+## Pesos uruguayos (rama moneda-uyu)
+
+* Gastos en pesos uruguayos (UYU, $U): `gasto_model.dart`, `economia_textos.dart`, `nuevo_gasto_screen.dart`, `firestore.rules` (reglas publicadas). Botones de moneda con nombre corto ($ Argentino, US$ Dólar, ₲ Guaraní, $U Uruguayo); en el resto, el nombre completo ("gastado en pesos uruguayos").
+* flutter test 375 + 2 conocidas; reglas 409/409. Probado en Chrome: gasto de $U 15.000.
+
+## Revisión de pantallas (rama revision-pantallas)
+
+* Arreglos del 03/12 a la noche sobre capturas del celular: logo sin borde blanco, campanita más rápida (avisos en paralelo), botón "Trasladar animales" naranja, letras más grandes y gris más oscuro, margen abajo en todas las pantallas (los 3 botones del teléfono no tapan nada), foto del trigo más suave, mapa con "Primero tocá el mapa", botones de la ficha uno por fila, "Administración" entera, "tn/ha" sin cortarse, ejemplo de importe 15.000.000.
+* 04/12: en Nuevo campo, "País" sin el nombre montado sobre el borde.
+
+## Huella al abrir la app
+
+* Mi perfil: interruptor "Pedir huella al abrir la app" (cada usuario, guardado en ese celular con shared_preferences; al prenderlo pide la huella una vez). Al abrir la app pide huella o, si no hay, PIN o dibujo (local_auth). Si falla: "Confirmá que sos vos" con "Probar de nuevo" y "Cerrar sesión". En la web no aparece.
+* Archivos: `huella_service.dart` (nuevo), `auth_gate.dart` (PuertaHuella), `dashboard_screen.dart`, `pubspec.yaml`, `MainActivity.kt` (FlutterFragmentActivity), `AndroidManifest.xml` (USE_BIOMETRIC). Pruebas: `test/huella_test.dart` (5).
+
+## "Campos donde trabajo" (profesionales y encargados)
+
+* Inicio: si la persona es profesional o encargado en campos de otros, tarjeta "Campos donde trabajo" arriba, con "Como profesional · N campos" y "Como encargado · N campos" (antes solo en el menú ☰). Al aceptar una invitación aparece en el momento.
+* Sin campos propios ni invitaciones: además del Mercado y "Cargalo", tarjeta "¿Trabajás en campos de otros?" con "Pasarle mi Gmail por WhatsApp" (mensaje armado con el link de la web).
+* Probado en Chrome con "comprador b": profesional en Fausto y La tana, encargado en 2 campos.
+* Para la prueba cerrada: a cada profesional que se anote, el usuario lo invita a un campo de prueba para que pueda probar enseguida.
+
+## Otros del día
+
+* Concepto: 25.39 ARGRO (AF-176), 25.40 maíz para feedlot (AF-177) y actualización del 25.36 con VISEC + Santa Fe Produce Sustentable (AF-173).
+* Idiomas español, inglés y portugués (AF-048, AF-049) con fechas (03/12).
+* Dominio agrofields.com.ar pagado (DonWeb, 03/12); mail de Agro Fields agrofields.app@gmail.com; invitaciones a testers por WhatsApp y Facebook.
+
+### Pendiente
+
+* Prueba en el celular (ícono, Entrar con Google, huella, campanita, Producción, Emergencias, Nuevo campo, "Campos donde trabajo") → commit de pantallas + huella → unir las ramas a main.
+* Play Console: identidad en revisión; crear la app, subir el `.aab`, prueba cerrada (12+ testers, 14 días) y tercera huella SHA-1 en Firebase.
+* Conectar agrofields.com.ar a la web cuando figure activo.

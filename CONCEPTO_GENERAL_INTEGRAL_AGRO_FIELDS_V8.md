@@ -1095,7 +1095,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Caso relacionado en 25.36: amigo del usuario que trabaja como despachante de aduana, posible socio en tres niveles (profesional invitado, despachante recomendado y, según la charla, Fundador).
 - Caso de referencia: la trucha como frontera productiva, a partir de una nota de Clarín Rural y datos de la Dirección Nacional de Acuicultura (sección 25.37). Matriz AF-174 "Acuicultura de exportación (truchas en jaulas)" (🟡 febrero-marzo; chip del Mercado con la ficha estilo portal). Amplía AF-110 y AF-129; ligado a AF-173, AF-086, AF-140 y AF-038.
-- Caso de referencia: ¿dónde se pierden los terneros?, a partir de una nota de Clarín Rural de un veterinario de Biogénesis Bagó (sección 25.38). Matriz AF-175 "¿Dónde se pierden mis terneros?" (🟡 enero-febrero). Ligado a 25.30 (costo del ternero), 25.28 (calor extremo), AF-104, AF-130 y AF-126.
+- Caso de referencia: ¿dónde se pierden los terneros?, a partir de una nota de Clarín Rural de un veterinario de Biogénesis Bagó (sección 25.38). Matriz AF-175 "¿Dónde se pierden mis terneros?" (🟡 enero-febrero). Ligado a 25.31 (costo del ternero), 25.28 (calor extremo), AF-104, AF-130 y AF-126.
 - Web: sección "El campo no está solo. Somos una familia." (emergencias, texto del usuario, con Gál 6,2 de la Vulgata).
 - Idiomas: se suma el portugués al inglés (AF-048 y AF-049). 🟡 enero: página web y ficha de Google Play en inglés y portugués; 🟡 febrero: base de idiomas en la app y el Mercado traducido; 🟢 marzo en adelante: el resto de la app y formatos por país.
 - Caso de referencia de competencia: ARGRO.ai (startup de Tandil, asistente con IA por WhatsApp, imágenes satelitales y papeles automáticos), sección 25.39. Matriz AF-176 "Anotar con la voz y preguntarle a mi campo" (🟡 enero la nota rápida por voz; 🟢 marzo la IA que la convierte en registro y responde con los datos del campo; 🟢 después WhatsApp). Ligado a AF-053, AF-082, AF-044, AF-089, AF-148, AF-151 y AF-140.
@@ -1105,6 +1105,16 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 ### Incorporaciones del 04/12/2026
 
 - Actualización del caso 25.36 (VISEC): Santa Fe y el Consorcio de Exportadores de Carnes (ABC) acordaron conectar la plataforma provincial Santa Fe Produce Sustentable con VISEC Carne (nota de Clarín Rural del 03/12/2026). AF-173 no se ata a una sola plataforma de verificación.
+
+### Incorporaciones del 09/12/2026
+
+- Caso de referencia: tablero ganadero y lechero de Córdoba (IDECOR, Mapas Córdoba), sección 25.41. Matriz AF-178 "Mi campo y mi zona".
+- Caso de referencia: intermediario que cobra y no rinde (Chajarí, Entre Ríos), sección 25.42, sin nombrar personas. Sin AF nuevo: amplía AF-141 (pago confirmado por las dos partes y "¿Cómo se cobra?" 🔴 enero; aviso "pagado pero no recibido" y tope por intermediario 🟡; "Socios de garantía" 🟢 marzo).
+- Caso de referencia: preparación para El Niño (Infobae, columna del Banco Mundial), sección 25.43, sigue al 25.17. Matriz AF-179 "Preparación para El Niño".
+- Caso de referencia: curso de administración de invernada pastoril y feedlot, sección 25.44. Matriz AF-180 "¿Cuánto me cuesta engordar?", pareja del costo del ternero (25.31).
+- Caso de referencia: comisionista con cheques diferidos sin fondos que desaparece (Curuzú Cuatiá, Corrientes), sección 25.45, sin nombrar personas. Amplía AF-141 y suma AF-181 "Marcas y papeles de la hacienda" 🟡.
+- Caso de referencia: siniestralidad laboral rural (Campo y Economía, informe de Marcos Grigioni), sección 25.46. Matriz AF-182 "Cuidar a la gente del campo" (legajo de Personas en cada campo; Salud siempre en la ficha, carga optativa).
+- Caso de referencia: varios productores sin cobrar por una misma firma (NEA), sección 25.47, sin nombrar la firma. Sin AF nuevo: amplía AF-141 con el botón "No me pagaron, ¿qué hago?" 🟡.
 
 ---
 
@@ -1745,7 +1755,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 |---|---|---|---|
 | Embudo de la cría por rodeo y temporada | Altas, bajas con motivo, cambios de categoría y sanidad (núcleo productivo) | Entoradas → preñadas (tacto) → paridas → destetados, con cuántos se perdieron en cada paso y el porcentaje | 🟡 enero-febrero (AF-175) |
 | Avisos a tiempo durante el servicio | Encargados con permisos (AF-171), emergencias y calor extremo (25.28) | Botón rápido "Novedad" del encargado (toro, pasto, calor) que le llega al dueño | 🟡 enero-febrero (AF-175) |
-| Costo de cada ternero perdido | Costo del ternero (25.30) | Mostrar cuánto sube el costo por ternero logrado con las pérdidas | 🟡 febrero-marzo |
+| Costo de cada ternero perdido | Costo del ternero (25.31) | Mostrar cuánto sube el costo por ternero logrado con las pérdidas | 🟡 febrero-marzo |
 | Seguimiento individual de vaquillonas | Caravana individual (AF-104), genética (AF-130) | Tactos seriados y registros individuales hasta el destete | 🟢 después |
 | Diagnóstico con el veterinario | Profesional invitado (AF-093/AF-171), intervenciones | Que el veterinario cargue tactos y estudios de laboratorio con fecha | 🟢 después |
 
@@ -1785,3 +1795,110 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Grano húmedo guardado para los animales | Granos guardados (AF-132), ración unida al Stock (AF-140) | Que la cosecha de grano húmedo cree sola la silobolsa y ese maíz quede para la ración: cuánto maíz propio queda | 🟢 marzo (AF-177) |
 
 **Criterio:** Agro Fields registra y ordena lo que el productor hace con su maíz; no recomienda fechas de siembra, híbridos ni formas de cosecha. La semilla (marca e híbrido) se anota tal como la carga el productor, sin promocionar marcas. Todo se carga una sola vez: la cosecha alimenta la silobolsa y la silobolsa alimenta la ración.
+
+### 25.41. Mi campo y mi zona: el tablero ganadero y lechero de Córdoba (nota de Infocampo, diciembre de 2026)
+
+**Fuente:** nota de Infocampo que pasó el usuario (04/12/2026) sobre el tablero público de ganadería y lechería de Córdoba, armado por la Secretaría de Ganadería provincial con IDECOR y publicado en Mapas Córdoba. **Estado:** caso de referencia aprobado el 04/12/2026 y anotado el 09/12/2026; no es especificación técnica.
+
+**Síntesis:** la provincia de Córdoba muestra en un mapa público datos de la ganadería y la lechería por zona (existencias, producción de leche, establecimientos). Son datos abiertos que cualquier productor puede consultar para ubicar su campo dentro de su departamento o pedanía.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Comparar mi campo con mi zona | Rodeo, Stock y ubicación del campo (AF-090) | Tarjeta "Mi campo y mi zona": mis animales o mis litros de leche al lado de los de mi departamento o pedanía, con fuente y fecha | 🟢 marzo (AF-178) |
+| Frigoríficos cercanos | Paquete de origen (AF-118), frigoríficos para la Unión Europea (25.23) | Ver los frigoríficos cercanos al campo en el mapa | 🟢 marzo (AF-178) |
+| Veterinarias cercanas | Emergencias y Emergencia ↔ Traslado (AF-131) | Botón "Veterinarias cercanas" en Emergencias | 🟡 febrero-marzo (AF-178) |
+| Otras especies en la zona | Búfalos (25.24) | Mostrar la especie si el dato público la trae | 🟢 después |
+| Datos públicos de cada provincia | Fuente del dato en el monitoreo | IDECOR como posible socio (datos abiertos); después, otras provincias | 🟢 |
+
+**Criterio:** la app muestra los datos públicos tal como los publica el organismo, con fuente y fecha, y nunca comparte los datos privados del productor con la zona. Comparar no es juzgar: la tarjeta informa, no califica al productor. Etapas tentativas, a confirmar con el usuario.
+
+### 25.42. Intermediario que cobra y no rinde (Chajarí, Entre Ríos, diciembre de 2026)
+
+**Fuente:** caso que pasó el usuario (07/12/2026). **Estado:** caso de referencia aprobado y anotado el 09/12/2026, sin nombrar personas; no es especificación técnica ni acusa a nadie.
+
+**Síntesis:** un intermediario cobra al comprador la hacienda o el grano y no le rinde la plata al productor que vendió. El productor se entera tarde, cuando el comprador ya pagó.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Que las dos partes confirmen el pago | Operación a término (AF-141), dato del comisionista y "Consultar RUCA" (25.32) | El comprador marca "pagado" con foto del comprobante y al vendedor le llega el aviso | 🔴 enero (AF-141) |
+| Darse cuenta a tiempo | — | Aviso "pagado pero no recibido" y tope de deuda por intermediario | 🟡 febrero-marzo (AF-141) |
+| Saber cómo se cobra antes de vender | Calendario de cheques (AF-141) | Pregunta "¿Cómo se cobra?" al cargar la venta (cheque común, e-cheq avalado por una SGR, con seguro de crédito o pago en garantía) con semáforo de riesgo | 🔴 enero (AF-141) |
+| Garantía en las ventas | — | "Socios de garantía": aseguradora o SGR como socio | 🟢 marzo (AF-141) |
+
+**Criterio:** la app no garantiza ella misma ni nombra a nadie como estafador: muestra datos objetivos de las dos partes y conecta con quien sí garantiza (aseguradora, SGR, banco o billetera). Sin AF nuevo: todo suma al AF-141.
+
+### 25.43. Preparación para El Niño (nota de Infobae con una columna del Banco Mundial, diciembre de 2026)
+
+**Fuente:** nota de Infobae que pasó el usuario (08/12/2026), con una columna del Banco Mundial sobre El Niño. **Estado:** caso de referencia aprobado el 08/12/2026 y anotado el 09/12/2026; no es especificación técnica. Sigue al caso 25.17 (El Niño muy fuerte 2026-2027).
+
+**Síntesis:** El Niño trae más lluvias en buena parte de la región y el mensaje central es prepararse antes, no reaccionar después. El pico previsto coincide con el lanzamiento de Agro Fields y los primeros Fundadores.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Aviso de temporada | Alertas oficiales (AF-111), clima por campo (AF-117) | Aviso "Temporada de El Niño" en el Inicio con enlace a las alertas oficiales | 🟡 enero (AF-179) |
+| Lista "Preparate antes" | Plan de emergencia del campo (AF-139) | Lista simple para tildar: potreros altos, caminos que se cortan, silobolsas en lugar alto, contactos y vecino que puede recibir | 🟡 enero (AF-179) |
+| Medir la lluvia del campo | Registro de lluvia (AF-160) | Juntar la lluvia anotada con el aviso de temporada | 🟡 enero-febrero |
+| Cuidar el grano guardado | Granos guardados (AF-132) | Aviso para revisar silobolsas en zonas bajas | 🟡 febrero |
+| Mover animales y registrar daños | Emergencia ↔ Traslado (AF-131) | — | ✅ ya anotado |
+
+**Criterio:** Agro Fields no pronostica ni reemplaza a los servicios meteorológicos: muestra las alertas oficiales con su fuente y ayuda a prepararse y a registrar. Etapas tentativas, a confirmar con el usuario.
+
+### 25.44. ¿Cuánto me cuesta engordar? (publicidad del curso "Administración de invernada pastoril y feedlot", diciembre de 2026)
+
+**Fuente:** publicidad de Facebook de un curso de administración de invernada pastoril y feedlot, que pasó el usuario (08/12/2026). **Estado:** caso de referencia aprobado el 08/12/2026 y anotado el 09/12/2026; no es especificación técnica. Es la pareja del costo del ternero (25.31): uno mide la cría y el otro el engorde.
+
+**Síntesis:** el productor que engorda necesita saber cuánto le cuesta cada kilo que pone, cuánto le queda (margen), cuántos kilos necesita para no perder (punto de equilibrio) y qué pasa si cambian los precios (simulaciones).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Costo por kilo producido | Pesajes, gastos y Resultado del rodeo (AF-127) | Tarjeta "¿Cuánto me cuesta engordar?" con el costo por kilo, en pastoril y en feedlot | 🟡 enero datos preparados; 🟢 marzo tarjeta (AF-180) |
+| Margen y punto de equilibrio | Precio de referencia (AF-140) | Lo que queda por animal y los kilos necesarios para no perder | 🟢 marzo (AF-180) |
+| Simulaciones | — | "¿Qué pasa si…?" cambia el precio de compra, de venta o del maíz | 🟢 marzo (AF-180) |
+| Cuántos animales aguanta el campo | Carga animal (AF-126), curso de invernada (25.14) | — | ✅ ya anotado |
+| Maíz propio para la ración | Maíz para el feedlot (AF-177) | Usar el costo del maíz propio en el costo por kilo | 🟢 marzo |
+
+**Criterio:** todo se calcula con datos que el productor ya carga, sin colecciones nuevas. Los números son orientativos y los ajusta el productor o su asesor; la app no promete ganancias. Los cursos y asesores son posibles socios, no competencia.
+
+### 25.45. Comisionista con cheques diferidos sin fondos, que desaparece (Curuzú Cuatiá, Corrientes, diciembre de 2026)
+
+**Fuente:** caso que pasó el usuario (08/12/2026). **Estado:** caso de referencia aprobado y anotado el 09/12/2026, sin nombrar personas; no es especificación técnica ni acusa a nadie.
+
+**Síntesis:** un comisionista compra hacienda pagando con cheques diferidos que después rebotan por falta de fondos, y desaparece. Varios productores quedan sin cobrar y, a veces, sin saber con certeza a quién le entregaron los animales.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Revisar al intermediario antes de vender | "Consultar RUCA" y "Consultar cheques en el Banco Central" (AF-141, 25.32) | — | 🔴 enero (ya anotado) |
+| Más plazo, más riesgo | "¿Cómo se cobra?" con semáforo (25.42) | Que el semáforo suba el riesgo cuanto más largo es el plazo del cheque | 🔴 enero (AF-141) |
+| Historial de cumplimiento | Historial compartido (AF-141) | — | 🟢 marzo (ya anotado) |
+| Marcas y papeles de la hacienda | Genética y caravana (AF-130, AF-104) | Foto del boleto de marca y señal en la ficha del campo; marca de origen y foto del DT-e al entrar animales comprados; aviso suave si hay marca ajena sin papel | 🟡 (AF-181) |
+
+**Criterio:** la app no acusa ni investiga: guarda los papeles, muestra datos objetivos y ayuda a decidir antes de vender. Sobre el AF-141 ya aprobado; suma el AF-181.
+
+### 25.46. Cuidar a la gente del campo: siniestralidad laboral rural (nota de Campo y Economía, informe de Marcos Grigioni, diciembre de 2026)
+
+**Fuente:** nota de Campo y Economía que pasó el usuario (08/12/2026), con un informe de Marcos Grigioni sobre accidentes de trabajo en el campo. **Estado:** caso de referencia aprobado el 08/12/2026 y anotado el 09/12/2026; no es especificación técnica. Cifras a confirmar con la fuente antes de usarlas en la web.
+
+**Síntesis:** el trabajo rural tiene muchos accidentes (máquinas, animales, caídas, traslados) y gran parte se puede prevenir con información a mano y una respuesta rápida.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Saber quién trabaja en cada campo | Encargados con permisos (AF-171), Gestión laboral rural (AF-080) | Legajo de "Personas" dentro de cada campo | 🟡 febrero-marzo (AF-182) |
+| Datos de salud para una emergencia | Emergencias y Emergencia ↔ Traslado (AF-131) | Parte de "Salud" siempre presente en la ficha de la persona (grupo sanguíneo, contacto de emergencia, obra social o ART); cargarla y compartirla es optativo | 🟡 febrero-marzo (AF-182) |
+| Actuar rápido si hay un accidente | Emergencias (AF-092), plan de emergencia (AF-139) | Tipo de emergencia "Accidente de trabajo" con los datos de la persona a mano | 🟡 (AF-182 con AF-131) |
+| Prevenir | — | Recordatorios simples (curso, equipo de protección, revisión de máquinas) | 🟢 después |
+
+**Criterio:** la parte de Salud está siempre en la ficha porque es importante, pero cargarla y compartirla lo decide cada persona. Los datos de salud son privados: solo los ve quien la persona y el dueño autoricen. La app no reemplaza a la ART ni a los servicios de emergencia.
+
+### 25.47. Varios productores sin cobrar por una misma firma (NEA, diciembre de 2026)
+
+**Fuente:** caso que pasó el usuario (09/12/2026). **Estado:** caso de referencia aprobado y anotado el 09/12/2026, sin nombrar la firma; no es especificación técnica ni acusa a nadie.
+
+**Síntesis:** varios productores de la región quedan sin cobrar ventas hechas a una misma firma. Cuando pasa, el productor no sabe por dónde empezar ni qué papeles juntar para reclamar.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Juntar los papeles para reclamar | Operación a término, cheques y comprobantes (AF-141), documentos del campo | Botón "No me pagaron, ¿qué hago?": arma la carpeta del reclamo en PDF con los papeles de la venta (operación, cheques, comprobantes, guías y DT-e) | 🟡 (AF-141) |
+| Saber qué pasos seguir | — | Pasos simples: avisar a la entidad rural de la zona, hacer la denuncia ante el control comercial agropecuario y consultar a un abogado | 🟡 (AF-141) |
+| Prevenir antes de vender | RUCA, cheques del Banco Central, "¿Cómo se cobra?" e historial compartido (25.32, 25.42, 25.45) | — | 🔴 enero / 🟢 marzo (ya anotado) |
+
+**Criterio:** la app no acusa ni hace el reclamo por el productor: le ordena los papeles y le muestra los pasos oficiales. No reemplaza al abogado. Sin AF nuevo: todo suma al AF-141.

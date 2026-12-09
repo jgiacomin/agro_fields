@@ -4027,3 +4027,12 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 ✅ Web: sección "El campo no está solo. Somos una familia."; Concepto 25.38 / AF-175 anotados.
 
 **Pendiente antes del ~15/12:** verificar teléfonos en Play Console; versión de Android firmada, crear la app y la prueba cerrada (12+ testers, 14 días); AF-147 importar Excel y AF-153 moderación si llegan; copia Word del Concepto. 🟡 Enero-febrero: AF-175 embudo de la cría.
+
+## Lanzamiento Android y ajustes de pantallas — Estado (04/12/2026)
+
+✅ **Android listo para Google Play:** `ar.com.agrofields`, firma con clave propia, ícono y nombre, huellas en Firebase, `.aab` firmado.
+✅ **Pesos uruguayos** en gastos (rama `moneda-uyu`, probado en Chrome).
+✅ **"Campos donde trabajo"** en el Inicio para profesionales y encargados (probado en Chrome).
+🟡 **Revisión de pantallas y huella al abrir la app** — programado; falta la prueba en el celular. Después: commit y unir `android-firma`, `moneda-uyu` y `revision-pantallas` a main.
+
+**Pendiente antes del ~15/12:** identidad en Play Console → crear la app, subir el `.aab`, prueba cerrada (12+ testers, 14 días), tercera huella SHA-1 en Firebase; conectar agrofields.com.ar. 🟡 Enero: web y Google Play en inglés y portugués (AF-048), AF-175, AF-176.
