@@ -1115,6 +1115,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: comisionista con cheques diferidos sin fondos que desaparece (Curuzú Cuatiá, Corrientes), sección 25.45, sin nombrar personas. Amplía AF-141 y suma AF-181 "Marcas y papeles de la hacienda" 🟡.
 - Caso de referencia: siniestralidad laboral rural (Campo y Economía, informe de Marcos Grigioni), sección 25.46. Matriz AF-182 "Cuidar a la gente del campo" (legajo de Personas en cada campo; Salud siempre en la ficha, carga optativa).
 - Caso de referencia: varios productores sin cobrar por una misma firma (NEA), sección 25.47, sin nombrar la firma. Sin AF nuevo: amplía AF-141 con el botón "No me pagaron, ¿qué hago?" 🟡.
+- Actualización del 25.36: cambios en la DJVE (Resolución 2101/2026). Sin AF nuevo: AF-141 suma "¿Va a exportación?" y "¿Es a fijar?" 🟡, ligado a AF-173.
 
 ---
 
@@ -1724,6 +1725,16 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 **Caso relacionado (03/12/2026): amigo del usuario, despachante de aduana.** Es un posible socio en tres niveles: 1) como profesional invitado por Gmail (AF-171) con la especialidad "Despachante de aduana" (AF-162), que ve solo los datos de exportación que el dueño autorice (AF-173, AF-086); 2) su empresa en una lista de "Despachantes recomendados" para quien quiera exportar (🟢, sin comisión ni condiciones definidas); 3) Fundador, si surge de la charla. Pendiente: que el usuario hable con él. La app no hace trámites de aduana: ordena los datos y conecta con el profesional.
 
 **Actualización (04/12/2026): VISEC tiene compañía.** Según una nota de Clarín Rural del 03/12/2026, el gobierno de Santa Fe y el Consorcio de Exportadores de Carnes (ABC) acordaron avanzar en la interoperabilidad entre Santa Fe Produce Sustentable (plataforma pública, voluntaria y gratuita que cruza datos de SENASA, ARCA, Catastro provincial y Ambiente) y VISEC Carne (plataforma sectorial nacional con datos oficiales e imágenes satelitales), para no duplicar trámites ni costos ante el Reglamento Europeo de Deforestación (EUDR). Las dos están inscriptas en el Directorio Nacional de Esquemas de Verificación. **Para Agro Fields:** "Listo para exportar" (AF-173) no se ata a una sola plataforma: el productor elige con cuál se verifica (VISEC, Santa Fe u otra del Directorio) y la app le ordena los datos que piden (RENSPA, CUIT, catastro, contorno del campo e historia de desmonte, AF-119). Las plataformas de verificación son posibles socias, no competencia. La app no certifica.
+
+**Actualización (09/12/2026): cambios en la DJVE (Resolución 2101/2026).** Nota de Rumbo Rural que pasó el usuario (04/12/2026). El Ministerio de Economía cambió el régimen de las Declaraciones Juradas de Venta al Exterior (DJVE) de granos y derivados (Boletín Oficial del 03/12/2026, vigente desde el 04/12/2026): el exportador tiene hasta las 11 h del día hábil siguiente al cierre de la venta para oficializarla (también cuentan como hábiles los días del mercado de Chicago), cambian los plazos de pago de los derechos de exportación según el producto, se achica la lista de productos alcanzados y se pide información de precios de transferencia. La DJVE la registra el exportador, no el productor, y registrarla no quiere decir que la mercadería ya salió ni que entraron las divisas.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Saber si la venta va a exportación | Operación a término (25.19, AF-141) | Dato optativo "¿Va a exportación?" en la venta, con el nombre del comprador o exportador | 🟡 (AF-141 con AF-173) |
+| Venta con precio a fijar | Operación con precio cerrado (25.19) | Marca "¿Es a fijar?": la venta queda sin precio cerrado, con la fecha o condición para fijarlo, y la app avisa cuando se acerca | 🟡 (AF-141, etapa a confirmar con el usuario) |
+| Guardar los papeles que pasa el comprador | Documentos del campo (AF-095) | Guardar, si el comprador lo da, el número de contrato o de DJVE junto a la venta | 🟢 después |
+
+**Criterio:** Agro Fields no registra DJVE ni reemplaza al exportador ni al despachante; solo ordena los datos de la venta del productor. Plazos y productos a confirmar en el Boletín Oficial antes de usarlos en la web.
 
 ### 25.37. La trucha, próxima frontera productiva (nota de Clarín Rural y datos oficiales, diciembre de 2026)
 
