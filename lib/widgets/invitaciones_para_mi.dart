@@ -13,7 +13,10 @@ import '../services/invitacion_service.dart';
 /// Busca invitaciones para el Gmail con el que entró la persona (Google ya
 /// lo verificó). Si no hay, no muestra nada.
 class InvitacionesParaMi extends StatefulWidget {
-  const InvitacionesParaMi({super.key});
+  /// 04/12/2026: avisa al Inicio cuando acepta (para mostrar "Campos donde
+  /// trabajo").
+  final VoidCallback? alAceptar;
+  const InvitacionesParaMi({super.key, this.alAceptar});
 
   @override
   State<InvitacionesParaMi> createState() => _InvitacionesParaMiState();
@@ -52,7 +55,10 @@ class _InvitacionesParaMiState extends State<InvitacionesParaMi> {
             padding: const EdgeInsets.only(bottom: 12),
             child: TarjetaInvitacion(
               invitacion: inv,
-              onListo: () => setState(() => _ocultas.add(inv.codigo)),
+              onListo: () {
+                setState(() => _ocultas.add(inv.codigo));
+                widget.alAceptar?.call();
+              },
             ),
           ),
       ],

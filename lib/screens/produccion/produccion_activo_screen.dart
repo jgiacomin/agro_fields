@@ -564,7 +564,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         : r.rendimiento != null
             ? '${numeroAgro(r.haCosechadas)} ha cosechadas · '
                 '${numeroAgro(r.toneladas)} tn · '
-                '${numeroAgro(r.rendimiento!)} tn/ha'
+                '${numeroAgro(r.rendimiento!)}\u00A0tn/\u2060ha'
             : '${numeroAgro(r.haSembradas)} ha sembradas · en curso';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -593,14 +593,19 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                     Text(
                       detalle,
                       style: const TextStyle(
-                          fontSize: 14, color: EstiloProduccion.textoSuave),
+                          fontSize: 15, color: EstiloProduccion.textoSuave),
                     ),
                     if (r.cosechaSinSiembraSuficiente) ...[
                       const SizedBox(height: 4),
-                      const Text(
-                        'Revisar: cosecha mayor que lo sembrado',
-                        style: TextStyle(
-                          fontSize: 13,
+                      // 03/12/2026: dice qué falta, con los números.
+                      Text(
+                        r.haSembradas == 0
+                            ? 'Revisar: falta cargar la siembra'
+                            : 'Revisar: se cosecharon '
+                                '${numeroAgro(r.haCosechadas)} ha y figuran '
+                                '${numeroAgro(r.haSembradas)} ha sembradas',
+                        style: const TextStyle(
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: EstiloProduccion.rojo,
                         ),
@@ -743,7 +748,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       borderRadius: BorderRadius.circular(10),
       // AF-126: al pasar el mouse se pinta de naranja suave (se nota que
       // se puede tocar).
-      hoverColor: const Color(0x1FD96A2B),
+      hoverColor: const Color(0x3DD96A2B),
       mouseCursor: SystemMouseCursors.click,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -898,7 +903,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         unidad.tipo == TipoUnidadProductiva.lote;
     return InkWell(
       onTap: conCarga ? () => _editarCarga(unidad) : null,
-      hoverColor: const Color(0x1FD96A2B),
+      hoverColor: const Color(0x3DD96A2B),
       mouseCursor:
           conCarga ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: Container(
@@ -918,17 +923,27 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             tamano: 36,
           ),
           const SizedBox(width: 12),
+          // 03/12/2026: nombre arriba y datos abajo. Antes iban en la misma
+          // línea y un dato largo dejaba el nombre letra por letra.
           Expanded(
-            child: Text(unidad.nombre, style: const TextStyle(fontSize: 16)),
-          ),
-          Text(
-            detalle,
-            style: TextStyle(
-              fontSize: 14,
-              color: EstiloProduccion.textoSuave,
-              fontStyle: detalle == 'Sin información'
-                  ? FontStyle.italic
-                  : FontStyle.normal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(unidad.nombre,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  detalle,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: EstiloProduccion.textoSuave,
+                    fontStyle: detalle == 'Sin información'
+                        ? FontStyle.italic
+                        : FontStyle.normal,
+                  ),
+                ),
+              ],
             ),
           ),
           // AF-126: el lápiz muestra que se puede tocar para editar.

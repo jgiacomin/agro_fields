@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/models/activos/activo_agro_model_v2.dart';
 import '../lib/models/activos/modulo_produccion_model.dart';
 import '../lib/models/activos/ciclo_productivo_model.dart';
 

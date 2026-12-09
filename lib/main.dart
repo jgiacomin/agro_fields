@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -57,7 +56,14 @@ class AgroApp extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 const _FondoCampo(),
-                child ?? const SizedBox.shrink(),
+                // 03/12/2026: ningún botón queda tapado por los 3 botones
+                // del teléfono (Android nuevo dibuja la app hasta abajo).
+                SafeArea(
+                  top: false,
+                  left: false,
+                  right: false,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ],
             ),
           ),
@@ -80,8 +86,10 @@ class _FondoCampo extends StatelessWidget {
       child: SizedBox(
         height: 240,
         width: double.infinity,
+        // 03/12/2026: más suave (antes 0.55) para que se lean los textos
+        // que quedan encima de la foto.
         child: Opacity(
-          opacity: 0.55,
+          opacity: 0.25,
           child: ShaderMask(
             shaderCallback: (r) => const LinearGradient(
               begin: Alignment.topCenter,

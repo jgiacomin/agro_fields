@@ -282,17 +282,19 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         ),
         title: Text(elegido == null ? '¿Qué pasó?' : nombreTipoEvento(elegido)),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(22),
+          preferredSize: const Size.fromHeight(30),
           child: Padding(
             padding: const EdgeInsets.only(left: 72, bottom: 8),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 elegido == null ? 'Paso 1 de 2' : 'Paso 2 de 2',
+                // 03/12/2026: blanco, para que se lea sobre la foto.
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: EstiloProduccion.textoSuave,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)],
                 ),
               ),
             ),

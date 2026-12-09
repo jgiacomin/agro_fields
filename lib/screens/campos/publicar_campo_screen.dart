@@ -924,25 +924,14 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                         fontWeight: FontWeight.w700,
                         color: AgroTema.pizarra)),
               ),
-              Row(
-                children: [
-                  Expanded(child: _campoHa(_haLimpias, 'Limpias')),
-                  const SizedBox(width: 10),
-                  Expanded(
-                      child: _campoHa(_haAgricolas, 'Agrícolas / directa')),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(
-                      child: _campoHa(_haGanaderas, 'Ganaderas / pasturas')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _campoHa(_haMonte, 'Monte')),
-                ],
-              ),
+              // 03/12/2026: uno por fila, así no se cortan los nombres.
+              _campoHa(_haLimpias, 'Limpias'),
+              _campoHa(_haAgricolas, 'Agrícolas / directa'),
+              _campoHa(_haGanaderas, 'Ganaderas / pasturas'),
+              _campoHa(_haMonte, 'Monte'),
               const Text(
                 'Dato declarado. Dejá vacío lo que no sepas.',
-                style: TextStyle(fontSize: 12, color: AgroTema.pizarraSuave),
+                style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
               ),
               if (widget.activo.sinDueno)
                 TextFormField(
@@ -953,7 +942,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                 ),
               const Text(
                 'Las actividades se suman desde la ficha del campo.',
-                style: TextStyle(fontSize: 13, color: AgroTema.pizarraSuave),
+                style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
               ),
             ]),
             const SizedBox(height: 4),

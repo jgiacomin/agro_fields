@@ -745,10 +745,11 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: grupos.length,
-          // Siempre de a 2 (2 arriba y 2 abajo), en la compu y el celular.
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisExtent: 104,
+          // 03/12/2026: en el celular, uno por fila (de a 2 no entraban y
+          // se cortaban las palabras); en la compu, de a 2.
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: MediaQuery.sizeOf(context).width > 600 ? 2 : 1,
+            mainAxisExtent: 92,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
           ),
@@ -791,7 +792,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 15,
                                     color: elegido
                                         ? Colors.white70
                                         : AgroTema.pizarraSuave)),

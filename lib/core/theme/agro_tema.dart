@@ -24,7 +24,8 @@ class AgroTema {
   static const Color pizarra = Color(0xFF2F3B46);
 
   /// Texto secundario.
-  static const Color pizarraSuave = Color(0xFF6B7680);
+  /// 03/12/2026: más oscuro (antes 0xFF6B7680) para que se lea mejor.
+  static const Color pizarraSuave = Color(0xFF4E5964);
 
   /// Fondo de las pantallas.
   static const Color crema = Color(0xFFFAF5EC);
@@ -90,6 +91,9 @@ class AgroTema {
         style: ElevatedButton.styleFrom(
           backgroundColor: terracota,
           foregroundColor: Colors.white,
+          // 03/12/2026: el botón apagado se ve (gris), no desaparece.
+          disabledBackgroundColor: const Color(0xFFDCD6CB),
+          disabledForegroundColor: pizarraSuave,
           shape: _forma,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         ),

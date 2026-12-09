@@ -5,6 +5,7 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/dashboard/dashboard_screen.dart';
 import '../../screens/legal/terminos_screen.dart';
 import '../../services/legal_service.dart';
+import '../../services/huella_service.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -87,6 +88,113 @@ class _PuertaLegalState extends State<PuertaLegal> {
         alAceptar: () => setState(() => acepto = true),
       );
     }
-    return const DashboardScreen();
+    // 04/12/2026: si el usuario prendió "Pedir huella al abrir la app".
+    return PuertaHuella(
+      usuarioId: widget.usuarioId,
+      child: const DashboardScreen(),
+    );
+  }
+}
+
+/// 04/12/2026: pide la huella (o PIN / dibujo) antes del Inicio si el
+/// usuario lo prendió en Mi perfil y el celular puede. Si falla, deja
+/// probar de nuevo o cerrar sesión: nunca queda trabado.
+class PuertaHuella extends StatefulWidget {
+  final String usuarioId;
+  final Widget child;
+  const PuertaHuella({super.key, required this.usuarioId, required this.child});
+
+  @override
+  State<PuertaHuella> createState() => _PuertaHuellaState();
+}
+
+class _PuertaHuellaState extends State<PuertaHuella> {
+  final HuellaService _huella = HuellaService();
+  bool revisando = true;
+  bool pasa = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _revisar();
+  }
+
+  Future<void> _revisar() async {
+    var ok = true;
+    try {
+      if (await _huella.estaPrendida(widget.usuarioId) &&
+          await _huella.disponible()) {
+        ok = await _huella.pedir();
+      }
+    } catch (_) {
+      ok = true; // Error inesperado: no trabar al usuario.
+    }
+    if (!mounted) return;
+    setState(() {
+      pasa = ok;
+      revisando = false;
+    });
+  }
+
+  Future<void> _probarDeNuevo() async {
+    setState(() => revisando = true);
+    final ok = await _huella.pedir();
+    if (!mounted) return;
+    setState(() {
+      pasa = ok;
+      revisando = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (pasa) return widget.child;
+    if (revisando) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.fingerprint, size: 96, color: Color(0xFFD96A2B)),
+                const SizedBox(height: 16),
+                const Text(
+                  'Confirmá que sos vos',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Usá tu huella, o el PIN o dibujo del celular, para entrar '
+                  'a Agro Fields.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, height: 1.4),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: _probarDeNuevo,
+                    icon: const Icon(Icons.fingerprint),
+                    label: const Text('Probar de nuevo',
+                        style: TextStyle(fontSize: 17)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => FirebaseAuth.instance.signOut(),
+                  child: const Text('Cerrar sesión',
+                      style: TextStyle(fontSize: 16)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

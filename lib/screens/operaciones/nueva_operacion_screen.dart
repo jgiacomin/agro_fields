@@ -211,7 +211,7 @@ class _NuevaOperacionScreenState extends State<NuevaOperacionScreen> {
             controller: _importe,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            decoration: decoracionCampo(ayuda: 'Ej.: 15000000'),
+            decoration: decoracionCampo(ayuda: 'Ej.: 15.000.000'),
           ),
           const SizedBox(height: 10),
           OpcionesTocar<String>(

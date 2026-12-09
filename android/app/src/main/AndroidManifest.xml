@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 04/12/2026: pedir huella o bloqueo de pantalla al abrir la app. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="Agro Fields"
         android:name="${applicationName}"

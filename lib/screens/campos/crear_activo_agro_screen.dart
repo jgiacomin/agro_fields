@@ -417,10 +417,12 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
 
   /// Diseño "Nuevo campo": casilla blanca con borde redondeado.
   InputDecoration _decoracion(String etiqueta,
-      {String? ayuda, String? sufijo}) {
+      {String? ayuda, String? sufijo, bool sinEtiqueta = false}) {
     return InputDecoration(
-      labelText: etiqueta,
-      hintText: ayuda,
+      // 04/12/2026: sinEtiqueta = el nombre no queda montado sobre el borde
+      // cuando el casillero ya viene completo (ej.: País con "Argentina").
+      labelText: sinEtiqueta ? null : etiqueta,
+      hintText: sinEtiqueta ? etiqueta : ayuda,
       suffixText: sufijo,
       filled: true,
       fillColor: Colors.white,
@@ -565,7 +567,7 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
             _grupo(Icons.place, AgroTema.azul, '¿Dónde está?', [
               DropdownButtonFormField<String>(
                 value: _pais,
-                decoration: _decoracion('País'),
+                decoration: _decoracion('País', sinEtiqueta: true),
                 items: [
                   for (final p in [..._paises.keys, _otroPais])
                     DropdownMenuItem(value: p, child: Text(p)),

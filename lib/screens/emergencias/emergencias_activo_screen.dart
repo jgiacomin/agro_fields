@@ -452,10 +452,15 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
+                // 03/12/2026: botón relleno naranja para que se note.
+                child: ElevatedButton.icon(
                   onPressed: () => _trasladar(e),
                   icon: const Icon(Icons.local_shipping_outlined),
-                  label: const Text('Trasladar animales'),
+                  label: const Text(
+                    'Trasladar animales',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ],

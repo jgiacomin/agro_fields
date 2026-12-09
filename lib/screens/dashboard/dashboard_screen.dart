@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/user_model.dart';
 import '../../services/user_service.dart';
@@ -38,6 +39,9 @@ import '../profesionales/campos_profesional_screen.dart';
 import '../profesionales/mi_codigo_profesional_screen.dart';
 import '../../widgets/aviso_publicaciones_admin.dart';
 import '../../services/avisos_service.dart';
+import '../../services/huella_service.dart';
+import '../../services/profesional_service.dart';
+import '../../services/encargado_service.dart';
 import '../avisos/avisos_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -65,6 +69,35 @@ class _DashboardScreenState
 
   /// AF-145: cuántos avisos hay para la campanita.
   int _cantidadAvisos = 0;
+
+  /// 04/12/2026: campos de OTROS donde trabaja (profesional o encargado),
+  /// para mostrar "Campos donde trabajo" arriba en el Inicio.
+  int _camposProfesional = 0;
+  int _camposEncargado = 0;
+  bool get _trabajaEnOtros => _camposProfesional > 0 || _camposEncargado > 0;
+
+  Future<void> _cargarTrabajos() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    var pro = _camposProfesional, enc = _camposEncargado;
+    try {
+      pro = (await ProfesionalService().camposComoProfesional(uid)).length;
+    } catch (_) {}
+    try {
+      enc = (await EncargadoService().camposComoEncargado(uid)).length;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _camposProfesional = pro;
+      _camposEncargado = enc;
+    });
+  }
+
+  Future<void> _abrirTrabajo(Widget pantalla) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => pantalla));
+    _cargarTrabajos();
+  }
 
   Future<void> _contarAvisos() async {
     try {
@@ -182,6 +215,8 @@ debugPrint(
       });
       // AF-145: la campanita cuenta los avisos con los campos ya cargados.
       _contarAvisos();
+      // 04/12/2026: campos donde trabaja como profesional o encargado.
+      _cargarTrabajos();
     } catch (e) {
       debugPrint(
         'ERROR CARGANDO DASHBOARD: $e',
@@ -515,7 +550,13 @@ debugPrint(
                         // GAP-OFF-01: datos guardados sin señal.
                         const AvisoPendientes(),
                         // AF-171: "Te invitaron a un campo" (por su Gmail).
-                        const InvitacionesParaMi(),
+                        InvitacionesParaMi(alAceptar: _cargarTrabajos),
+                        // 04/12/2026: profesional o encargado de campos de
+                        // otros: sus campos, a la vista (antes solo en el ☰).
+                        if (_trabajaEnOtros) ...[
+                          _tarjetaTrabajo(),
+                          const SizedBox(height: 18),
+                        ],
                         // GAP-MERC-01 G: publicaciones para aprobar (admin).
                         const AvisoPublicacionesAdmin(),
                         // INICIO-BOTONES (27/11/2026): el Inicio con botones
@@ -526,7 +567,9 @@ debugPrint(
                           const SizedBox(height: 18),
                         ],
                         // Sin campos: el Mercado y la invitación a cargar.
-                        if (activos.isEmpty) ...[
+                        // Si trabaja en campos de otros, no se le ofrece
+                        // "cargá tu campo" como si fuera dueño.
+                        if (activos.isEmpty && !_trabajaEnOtros) ...[
                           _sinCampos(),
                           const SizedBox(height: 18),
                         ],
@@ -638,7 +681,7 @@ debugPrint(
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style:
-                                TextStyle(fontSize: 13, color: AgroTema.crema),
+                                TextStyle(fontSize: 14, color: AgroTema.crema),
                           ),
                         ],
                       ),
@@ -802,21 +845,34 @@ debugPrint(
               Icon(b.icono,
                   size: 34, color: b.destacado ? Colors.white : b.color),
               const SizedBox(height: 8),
-              Text(
-                b.texto,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: colorTexto,
-                ),
-              ),
+              // 03/12/2026: si es una sola palabra (Administración), se
+              // achica un poco en vez de cortarse al medio.
+              _textoBoton(b.texto, colorTexto),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _textoBoton(String texto, Color color) {
+    final estilo = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: color,
+    );
+    if (!texto.contains(' ')) {
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(texto, maxLines: 1, style: estilo),
+      );
+    }
+    return Text(
+      texto,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: estilo,
     );
   }
 
@@ -899,6 +955,51 @@ debugPrint(
     await cargarUsuario();
   }
 
+  /// 04/12/2026: "Campos donde trabajo" (profesional y/o encargado).
+  Widget _tarjetaTrabajo() {
+    String campos(int n) => n == 1 ? '1 campo' : '$n campos';
+    return TarjetaBlanca(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.work_outline, color: AgroTema.verde),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('Campos donde trabajo',
+                      style:
+                          TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_camposProfesional > 0)
+              BotonGrande(
+                texto: 'Como profesional · ${campos(_camposProfesional)}',
+                icono: Icons.badge_outlined,
+                flecha: true,
+                onPressed: () =>
+                    _abrirTrabajo(const CamposProfesionalScreen()),
+              ),
+            if (_camposProfesional > 0 && _camposEncargado > 0)
+              const SizedBox(height: 10),
+            if (_camposEncargado > 0)
+              BotonGrande(
+                texto: 'Como encargado · ${campos(_camposEncargado)}',
+                icono: Icons.engineering_outlined,
+                flecha: true,
+                contorno: _camposProfesional > 0,
+                onPressed: () => _abrirTrabajo(const CamposEncargadoScreen()),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ---------------- MI PERFIL (la personita) ----------------
 
   Widget _avatar(double tamano) {
@@ -973,13 +1074,9 @@ debugPrint(
                       builder: (_) => const MiPlanScreen()));
                 },
               ),
-              // AF nuevo "Entrar con huella": 🟡 diciembre, en Android.
-              const ListTile(
-                enabled: false,
-                leading: Icon(Icons.fingerprint),
-                title: Text('Entrar con huella'),
-                subtitle: Text('Próximamente, en el celular'),
-              ),
+              // 04/12/2026: "Pedir huella al abrir la app" (cada usuario,
+              // en su celular).
+              _interruptorHuella(),
               ListTile(
                 leading: const Icon(Icons.gavel_outlined),
                 title: const Text('Términos y privacidad'),
@@ -1005,6 +1102,47 @@ debugPrint(
     );
   }
 
+  /// 04/12/2026: interruptor "Pedir huella al abrir la app". Al prenderlo
+  /// pide la huella una vez para confirmar que funciona.
+  Widget _interruptorHuella() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final huella = HuellaService();
+    if (uid == null) return const SizedBox.shrink();
+    return FutureBuilder<List<bool>>(
+      future: Future.wait([huella.disponible(), huella.estaPrendida(uid)]),
+      builder: (context, snap) {
+        final disponible = snap.data?[0] ?? false;
+        var prendida = snap.data?[1] ?? false;
+        if (!disponible) {
+          return const ListTile(
+            enabled: false,
+            leading: Icon(Icons.fingerprint),
+            title: Text('Pedir huella al abrir la app'),
+            subtitle: Text('Solo en el celular'),
+          );
+        }
+        return StatefulBuilder(
+          builder: (context, setLocal) => SwitchListTile(
+            secondary: const Icon(Icons.fingerprint),
+            title: const Text('Pedir huella al abrir la app'),
+            subtitle: const Text('Si no tenés huella, pide el PIN o dibujo'),
+            value: prendida,
+            onChanged: (v) async {
+              final mensajero = ScaffoldMessenger.of(context);
+              if (v && !await huella.pedir()) {
+                mensajero.showSnackBar(const SnackBar(
+                    content: Text('No se pudo confirmar. Probá de nuevo.')));
+                return;
+              }
+              await huella.guardar(uid, v);
+              setLocal(() => prendida = v);
+            },
+          ),
+        );
+      },
+    );
+  }
+
   // ---------------- MENÚ INFERIOR (botón central) ----------------
 
   Widget _menuInferior() {
@@ -1025,7 +1163,7 @@ debugPrint(
                   texto,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: color),
+                  style: TextStyle(fontSize: 12, color: color),
                 ),
               ],
             ),
@@ -1141,7 +1279,7 @@ debugPrint(
               texto,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: const TextStyle(fontSize: 11, color: AgroTema.pizarra),
+              style: const TextStyle(fontSize: 13, color: AgroTema.pizarra),
             ),
           ],
         ),
@@ -1202,8 +1340,55 @@ debugPrint(
             ),
           ),
         ),
+        // 04/12/2026: profesional o encargado que todavía no fue invitado.
+        const SizedBox(height: 18),
+        const TituloSeccion('¿Trabajás en campos de otros?',
+            icono: Icons.work_outline),
+        TarjetaBlanca(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Si sos profesional (agrónomo, veterinario…) o encargado, el '
+                  'dueño te invita con tu Gmail. Cuando te invite, el campo te '
+                  'aparece acá arriba.',
+                  style: TextStyle(
+                      fontSize: 15, height: 1.4, color: AgroTema.pizarra),
+                ),
+                const SizedBox(height: 12),
+                BotonGrande(
+                  texto: 'Pasarle mi Gmail por WhatsApp',
+                  icono: Icons.share,
+                  contorno: true,
+                  onPressed: _pasarMiGmail,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
+  }
+
+  /// 04/12/2026: abre WhatsApp con un mensaje armado para que el dueño lo
+  /// invite con su Gmail.
+  Future<void> _pasarMiGmail() async {
+    final email = FirebaseAuth.instance.currentUser?.email ?? '';
+    final texto = 'Hola! Uso Agro Fields (https://agrofields.web.app). '
+        'Invitame a tu campo con mi Gmail: $email';
+    final mensajero = ScaffoldMessenger.of(context);
+    try {
+      final ok = await launchUrl(
+        Uri.parse('https://wa.me/?text=${Uri.encodeComponent(texto)}'),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!ok) throw StateError('no');
+    } catch (_) {
+      mensajero.showSnackBar(SnackBar(
+          content: Text('No se pudo abrir WhatsApp. Tu Gmail es: $email')));
+    }
   }
 
 }

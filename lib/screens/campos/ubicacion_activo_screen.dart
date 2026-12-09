@@ -126,7 +126,7 @@ class _UbicacionActivoScreenState extends State<UbicacionActivoScreen> {
   Widget build(BuildContext context) {
     final p = punto;
     return Scaffold(
-      appBar: BarraCampo(title: const Text('¿Dónde está tu campo?')),
+      appBar: BarraCampo(title: const Text('Ubicación del campo')),
       body: Column(
         children: [
           // QA T1-03 (18/11/2026): botón "Buscar" a la vista (la lupa
@@ -244,9 +244,11 @@ class _UbicacionActivoScreenState extends State<UbicacionActivoScreen> {
                       ),
                     )
                   : const Icon(Icons.check),
-              label: const Text(
-                'Guardar ubicación',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              // 03/12/2026: si todavía no tocó el mapa, el botón lo dice.
+              label: Text(
+                p == null ? 'Primero tocá el mapa' : 'Guardar ubicación',
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),

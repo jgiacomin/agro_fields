@@ -47,6 +47,10 @@ dependencies:
   url_launcher: ^6.3.1
   http: ^1.6.0
   image: ^4.13.1
+  # 04/12/2026: pedir huella (o PIN) al abrir la app, y recordar el
+  # interruptor en el celular.
+  local_auth: ^2.3.0
+  shared_preferences: ^2.3.3
 
 
 dev_dependencies:
@@ -120,5 +124,8 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/logo_agro_fields.png"
-  adaptive_icon_background: "#FFFAF3"
+  # 03/12/2026: fondo oscuro y logo sin margen, hecho a mano en
+  # android/app/src/main/res. Si se vuelve a correr flutter_launcher_icons,
+  # vuelve a poner un margen: no correrlo sin revisar el ícono.
+  adaptive_icon_background: "#2B3540"
   adaptive_icon_foreground: "assets/icono_adaptativo.png"

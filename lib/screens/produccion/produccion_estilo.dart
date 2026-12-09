@@ -313,7 +313,7 @@ class ResumenNumeros extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 12, color: EstiloProduccion.textoSuave),
+                      fontSize: 14, color: EstiloProduccion.textoSuave),
                 );
                 return Container(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -380,7 +380,7 @@ class EstadoVacio extends StatelessWidget {
             child: Text(
               texto,
               style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   height: 1.4,
                   color: EstiloProduccion.textoSuave),
             ),

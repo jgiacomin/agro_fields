@@ -112,205 +112,229 @@ class AvisosService {
     final lista = <Aviso>[];
     final vistos = await _vistos(uid);
 
-    // 1. Admin: publicaciones para aprobar.
-    if (esAdminPorUid(uid)) {
-      try {
-        final n = (await _admin.publicacionesPendientes()).length;
-        if (n > 0) {
-          lista.add(Aviso(
-            icono: Icons.fact_check_outlined,
-            color: AgroTema.terracota,
-            titulo: n == 1
-                ? 'Tenés 1 publicación para aprobar'
-                : 'Tenés $n publicaciones para aprobar',
-            detalle: 'Administración',
-            destino: () => const AdminScreen(),
-          ));
-        }
-      } catch (_) {}
-    }
-
-    // 1b. AF-158 (27/11/2026): avisos del Mercado cambiados hoy por otros.
-    if (esAdminPorUid(uid)) {
-      try {
-        final hoy = DateTime.now();
-        final clave =
-            'mercado_${hoy.year}${hoy.month.toString().padLeft(2, '0')}${hoy.day.toString().padLeft(2, '0')}';
-        final publicados =
-            await ActivoAgroServiceV2().obtenerActivosPublicados();
-        final cambiados = publicados.where((p) {
-          final f = p.ultimaActualizacion;
-          return p.ultimoCambioPor.isNotEmpty &&
-              !esAdminPorUid(p.ultimoCambioPor) &&
-              f.year == hoy.year &&
-              f.month == hoy.month &&
-              f.day == hoy.day &&
-              _nuevo(f, vistos[clave]);
-        }).toList();
-        final n = cambiados.length;
-        if (n > 0) {
-          final ultima = cambiados
-              .map((p) => p.ultimaActualizacion)
-              .reduce((a, b) => a.isAfter(b) ? a : b);
-          lista.add(Aviso(
-            claveVisto: clave,
-            fecha: ultima,
-            icono: Icons.storefront,
-            color: AgroTema.azul,
-            titulo: n == 1
-                ? 'Hoy se cambió 1 aviso del Mercado'
-                : 'Hoy se cambiaron $n avisos del Mercado',
-            detalle: 'Mirar y pausar si hace falta',
-            destino: () => const CamposScreen(),
-          ));
-        }
-      } catch (_) {}
-    }
-
-    // 2. Consultas nuevas del Mercado (las que todavía no se respondieron).
-    try {
-      final recibidas =
-          await _solicitudes.obtenerSolicitudesPropietario(uid).first;
-      final nuevas = recibidas
-          .where((s) => s.estado.name == 'pendiente' || s.estado.name == 'vista')
-          .length;
-      if (nuevas > 0) {
-        lista.add(Aviso(
-          icono: Icons.mark_email_unread_outlined,
-          color: AgroTema.azul,
-          titulo: nuevas == 1
-              ? '1 consulta nueva en el Mercado'
-              : '$nuevas consultas nuevas en el Mercado',
-          detalle: 'Solicitudes recibidas',
-          destino: () => SolicitudesRecibidasScreen(),
-        ));
-      }
-    } catch (_) {}
-
-    // 2a. MERC-3C (01/12/2026): documentos que te pidieron en tus avisos
-    // (quedan hasta responderlos) y respuestas a lo que pediste vos (se
-    // van al tocarlas). Se muestran 30 días.
-    try {
-      final pedidos = PedidoDocumentoService();
-      final recibidos = (await pedidos.pedidosRecibidos(uid))
-          .where((p) => p.pendiente)
-          .toList();
-      if (recibidos.isNotEmpty) {
-        final n = recibidos.length;
-        lista.add(Aviso(
-          icono: Icons.folder_shared_outlined,
-          color: AgroTema.terracota,
-          titulo: n == 1
-              ? '${recibidos.first.interesadoNombre} pide '
-                  '${recibidos.first.nombreDocumento}'
-              : 'Te pidieron $n documentos',
-          detalle: n == 1
-              ? '${recibidos.first.nombreCampo} · tocá para responder'
-              : 'Tocá para responder',
-          destino: () => const PedidosDocumentosScreen(),
-        ));
-      }
-      final desde = DateTime.now().subtract(const Duration(days: 30));
-      for (final p in await pedidos.misPedidos(uid)) {
-        final f = p.fechaRespuesta;
-        if (f == null || f.isBefore(desde)) continue;
-        if (p.estado == EstadoPedidoDocumento.pedido ||
-            p.estado == EstadoPedidoDocumento.cancelado) {
-          continue;
-        }
-        final clave = 'pedidodoc_${p.pedidoId}';
-        if (!_nuevo(f, vistos[clave])) continue;
-        final compartido = p.estado == EstadoPedidoDocumento.compartido;
-        lista.add(Aviso(
-          claveVisto: clave,
-          fecha: f,
-          icono: compartido
-              ? Icons.mark_email_read_outlined
-              : Icons.description_outlined,
-          color: compartido ? AgroTema.verde : AgroTema.azul,
-          titulo: compartido
-              ? 'Te compartieron: ${p.nombreDocumento}'
-              : '${p.nombreDocumento}: ${p.textoParaInteresado}',
-          detalle: '${p.nombreCampo} · ${_cuando(f)}',
-          destino: () => const PedidosDocumentosScreen(pestana: 1),
-        ));
-      }
-    } catch (_) {}
-
-    // 2b. MERC-3A (30/11/2026): avisos guardados para este usuario. Hoy:
-    // el dueño le quitó un campo al broker (el broker ya no puede leer el
-    // campo, por eso el aviso se guarda aparte). Se muestran 30 días.
-    try {
-      final desde = DateTime.now().subtract(const Duration(days: 30));
-      final q = await FirebaseFirestore.instance
-          .collection('avisos_usuario')
-          .where('para', isEqualTo: uid)
-          .get();
-      for (final d in q.docs) {
-        final m = d.data();
-        final f = m['fecha'];
-        final tipo = m['tipo'];
-        if ((tipo != 'broker_quitado' && tipo != 'campo_vendido') ||
-            f is! Timestamp) {
-          continue;
-        }
-        final vendido = tipo == 'campo_vendido';
-        final fecha = f.toDate();
-        final clave =
-            '${vendido ? 'vendido' : 'quitado'}_${m['activoId'] ?? d.id}';
-        if (fecha.isBefore(desde) || !_nuevo(fecha, vistos[clave])) continue;
-        final nombre = (m['nombreCampo'] ?? 'un campo').toString();
-        // Si el campo sigue publicado, el aviso abre su ficha del Mercado
-        // (lo que ve cualquiera); si no, abre el Mercado.
-        ActivoPublico? enMercado;
+    // 03/12/2026: antes se consultaba todo uno detrás de otro y con
+    // muchos campos la campanita tardaba mucho. Ahora cada parte (y
+    // cada campo) se consulta al mismo tiempo; el orden no cambia.
+    Future<List<Aviso>> parte1() async {
+      final l = <Aviso>[];
+      // 1. Admin: publicaciones para aprobar.
+      if (esAdminPorUid(uid)) {
         try {
-          final p = await FirebaseFirestore.instance
-              .collection('activos_publicos')
-              .doc((m['activoId'] ?? '').toString())
-              .get();
-          final dp = p.data();
-          if (p.exists &&
-              dp != null &&
-              dp['estadoPublicacion'] == 'publicado' &&
-              dp['visible'] == true) {
-            enMercado = ActivoPublico.fromMap(dp, p.id);
+          final n = (await _admin.publicacionesPendientes()).length;
+          if (n > 0) {
+            l.add(Aviso(
+              icono: Icons.fact_check_outlined,
+              color: AgroTema.terracota,
+              titulo: n == 1
+                  ? 'Tenés 1 publicación para aprobar'
+                  : 'Tenés $n publicaciones para aprobar',
+              detalle: 'Administración',
+              destino: () => const AdminScreen(),
+            ));
           }
         } catch (_) {}
-        final pub = enMercado;
-        lista.add(Aviso(
-          claveVisto: clave,
-          fecha: fecha,
-          icono: vendido
-              ? Icons.key_outlined
-              : Icons.person_remove_outlined,
-          color: AgroTema.dorado,
-          // MERC-3B: el campo pasó a su dueño nuevo.
-          titulo: vendido
-              ? '$nombre ya es de su nuevo dueño'
-              : 'El dueño de $nombre te quitó el campo',
-          detalle: vendido
-              ? 'El comprador usó tu código. Ya no lo ves en Mis campos; '
-                  'la historia quedó con el campo · ${_cuando(fecha)}'
-              : pub != null
-                  ? 'Ahora lo maneja el dueño. Tocá para verlo en el '
-                      'Mercado · ${_cuando(fecha)}'
-                  : 'Ya no lo ves en Mis campos y las consultas le llegan '
-                      'al dueño · ${_cuando(fecha)}',
-          destino: pub != null
-              ? () => DetalleCampoScreen(activo: pub)
-              : () => const CamposScreen(),
-        ));
       }
-    } catch (_) {}
+      return l;
+    }
+
+    Future<List<Aviso>> parte2() async {
+      final l = <Aviso>[];
+      // 1b. AF-158 (27/11/2026): avisos del Mercado cambiados hoy por otros.
+      if (esAdminPorUid(uid)) {
+        try {
+          final hoy = DateTime.now();
+          final clave =
+              'mercado_${hoy.year}${hoy.month.toString().padLeft(2, '0')}${hoy.day.toString().padLeft(2, '0')}';
+          final publicados =
+              await ActivoAgroServiceV2().obtenerActivosPublicados();
+          final cambiados = publicados.where((p) {
+            final f = p.ultimaActualizacion;
+            return p.ultimoCambioPor.isNotEmpty &&
+                !esAdminPorUid(p.ultimoCambioPor) &&
+                f.year == hoy.year &&
+                f.month == hoy.month &&
+                f.day == hoy.day &&
+                _nuevo(f, vistos[clave]);
+          }).toList();
+          final n = cambiados.length;
+          if (n > 0) {
+            final ultima = cambiados
+                .map((p) => p.ultimaActualizacion)
+                .reduce((a, b) => a.isAfter(b) ? a : b);
+            l.add(Aviso(
+              claveVisto: clave,
+              fecha: ultima,
+              icono: Icons.storefront,
+              color: AgroTema.azul,
+              titulo: n == 1
+                  ? 'Hoy se cambió 1 aviso del Mercado'
+                  : 'Hoy se cambiaron $n avisos del Mercado',
+              detalle: 'Mirar y pausar si hace falta',
+              destino: () => const CamposScreen(),
+            ));
+          }
+        } catch (_) {}
+      }
+      return l;
+    }
+
+    Future<List<Aviso>> parte3() async {
+      final l = <Aviso>[];
+      // 2. Consultas nuevas del Mercado (las que todavía no se respondieron).
+      try {
+        final recibidas =
+            await _solicitudes.obtenerSolicitudesPropietario(uid).first;
+        final nuevas = recibidas
+            .where((s) => s.estado.name == 'pendiente' || s.estado.name == 'vista')
+            .length;
+        if (nuevas > 0) {
+          l.add(Aviso(
+            icono: Icons.mark_email_unread_outlined,
+            color: AgroTema.azul,
+            titulo: nuevas == 1
+                ? '1 consulta nueva en el Mercado'
+                : '$nuevas consultas nuevas en el Mercado',
+            detalle: 'Solicitudes recibidas',
+            destino: () => SolicitudesRecibidasScreen(),
+          ));
+        }
+      } catch (_) {}
+      return l;
+    }
+
+    Future<List<Aviso>> parte4() async {
+      final l = <Aviso>[];
+      // 2a. MERC-3C (01/12/2026): documentos que te pidieron en tus avisos
+      // (quedan hasta responderlos) y respuestas a lo que pediste vos (se
+      // van al tocarlas). Se muestran 30 días.
+      try {
+        final pedidos = PedidoDocumentoService();
+        final recibidos = (await pedidos.pedidosRecibidos(uid))
+            .where((p) => p.pendiente)
+            .toList();
+        if (recibidos.isNotEmpty) {
+          final n = recibidos.length;
+          l.add(Aviso(
+            icono: Icons.folder_shared_outlined,
+            color: AgroTema.terracota,
+            titulo: n == 1
+                ? '${recibidos.first.interesadoNombre} pide '
+                    '${recibidos.first.nombreDocumento}'
+                : 'Te pidieron $n documentos',
+            detalle: n == 1
+                ? '${recibidos.first.nombreCampo} · tocá para responder'
+                : 'Tocá para responder',
+            destino: () => const PedidosDocumentosScreen(),
+          ));
+        }
+        final desde = DateTime.now().subtract(const Duration(days: 30));
+        for (final p in await pedidos.misPedidos(uid)) {
+          final f = p.fechaRespuesta;
+          if (f == null || f.isBefore(desde)) continue;
+          if (p.estado == EstadoPedidoDocumento.pedido ||
+              p.estado == EstadoPedidoDocumento.cancelado) {
+            continue;
+          }
+          final clave = 'pedidodoc_${p.pedidoId}';
+          if (!_nuevo(f, vistos[clave])) continue;
+          final compartido = p.estado == EstadoPedidoDocumento.compartido;
+          l.add(Aviso(
+            claveVisto: clave,
+            fecha: f,
+            icono: compartido
+                ? Icons.mark_email_read_outlined
+                : Icons.description_outlined,
+            color: compartido ? AgroTema.verde : AgroTema.azul,
+            titulo: compartido
+                ? 'Te compartieron: ${p.nombreDocumento}'
+                : '${p.nombreDocumento}: ${p.textoParaInteresado}',
+            detalle: '${p.nombreCampo} · ${_cuando(f)}',
+            destino: () => const PedidosDocumentosScreen(pestana: 1),
+          ));
+        }
+      } catch (_) {}
+      return l;
+    }
+
+    Future<List<Aviso>> parte5() async {
+      final l = <Aviso>[];
+      // 2b. MERC-3A (30/11/2026): avisos guardados para este usuario. Hoy:
+      // el dueño le quitó un campo al broker (el broker ya no puede leer el
+      // campo, por eso el aviso se guarda aparte). Se muestran 30 días.
+      try {
+        final desde = DateTime.now().subtract(const Duration(days: 30));
+        final q = await FirebaseFirestore.instance
+            .collection('avisos_usuario')
+            .where('para', isEqualTo: uid)
+            .get();
+        for (final d in q.docs) {
+          final m = d.data();
+          final f = m['fecha'];
+          final tipo = m['tipo'];
+          if ((tipo != 'broker_quitado' && tipo != 'campo_vendido') ||
+              f is! Timestamp) {
+            continue;
+          }
+          final vendido = tipo == 'campo_vendido';
+          final fecha = f.toDate();
+          final clave =
+              '${vendido ? 'vendido' : 'quitado'}_${m['activoId'] ?? d.id}';
+          if (fecha.isBefore(desde) || !_nuevo(fecha, vistos[clave])) continue;
+          final nombre = (m['nombreCampo'] ?? 'un campo').toString();
+          // Si el campo sigue publicado, el aviso abre su ficha del Mercado
+          // (lo que ve cualquiera); si no, abre el Mercado.
+          ActivoPublico? enMercado;
+          try {
+            final p = await FirebaseFirestore.instance
+                .collection('activos_publicos')
+                .doc((m['activoId'] ?? '').toString())
+                .get();
+            final dp = p.data();
+            if (p.exists &&
+                dp != null &&
+                dp['estadoPublicacion'] == 'publicado' &&
+                dp['visible'] == true) {
+              enMercado = ActivoPublico.fromMap(dp, p.id);
+            }
+          } catch (_) {}
+          final pub = enMercado;
+          l.add(Aviso(
+            claveVisto: clave,
+            fecha: fecha,
+            icono: vendido
+                ? Icons.key_outlined
+                : Icons.person_remove_outlined,
+            color: AgroTema.dorado,
+            // MERC-3B: el campo pasó a su dueño nuevo.
+            titulo: vendido
+                ? '$nombre ya es de su nuevo dueño'
+                : 'El dueño de $nombre te quitó el campo',
+            detalle: vendido
+                ? 'El comprador usó tu código. Ya no lo ves en Mis campos; '
+                    'la historia quedó con el campo · ${_cuando(fecha)}'
+                : pub != null
+                    ? 'Ahora lo maneja el dueño. Tocá para verlo en el '
+                        'Mercado · ${_cuando(fecha)}'
+                    : 'Ya no lo ves en Mis campos y las consultas le llegan '
+                        'al dueño · ${_cuando(fecha)}',
+            destino: pub != null
+                ? () => DetalleCampoScreen(activo: pub)
+                : () => const CamposScreen(),
+          ));
+        }
+      } catch (_) {}
+      return l;
+    }
 
     // 3 y 4. Por cada campo propio: documentos y cheques.
-    for (final campo in campos) {
+    Future<List<Aviso>> delCampo(ActivoAgroV2 campo) async {
+      final l = <Aviso>[];
       // AF-158: lo que otros cambiaron en los campos del responsable (7
       // días): el dueño, o el broker que lo cargó si todavía no hay dueño.
       if (campo.contactoMercadoId == uid) {
         try {
           final c = await _avisoDeCambios(campo, uid, vistos);
-          if (c != null) lista.add(c);
+          if (c != null) l.add(c);
         } catch (_) {}
       }
       // AF-038 F: al broker, cuando el dueño toma posesión del campo.
@@ -319,13 +343,26 @@ class AvisosService {
           campo.propietarioId != uid) {
         try {
           final p = await _avisoDePosesion(campo, uid, vistos);
-          if (p != null) lista.add(p);
+          if (p != null) l.add(p);
         } catch (_) {}
       }
-      lista.addAll(_avisosDeDocumentos(campo));
+      l.addAll(_avisosDeDocumentos(campo));
       try {
-        lista.addAll(await _avisosDeCheques(campo));
+        l.addAll(await _avisosDeCheques(campo));
       } catch (_) {}
+      return l;
+    }
+
+    final partes = await Future.wait<List<Aviso>>([
+      parte1(),
+      parte2(),
+      parte3(),
+      parte4(),
+      parte5(),
+      for (final campo in campos) delCampo(campo),
+    ]);
+    for (final p in partes) {
+      lista.addAll(p);
     }
     return lista;
   }
