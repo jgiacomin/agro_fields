@@ -13,6 +13,7 @@ import '../../models/activos/activo_agro_model_v2.dart';
 import '../../models/activos/documento_activo_model.dart';
 import '../../core/auth/admin.dart';
 import '../../widgets/aviso_pendientes.dart';
+import '../../widgets/guia_clima.dart';
 import '../../widgets/invitaciones_para_mi.dart';
 import '../admin/admin_screen.dart';
 import '../legal/borrar_cuenta_screen.dart';
@@ -399,6 +400,15 @@ debugPrint(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // AF-183 (10/12/2026): guía para denunciar daños del clima.
+              ListTile(
+                leading: const Icon(Icons.thunderstorm_outlined),
+                title: const Text('¿Te dañó el clima? Qué hacer'),
+                onTap: () {
+                  Navigator.of(hoja).pop();
+                  abrirGuiaClima(context);
+                },
+              ),
               if (esPropietario)
                 ListTile(
                   leading: const Icon(Icons.inbox_outlined),

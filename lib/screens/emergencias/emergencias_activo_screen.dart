@@ -12,6 +12,7 @@ import '../produccion/produccion_estilo.dart';
 import 'emergencias_textos.dart';
 import 'registrar_emergencia_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../widgets/guia_clima.dart';
 
 /// AF-092: emergencias del campo ("de la alerta a la acción").
 /// Arriba, la marca voluntaria "Mi campo puede recibir en una emergencia";
@@ -216,6 +217,13 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
                       ),
                       const SizedBox(height: 12),
                       _botonAlertasOficiales(),
+                      const SizedBox(height: 12),
+                      // AF-183 (10/12/2026): guía para denunciar los daños.
+                      BotonGrande(
+                        texto: '¿Te dañó el clima? Qué hacer',
+                        contorno: true,
+                        onPressed: () => abrirGuiaClima(context),
+                      ),
                       const SizedBox(height: 12),
                       _tarjetaPlan(),
                       const SizedBox(height: 12),
