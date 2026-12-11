@@ -1121,6 +1121,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Caso de referencia: daños por granizo, viento y temporales (San Rafael y Lavalle en Mendoza, Olivares de San Nicolás y Traslasierra en Córdoba, Laguna Naineck en Formosa), sección 25.48. Matriz AF-183 "Me dañó el clima": guía web "Te cayó piedra: qué hacer" ya publicada; fotos del cultivo sano, ayuda para la foto del daño, "Mi seguro del campo" y "¿Mi campo entra en la emergencia?". Etapas aprobadas el 11/12/2026: antes del ~15/12 en la guía web el aviso sobre la lucha antigranizo y el consejo para la foto del daño; 🔴 enero la guía dentro de la app; 🟡 febrero fotos del cultivo sano; 🟢 marzo "Mi seguro del campo" (propio de Agro Fields, sin depender de NEXORA) y "¿Mi campo entra en la emergencia?"; 🟢 después, a evaluar, "quién necesita y quién puede dar una mano".
 - Decisión: versión mínima de apicultura, tambo, cerdos y ovejas/cabras para 🟡 enero, sobre el mismo núcleo productivo que aves y peces (AF-110), sin esperar a tener un Fundador de cada actividad; si en la prueba cerrada aparece uno, se adelanta su actividad. Matriz AF-184.
+- Caso de referencia: alfalfa de exportación (Córdoba, publicación de Infocampo sobre una inversión de US$ 60 millones para procesar y exportar alfalfa), sección 25.49. Sin AF nuevo: amplía AF-134 con los cortes de la pastura y la venta a procesadora o exportadora (🟢 marzo), ligado a AF-173.
 
 ---
 
@@ -1937,3 +1938,19 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Registrar el daño y mover animales | Emergencias, plan de emergencia (AF-139) y Emergencia ↔ Traslado (AF-131) | — | ✅ ya anotado |
 
 **Criterio:** Agro Fields no es el Gobierno ni hace el trámite por el productor: le muestra los pasos y los plazos con su fuente, y le ayuda a tener las fotos y los papeles listos. Los plazos cambian y se confirman en cada provincia. La app no reemplaza a la aseguradora ni decide si un daño se paga. Ligado a los casos 25.17 y 25.43 (El Niño). Etapas aprobadas por el usuario el 11/12/2026.
+
+### 25.49. Alfalfa de exportación (publicación de Infocampo, Córdoba, diciembre de 2026)
+
+**Fuente:** publicación de Infocampo que pasó el usuario (11/12/2026): una inversión de US$ 60 millones busca impulsar el procesamiento y la exportación de alfalfa desde Córdoba. No se pudo abrir la nota completa; contexto tomado de otras notas públicas del sector (exportación récord en 2025, con Córdoba como principal origen y Medio Oriente y Asia como destinos; venta en megafardos). Cifras a confirmar con la fuente antes de usarlas en la web. **Estado:** caso de referencia aprobado y anotado el 11/12/2026; no es especificación técnica.
+
+**Síntesis:** la alfalfa pasa de ser un forraje para el mercado interno a un producto de exportación. Es una pastura que dura varios años y se corta varias veces por temporada; se vende en fardos o megafardos, y como se echa a perder, la calidad y el traslado son clave.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Pastura que dura varios años | Cultivo perenne y frutales (AF-134) | Sumar la alfalfa como ejemplo de cultivo perenne | 🟢 marzo (AF-134) |
+| Varios cortes por temporada | Cultivo y cosecha (Agricultura) | Registrar cada corte: fecha, toneladas y fardos o megafardos | 🟢 marzo (AF-134) |
+| Calidad del producto | Documentos del campo, Monitoreo | Anotar la calidad del corte (por ejemplo, la proteína, si hay análisis) | 🟢 marzo (AF-134) |
+| Vender a una procesadora o exportadora | Listo para exportar (AF-173), Paquete de origen (AF-118) | Venta del corte a una procesadora o exportadora, unida a "Listo para exportar" | 🟢 marzo (AF-134 con AF-173) |
+| Alfalfa para los propios animales | Stock e insumos (AF-100), alimentación (AF-103) | — | 🟢 marzo (ya anotado) |
+
+**Criterio:** sin módulo nuevo: la alfalfa entra como cultivo perenne con cortes. Agro Fields no compra ni vende alfalfa ni certifica su calidad: ayuda a registrar la producción y a tener los datos listos para la procesadora o el exportador. Las plantas procesadoras y exportadoras son posibles socios.
