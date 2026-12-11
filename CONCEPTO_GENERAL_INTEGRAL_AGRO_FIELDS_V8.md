@@ -1117,6 +1117,10 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: varios productores sin cobrar por una misma firma (NEA), sección 25.47, sin nombrar la firma. Sin AF nuevo: amplía AF-141 con el botón "No me pagaron, ¿qué hago?" 🟡.
 - Actualización del 25.36: cambios en la DJVE (Resolución 2101/2026). Sin AF nuevo: AF-141 suma "¿Va a exportación?" y "¿Es a fijar?" 🟡, ligado a AF-173.
 
+### Incorporaciones del 11/12/2026
+
+- Caso de referencia: daños por granizo, viento y temporales (San Rafael y Lavalle en Mendoza, Olivares de San Nicolás y Traslasierra en Córdoba, Laguna Naineck en Formosa), sección 25.48. Matriz AF-183 "Me dañó el clima": guía web "Te cayó piedra: qué hacer" ya publicada; fotos del cultivo sano, ayuda para la foto del daño, "Mi seguro del campo" y "¿Mi campo entra en la emergencia?" a confirmar. Sin tocar todavía la app.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -1913,3 +1917,22 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Prevenir antes de vender | RUCA, cheques del Banco Central, "¿Cómo se cobra?" e historial compartido (25.32, 25.42, 25.45) | — | 🔴 enero / 🟢 marzo (ya anotado) |
 
 **Criterio:** la app no acusa ni hace el reclamo por el productor: le ordena los papeles y le muestra los pasos oficiales. No reemplaza al abogado. Sin AF nuevo: todo suma al AF-141.
+
+### 25.48. Me dañó el clima: granizo, viento y temporales (Mendoza, Córdoba y Formosa, diciembre de 2026)
+
+**Fuente:** casos y notas que pasó el usuario el 10/12/2026: granizo en San Rafael, Mendoza (productores de Los Claveles), con una nota sobre la lucha antigranizo que no funcionó (trámites ante la ANAC) y la foto de la piedra en el suelo; Lavalle, Mendoza (dos granizadas en ocho días) y una nota sobre el Fondo Compensador Agrícola de Mendoza; Olivares de San Nicolás (Ischilín, Córdoba, piedra del 7/12); Traslasierra (Córdoba, emergencia agropecuaria por granizo); Laguna Naineck (Formosa, temporal de viento y lluvia del 8/12, con daños en mandioca y banana). Ejemplos: un invernadero destruido por la tormenta, donde en los comentarios otros productores se ofrecían a repararlo y armarlo, y un video muy visto de una granizada fuerte. **Estado:** caso de referencia aprobado el 10/12/2026 y anotado el 11/12/2026; no es especificación técnica.
+
+**Síntesis:** una piedra o un temporal se lleva en minutos el trabajo de meses. Después, el productor tiene plazos cortos para denunciar, cada provincia tiene su trámite y, muchas veces, no tiene fotos de cómo estaba el cultivo antes, no sabe si su campo entra en la emergencia ni si su seguro lo cubre. La pregunta del usuario: qué soluciones concretas le puede dar Agro Fields.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Saber qué hacer después del daño | Guía web "Te cayó piedra: qué hacer" (agrofields.web.app/granizo.html): plazos, trámites y teléfonos por provincia; sirve también para viento, helada, inundación y sequía | Anexar la guía a la app (en el menú o donde convenga) | ✅ web publicada el 10/12; app a confirmar (AF-183) |
+| Probar cómo estaba el cultivo antes | — | "Fotos del cultivo sano" antes de la tormenta, con fecha y lugar | A confirmar (AF-183) |
+| Probar el daño | — | Ayuda para sacar la foto del daño: la piedra junto a una moneda, la planta de cerca y el lote entero, con fecha y lugar | A confirmar (AF-183) |
+| No confiarse | — | Aviso en la guía: "No cuentes solo con la lucha antigranizo" | A confirmar (AF-183) |
+| Mi seguro del campo | — | Cargar qué está asegurado y desde qué día; avisos para anotarse (por ejemplo, en el Fondo Compensador Agrícola de Mendoza), de las cuotas y del plazo para denunciar | A confirmar (AF-183) |
+| ¿Mi campo entra en la emergencia? | Ubicación del campo (AF-090), alertas oficiales (AF-111), campanita (AF-145) | Comparar la ubicación del campo con el mapa oficial de zonas declaradas, avisar el plazo en la campanita y tener los papeles y las fotos listos | A confirmar (AF-183) |
+| Darse una mano entre productores | — | Idea a evaluar: "quién necesita y quién puede dar una mano" (como en el caso del invernadero) | A evaluar |
+| Registrar el daño y mover animales | Emergencias, plan de emergencia (AF-139) y Emergencia ↔ Traslado (AF-131) | — | ✅ ya anotado |
+
+**Criterio:** Agro Fields no es el Gobierno ni hace el trámite por el productor: le muestra los pasos y los plazos con su fuente, y le ayuda a tener las fotos y los papeles listos. Los plazos cambian y se confirman en cada provincia. La app no reemplaza a la aseguradora ni decide si un daño se paga. Ligado a los casos 25.17 y 25.43 (El Niño). Etapas a confirmar con el usuario; por ahora no se toca la app.
