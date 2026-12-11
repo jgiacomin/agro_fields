@@ -1122,6 +1122,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: daños por granizo, viento y temporales (San Rafael y Lavalle en Mendoza, Olivares de San Nicolás y Traslasierra en Córdoba, Laguna Naineck en Formosa), sección 25.48. Matriz AF-183 "Me dañó el clima": guía web "Te cayó piedra: qué hacer" ya publicada; fotos del cultivo sano, ayuda para la foto del daño, "Mi seguro del campo" y "¿Mi campo entra en la emergencia?". Etapas aprobadas el 11/12/2026: antes del ~15/12 en la guía web el aviso sobre la lucha antigranizo y el consejo para la foto del daño; 🔴 enero la guía dentro de la app; 🟡 febrero fotos del cultivo sano; 🟢 marzo "Mi seguro del campo" (propio de Agro Fields, sin depender de NEXORA) y "¿Mi campo entra en la emergencia?"; 🟢 después, a evaluar, "quién necesita y quién puede dar una mano".
 - Decisión: versión mínima de apicultura, tambo, cerdos y ovejas/cabras para 🟡 enero, sobre el mismo núcleo productivo que aves y peces (AF-110), sin esperar a tener un Fundador de cada actividad; si en la prueba cerrada aparece uno, se adelanta su actividad. Matriz AF-184.
 - Caso de referencia: alfalfa de exportación (Córdoba, publicación de Infocampo sobre una inversión de US$ 60 millones para procesar y exportar alfalfa), sección 25.49. Sin AF nuevo: amplía AF-134 con los cortes de la pastura y la venta a procesadora o exportadora (🟢 marzo), ligado a AF-173.
+- Caso de referencia: cebolla de Río Negro con la mirada en Brasil, sección 25.50. Sin AF nuevo: suma ejemplos al AF-140 (precio de referencia y aviso de temporada de venta, 🟢 marzo) y al AF-173 (exportar a Brasil).
 
 ---
 
@@ -1954,3 +1955,20 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Alfalfa para los propios animales | Stock e insumos (AF-100), alimentación (AF-103) | — | 🟢 marzo (ya anotado) |
 
 **Criterio:** sin módulo nuevo: la alfalfa entra como cultivo perenne con cortes. Agro Fields no compra ni vende alfalfa ni certifica su calidad: ayuda a registrar la producción y a tener los datos listos para la procesadora o el exportador. Las plantas procesadoras y exportadoras son posibles socios.
+
+### 25.50. Cebolla de Río Negro con la mirada en Brasil (publicación que pasó el usuario, diciembre de 2026)
+
+**Fuente:** publicación que pasó el usuario (11/12/2026); medio a confirmar. Datos del texto: Río Negro sembró unas 8.200 hectáreas de cebolla en la campaña 2026/27, un 10 % más que la anterior; hubo demoras por las lluvias y por la mosca de la semilla, pero los cultivos están en buenas condiciones; Brasil recibe más del 95 % de las exportaciones de la región; las lluvias de El Niño en el sur de Brasil podrían bajar su cosecha y abrir oportunidades; el pico de exportación se espera entre abril y mediados de mayo. Cifras a confirmar con la fuente antes de usarlas en la web. **Estado:** caso de referencia aprobado y anotado el 11/12/2026; no es especificación técnica.
+
+**Síntesis:** la nota dice que el acompañamiento técnico y la información sobre los lotes y el mercado ayudan al productor a planificar la campaña y a aprovechar las oportunidades de venta. Es justo lo que busca Agro Fields.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Cargar el cultivo de cebolla | Cultivo en Agricultura | — | ✅ ya se puede |
+| Plagas (mosca de la semilla) | Monitoreo (AF-098) | — | ✅ ya se puede |
+| Lluvias de El Niño | Preparación para El Niño (AF-179) | — | 🟡 enero (ya anotado) |
+| Precio de la cebolla | Precio de referencia manual (AF-140) | Sumar la cebolla y otras hortalizas de exportación como ejemplo, con fuente y fecha | 🟢 marzo (AF-140) |
+| Preparar la venta antes del pico | — | Aviso de temporada de venta (por ejemplo, "se acerca el pico de exportación: abril a mediados de mayo") | 🟢 marzo (AF-140) |
+| Exportar a Brasil | Listo para exportar (AF-173) | Sumar Brasil y la cebolla como ejemplo, con los papeles que pide cada destino | 🟢 marzo (AF-173) |
+
+**Criterio:** sin módulo nuevo. Agro Fields no compra ni vende cebolla ni fija precios: muestra el precio de referencia con fuente y fecha, y ayuda a tener los datos y los papeles listos para vender o exportar.
