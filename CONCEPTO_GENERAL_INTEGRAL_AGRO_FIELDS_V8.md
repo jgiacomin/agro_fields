@@ -1123,6 +1123,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Decisión: versión mínima de apicultura, tambo, cerdos y ovejas/cabras para 🟡 enero, sobre el mismo núcleo productivo que aves y peces (AF-110), sin esperar a tener un Fundador de cada actividad; si en la prueba cerrada aparece uno, se adelanta su actividad. Matriz AF-184.
 - Caso de referencia: alfalfa de exportación (Córdoba, publicación de Infocampo sobre una inversión de US$ 60 millones para procesar y exportar alfalfa), sección 25.49. Sin AF nuevo: amplía AF-134 con los cortes de la pastura y la venta a procesadora o exportadora (🟢 marzo), ligado a AF-173.
 - Caso de referencia: cebolla de Río Negro con la mirada en Brasil, sección 25.50. Sin AF nuevo: suma ejemplos al AF-140 (precio de referencia y aviso de temporada de venta, 🟢 marzo) y al AF-173 (exportar a Brasil).
+- Caso de referencia: China marca el ritmo del mercado mundial de carne vacuna de cara a 2027, sección 25.51. Sin AF nuevo y sin cambios en el cronograma: refuerza AF-140, AF-152 y AF-118; sirve también como publicación de caso real para la visibilidad de la app.
 
 ---
 
@@ -1849,6 +1850,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 **Fuente:** nota de Infobae que pasó el usuario (08/12/2026), con una columna del Banco Mundial sobre El Niño. **Estado:** caso de referencia aprobado el 08/12/2026 y anotado el 09/12/2026; no es especificación técnica. Sigue al caso 25.17 (El Niño muy fuerte 2026-2027).
 
+**Actualización 14/12/2026 (aprobada el 11/12/2026):** segunda fuente, nota de BBC Mundo del 11/12/2026 que pasó el usuario. Dice que sería el El Niño más fuerte en décadas, con el pico previsto en enero y que podría durar hasta mediados de 2027. Con el aire más caliente, donde llueve más las lluvias son más fuertes y donde hay sequía el suelo se seca más; en Centroamérica ya murió ganado por la sequía y preocupa el precio mundial de los alimentos. Datos a confirmar con la fuente antes de usarlos en la web.
+
 **Síntesis:** El Niño trae más lluvias en buena parte de la región y el mensaje central es prepararse antes, no reaccionar después. El pico previsto coincide con el lanzamiento de Agro Fields y los primeros Fundadores.
 
 | Aprendizaje del caso | Ya existe | Falta | Etapa |
@@ -1858,6 +1861,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Medir la lluvia del campo | Registro de lluvia (AF-160) | Juntar la lluvia anotada con el aviso de temporada | 🟡 enero-febrero |
 | Cuidar el grano guardado | Granos guardados (AF-132) | Aviso para revisar silobolsas en zonas bajas | 🟡 febrero |
 | Mover animales y registrar daños | Emergencia ↔ Traslado (AF-131) | — | ✅ ya anotado |
+| Fechas de la temporada (BBC, 14/12) | — | Poner en el aviso de temporada el pico en enero y la duración hasta mediados de 2027 | 🟡 enero (AF-179) |
+| Lluvias fuertes e inundaciones (BBC, 14/12) | Registro de lluvia (AF-160), Me dañó el clima (AF-183) | Sumar lluvias fuertes e inundaciones a la lista "Preparate antes" | 🟡 enero (AF-179) |
 
 **Criterio:** Agro Fields no pronostica ni reemplaza a los servicios meteorológicos: muestra las alertas oficiales con su fuente y ayuda a prepararse y a registrar. Etapas tentativas, a confirmar con el usuario.
 
@@ -1972,3 +1977,47 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Exportar a Brasil | Listo para exportar (AF-173) | Sumar Brasil y la cebolla como ejemplo, con los papeles que pide cada destino | 🟢 marzo (AF-173) |
 
 **Criterio:** sin módulo nuevo. Agro Fields no compra ni vende cebolla ni fija precios: muestra el precio de referencia con fuente y fecha, y ayuda a tener los datos y los papeles listos para vender o exportar.
+
+### 25.51. China marca el ritmo del mercado mundial de carne vacuna de cara a 2027 (Canal Rural Noticias, análisis de Rafael Tardáguila de Fax Carne, diciembre de 2026)
+
+**Fuente:** publicación de Canal Rural Noticias (elrural.com) que pasó el usuario (11/12/2026), con el análisis de Rafael Tardáguila, de Fax Carne. Datos del texto: Brasil y Australia embarcaron más de 150.000 toneladas a China en noviembre; Brasil podría cerrar diciembre con hasta el 30 % de su cuota de 2027 comprometida; los dos podrían completar sus contingentes en el primer semestre; el precio mayorista de la carne vacuna en China subió más del 40 % en alrededor de un año y medio; la competencia podría presionar a la baja los precios internacionales. Cifras a confirmar con la fuente antes de usarlas en la web. **Estado:** caso de referencia aprobado y anotado el 11/12/2026; no es especificación técnica.
+
+**Síntesis:** China fija el ritmo del mercado de la carne con cupos de importación; si los grandes exportadores los llenan rápido, el precio internacional puede bajar durante el año, y eso llega al precio de la hacienda del productor. Es información para decidir cuándo vender y a qué precio.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Precio de la hacienda con fuente y fecha | Precio de referencia (AF-140), calculadoras (AF-152) | — | 🟢 marzo (ya anotado) |
+| Carne para China | Terminado a grano (25.9, AF-119), Paquete de origen (AF-118) | — | Ya anotado |
+| Mercado mundial y cupos | Casos 25.6 (mercado mundial de carne) y 25.23 (cupo europeo) | — | Ya anotado |
+| Atraer productores con casos reales | Página web (AF-156) | Publicación corta "¿Qué pasa con la carne en China y cómo te afecta?", con la fuente | Cuando haya lugar (difusión, no código) |
+
+**Criterio:** sin AF nuevo y sin cambios en el cronograma a marzo 2027. Agro Fields informa con fuente y fecha; no pronostica precios ni recomienda vender o comprar.
+
+### 25.52. Economía circular: lo que me sobra le sirve a otro (INTA y una cooperativa de pesca artesanal, diciembre de 2026)
+
+**Fuente:** nota que pasó el usuario (12/12/2026): el INTA y una cooperativa de pesca artesanal de Buenos Aires trabajan para transformar los residuos del pescado (vísceras, espinas y recortes) en bioinsumos para el campo. El primer resultado es un ensilado rico en nitrógeno, fósforo, calcio y potasio, parecido a otros abonos orgánicos, que todavía hay que estabilizar antes de aplicarlo al suelo; se evalúan el compostaje y la cría de larvas de mosca soldado negra (proteína para alimento animal y biofertilizante). **Estado:** caso de referencia aprobado el 12/12/2026 y anotado el 14/12/2026; no es especificación técnica. Se anota como 25.52 porque los números 25.49 a 25.51 ya se habían usado el 11/12/2026.
+
+**Síntesis:** lo que a uno le sobra (residuos de pescado, estiércol de vaca, de feedlot y de tambo, cama de pollo, rastrojo) a otro le sirve como abono o alimento. El usuario pidió sumar el estiércol y los otros abonos, que son lo que más tienen los productores.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Anotar el abono orgánico por lote | Suelos del campo (AF-170), Monitoreo | Registrar en cada lote o potrero qué abono orgánico se aplicó, cuánto y en qué fecha | 🟢 después del lanzamiento (AF-185) |
+| Residuos de pescado | Acuicultura / trucha (AF-174) | Sumar los residuos de pescado como algo que se puede ofrecer | 🟢 después del lanzamiento (AF-185) |
+| Estiércol de vaca, feedlot y tambo; cama de pollo | Feedlot (AF-177), alimentación (AF-140) | Sumarlos como ejemplos de lo que sobra | 🟢 después del lanzamiento (AF-185) |
+| "Me sobra / necesito" | Mercado (AF-038) | Publicación simple "me sobra" o "necesito" para que otro productor de la zona lo pida | 🟢 después del lanzamiento (AF-185) |
+
+**Criterio:** Agro Fields no vende abonos ni certifica su calidad o su uso seguro; ayuda a registrar lo que se aplica y a conectar al que le sobra con el que lo necesita. Los abonos sin estabilizar los indica un técnico. Ligado a AF-174, AF-170 y AF-140.
+
+### 25.53. Recría con suplemento (nota de Valor Agro, NutriMarg e INTA Corrientes, diciembre de 2026)
+
+**Fuente:** nota de Valor Agro que pasó el usuario (13/12/2026), con Sebastián Vittone, consultor técnico comercial de NutriMarg, sobre experiencias junto al INTA Corrientes. Datos del texto: con suplemento de autoconsumo sobre pasturas, la ganancia diaria de peso en la recría pasa de 500-600 gramos a 800-900 gramos por animal; conversión cercana a 4 a 1; costo de suplementación de $1.600 a $2.100 por kilo producido, contra un valor de la invernada de $4.500 a $5.000 por kilo. Cifras a confirmar con la fuente antes de usarlas en la web. **Estado:** caso de referencia aprobado el 13/12/2026 y anotado el 14/12/2026; no es especificación técnica.
+
+**Síntesis:** si producir un kilo de más cuesta mucho menos de lo que vale ese kilo, conviene invertir en comida. El productor necesita ver esa cuenta con sus propios números.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Kilos ganados por día | Pesajes del rodeo | Con dos pesadas del mismo lote, calcular cuánto engordó cada animal por día | 🟡 (AF-186) |
+| Costo del kilo producido | Gastos, costo de alimentación (AF-140) | El productor anota lo que gastó en suplemento y la app lo divide por los kilos ganados | 🟡 (AF-186, amplía AF-140) |
+| Semáforo "¿me conviene?" | Precio de referencia (AF-140), Resultado del rodeo (AF-127) | Comparar el costo del kilo producido con el precio de la invernada: verde, amarillo o rojo | 🟢 marzo, junto con "Resultado del rodeo" (AF-186) |
+
+**Criterio:** Agro Fields muestra la cuenta con los números del productor; no recomienda qué suplemento comprar ni reemplaza al nutricionista o al asesor. Ligado a AF-140, al caso 25.30 (costo del ternero) y al AF-177 (feedlot). No cambia el plan de diciembre.
