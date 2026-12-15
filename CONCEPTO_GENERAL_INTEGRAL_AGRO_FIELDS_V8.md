@@ -2021,3 +2021,31 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Semáforo "¿me conviene?" | Precio de referencia (AF-140), Resultado del rodeo (AF-127) | Comparar el costo del kilo producido con el precio de la invernada: verde, amarillo o rojo | 🟢 marzo, junto con "Resultado del rodeo" (AF-186) |
 
 **Criterio:** Agro Fields muestra la cuenta con los números del productor; no recomienda qué suplemento comprar ni reemplaza al nutricionista o al asesor. Ligado a AF-140, al caso 25.30 (costo del ternero) y al AF-177 (feedlot). No cambia el plan de diciembre.
+
+### 25.54. Botón "Denunciar este aviso" en el Mercado (al preparar la ficha de Google Play, diciembre de 2026)
+
+**Fuente:** cuestionario de clasificación de contenido de Google Play (14/12/2026). Google preguntó si la app permite bloquear o denunciar usuarios o contenido; hoy la respuesta es "No". **Estado:** aprobado por el usuario el 14/12/2026; no es especificación técnica.
+
+**Síntesis:** si alguien publica un campo falso o un aviso engañoso, la gente necesita una forma simple de avisar. Va de la mano con "operaciones seguras" (AF-141).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Avisar de un aviso sospechoso | Mercado (AF-038), aprobación de avisos por el admin | Botón "Denunciar este aviso" con motivo corto (campo falso, precio engañoso, otro) que llega al admin | 🟡 enero (AF-187) |
+| Responder la denuncia | Panel de admin | El admin revisa y puede pausar el aviso; quien denunció recibe un aviso de que se revisó | 🟡 enero (AF-187) |
+| Google Play | Clasificación de contenido (respondido "No" el 14/12/2026) | Cuando exista el botón, volver a la consola y cambiar la respuesta a "Sí" | Al terminar AF-187 |
+
+**Criterio:** Agro Fields no juzga ni acusa: recibe el aviso, revisa y, si corresponde, pausa la publicación. Quien denuncia no queda expuesto.
+
+### 25.55. Lo que apareció al preparar Google Play (14/12/2026)
+
+**Fuente:** carga del campo de prueba con la cuenta de revisión de Google y capturas para la ficha de Play Store (14/12/2026). **Estado:** hallazgos anotados el 14/12/2026; se corrigen en la próxima rama de pantallas, después de las pruebas del APK de gap-off-02.
+
+| Hallazgo | Qué pasó | Qué hacer | Etapa |
+|---|---|---|---|
+| Palabra cortada | En la ficha del campo, en celulares angostos el cuadro verde dice "Producció" y la "n" pasa sola abajo | Que el título achique la letra o pase la palabra entera, nunca cortada al medio; revisar los 4 cuadros | 🔴 antes de producción |
+| "Expediente" | Abajo de la ficha dice "Más datos del expediente (suelo, economía, historial...)"; en la web se decidió no usar "expediente" | A decidir con el usuario: cambiar a "Más datos del campo" | 🔴 antes de producción |
+| Rodeo y animales | Al cargar animales, el usuario creó rodeos con nombre "40 vaquillonas" y "60 novillos" con 0 cabezas; los animales se cargan adentro del rodeo con "Registrar evento → Entrada" | Hacer más claro el paso: al crear el rodeo, preguntar enseguida cuántos animales tiene y en qué potrero | 🟡 enero |
+| Lluvia | La lluvia (AF-160) todavía no está en la app; se sacó de la descripción de Google Play | Programar AF-160 y volver a sumarla a la descripción | 🟡 enero (AF-160) |
+| Conexiones sin cifrar | `usesCleartextTraffic` estaba en "true" | Cambiado a "false" en AndroidManifest.xml el 14/12/2026 (todas las conexiones son https); probar mapa y búsqueda de pueblos en el APK | ✅ escrito, falta probar y commit |
+
+**Criterio:** lo que se declara en Google Play tiene que ser cierto en la app. Si algo no está, no se promete.
