@@ -8,25 +8,30 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// En 2027 no se cobra ni se corta nada: los límites solo se informan.
 enum TipoPlan { esencial, proProductor, proBroker, business, businessInmobiliaria }
 
-/// Grupo de los Fundadores (100 de cada uno).
+/// Grupo de los Fundadores (10 en total, decidido 16/12/2026).
 enum GrupoFundador { gestion, inmobiliaria }
 
 class PlanUsuario {
   static const String coleccion = 'planes_usuarios';
 
-  /// Meses de Pro gratis para los Fundadores.
-  static const int mesesFundador = 12;
+  /// Meses de Pro gratis para los Fundadores (5 años, decidido 16/12/2026).
+  static const int mesesFundador = 60;
 
-  /// Descuento para siempre del Fundador que pasa a pagar.
-  static const double descuentoFundador = 0.40;
+  /// Meses de Pro gratis de prueba para cualquiera.
+  static const int mesesPrueba = 1;
 
-  /// Precio de referencia en dólares por mes (decidido 16/11/2026).
+  /// Descuento de lanzamiento (16/12/2026): 30% menos para los primeros
+  /// 100 que paguen, mientras sigan suscriptos. También para el Fundador
+  /// que pasa a pagar al terminar sus 5 años.
+  static const double descuentoFundador = 0.30;
+
+  /// Precio de referencia en dólares por mes (decidido 16/12/2026).
   static const Map<TipoPlan, int> precioUsd = {
     TipoPlan.esencial: 0,
-    TipoPlan.proProductor: 19,
-    TipoPlan.proBroker: 39,
-    TipoPlan.business: 79,
-    TipoPlan.businessInmobiliaria: 89,
+    TipoPlan.proProductor: 15,
+    TipoPlan.proBroker: 29,
+    TipoPlan.business: 59,
+    TipoPlan.businessInmobiliaria: 79,
   };
 
   /// Límites (null = sin límite). En 2027 solo se informan.
@@ -90,9 +95,9 @@ class PlanUsuario {
     return (base * (1 - descuentoFundador)).round();
   }
 
-  /// Fin del período Fundador a partir del alta (12 meses).
+  /// Fin del período Fundador a partir del alta (5 años).
   static DateTime finFundador(DateTime inicio) =>
-      DateTime(inicio.year + 1, inicio.month, inicio.day);
+      DateTime(inicio.year + 5, inicio.month, inicio.day);
 
   Map<String, dynamic> toMap() => {
         'usuarioId': usuarioId,

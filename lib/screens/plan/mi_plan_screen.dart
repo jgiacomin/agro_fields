@@ -129,10 +129,21 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
           const SizedBox(height: 16),
           EstadoVacio(
             icono: Icons.workspace_premium,
-            texto: 'Gracias por ser Fundador. Cuando termine el período '
-                'gratis podés seguir en Esencial sin pagar, o quedarte en '
-                '${nombrePlan(p.plan)} por US\$ $fundadorPrecio por mes '
-                '(40% de descuento para siempre). No se cobra nada sin avisarte.',
+            texto: 'Gracias por ser Fundador. Tenés 5 años gratis, mientras '
+                'uses la app y nos cuentes qué mejorar. Es personal: no se '
+                'puede pasar a otro. Cuando terminen podés seguir en Esencial '
+                'sin pagar, o quedarte en ${nombrePlan(p.plan)} por '
+                'US\$ $fundadorPrecio por mes (30% menos, el precio de '
+                'lanzamiento). No se cobra nada sin avisarte.',
+          ),
+        ],
+        if (!p.esFundador && efectivo == TipoPlan.esencial) ...[
+          const SizedBox(height: 16),
+          const EstadoVacio(
+            icono: Icons.workspace_premium,
+            texto: 'Esencial es gratis para siempre. Si querés más, podés '
+                'probar Pro gratis durante 1 mes. Los primeros 100 que se '
+                'pasen a Pro pagan 30% menos mientras sigan suscriptos.',
           ),
         ],
         const SizedBox(height: 16),
