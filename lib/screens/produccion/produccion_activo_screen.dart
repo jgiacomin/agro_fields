@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../models/activos/evento_productivo_model.dart';
@@ -191,6 +192,18 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     final verAnimales = widget.actividad != 'agricultura';
     final verCultivos =
         widget.actividad == null || widget.actividad == 'agricultura';
+    // 15/12/2026: en Agricultura se muestran y se suman solo los lotes
+    // (y los invernaderos). Antes sumaba también los potreros de ganadería.
+    final esAgricultura = widget.actividad == 'agricultura';
+    final lugaresVisibles = esAgricultura
+        ? unidades
+            .where((u) =>
+                u.tipo == TipoUnidadProductiva.lote ||
+                u.tipo == TipoUnidadProductiva.invernadero)
+            .toList()
+        : unidades;
+    final haVisibles =
+        lugaresVisibles.fold<double>(0, (s, u) => s + (u.superficieHa ?? 0));
 
     return Scaffold(
       appBar: BarraCampo(
@@ -240,9 +253,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                           EstiloProduccion.verde,
                         ),
                         (
-                          numeroAgro(unidades.fold<double>(
-                              0, (s, u) => s + (u.superficieHa ?? 0))),
-                          'ha en lotes',
+                          numeroAgro(haVisibles),
+                          esAgricultura ? 'ha en lotes' : 'ha cargadas',
                           Icons.crop_square,
                           AgroTema.azul,
                         ),
@@ -279,22 +291,28 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                       ...cultivos.map(_tarjetaCultivo),
                       const SizedBox(height: 24),
                       ],
-                      const TituloSeccion('Lotes, potreros y corrales', icono: Icons.crop_square),
-                      if (unidades.isEmpty)
+                      TituloSeccion(
+                          esAgricultura ? 'Lotes' : 'Lotes, potreros y corrales',
+                          icono: Icons.crop_square),
+                      if (lugaresVisibles.isEmpty)
                         EstadoVacio(
                           icono: Icons.crop_square,
-                          texto: 'Empezá por acá: tocá '
-                              '${widget.enfoque == EnfoqueProduccion.lugares ? '"+ Lote o potrero"' : '"+ Cargar" → Lugar'}'
-                              ' y cargá tus potreros, lotes, corrales, '
-                              'galpones o estanques.',
+                          texto: esAgricultura
+                              ? 'Todavía no hay lotes cargados. Tocá '
+                                  '${widget.enfoque == EnfoqueProduccion.lugares ? '"+ Lote o potrero"' : '"+ Cargar" → Lugar'}'
+                                  ' y elegí "Lote".'
+                              : 'Empezá por acá: tocá '
+                                  '${widget.enfoque == EnfoqueProduccion.lugares ? '"+ Lote o potrero"' : '"+ Cargar" → Lugar'}'
+                                  ' y cargá tus potreros, lotes, corrales, '
+                                  'galpones o estanques.',
                         )
                       else
                         TarjetaBlanca(
                           child: Column(
                             children: [
-                              for (var i = 0; i < unidades.length; i++)
-                                _filaUnidad(unidades[i],
-                                    ultima: i == unidades.length - 1),
+                              for (var i = 0; i < lugaresVisibles.length; i++)
+                                _filaUnidad(lugaresVisibles[i],
+                                    ultima: i == lugaresVisibles.length - 1),
                             ],
                           ),
                         ),
@@ -865,9 +883,10 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       return;
     }
     try {
-      await _servicio.actualizarDatosUnidad(u.unidadId,
+      final resultado = await _servicio.actualizarDatosUnidad(u.unidadId,
           superficieHa: nuevaHa, receptividadEvHa: nuevaRec);
-      mensajero.showSnackBar(const SnackBar(content: Text('Guardado.')));
+      if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
       await cargar();
     } catch (e) {
       mensajero.showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
