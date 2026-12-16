@@ -17,7 +17,7 @@
    COLOUR and TYPE: terracota de la marca, pizarra para el texto, verde solo para lo que crece; Archivo + Source Sans 3.
    LAYOUT: menú fijo, portada a pleno ancho, bandas de color que alternan, pie oscuro. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#fffaf3,#161b20);--ink:light-dark(#2f3b46,#eef1f3);--soft:light-dark(#5e6a74,#a9b4bc);
+  --bg:light-dark(#fffaf3,#161b20);--ink:light-dark(#2f3b46,#eef1f3);--soft:light-dark(#4a5560,#b8c2c9);
   --terra:#d96a2b;--terra2:#c2541f;--pale:light-dark(#fbe4d3,#3a2a20);--card:light-dark(#ffffff,#1f262d);
   --line:light-dark(#ecdcc6,#2f3943);--verde:light-dark(#2e6b4f,#7fc3a0);--night:#1d252c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -62,7 +62,7 @@ header{position:sticky;top:0;z-index:10;color:var(--ink);background:color-mix(in
 .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--terra)}
 .ico svg{width:22px;height:22px}
 .puntos b{display:block;font-family:Archivo;font-size:17px}
-.puntos span{color:var(--soft);font-size:15px}
+.puntos span{color:var(--soft);font-size:17px}
 /* para quién */
 .quien{background:var(--pale)}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
@@ -76,7 +76,7 @@ header{position:sticky;top:0;z-index:10;color:var(--ink);background:color-mix(in
 .frase-sec{margin-top:36px;text-align:center;font:800 clamp(20px,2.4vw,26px)/1.3 Archivo,sans-serif;color:var(--terra2);text-wrap:balance}
 .cita-sola{margin:20px auto 0;max-width:640px;text-align:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .cita-sola footer{color:var(--terra2)}
-.nota-sec{margin-top:18px;text-align:center;font-size:14px;color:var(--soft)}
+.nota-sec{margin-top:18px;text-align:center;font-size:16px;color:var(--soft)}
 /* cómo funciona */
 .pasos{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:p}
 .pasos li{counter-increment:p;border-top:4px solid var(--terra);padding-top:16px}
@@ -168,7 +168,7 @@ dialog.ficha::backdrop{background:#1d252cc7}
 .pasos2 li{counter-increment:q;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .pasos2 li::before{content:counter(q);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--terra);color:#fff;font:800 20px Archivo}
 .pasos2 b{display:block;font-family:Archivo;font-size:17px}
-.pasos2 span{color:var(--soft);font-size:15px}
+.pasos2 span{color:var(--soft);font-size:17px}
 /* principios */
 .principios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
 .principio{padding:22px;border-left:4px solid var(--verde);background:var(--card);border-radius:0 16px 16px 0}
@@ -178,11 +178,28 @@ dialog.ficha::backdrop{background:#1d252cc7}
 .citas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
 blockquote{margin:0;padding:24px;border-radius:18px;background:#ffffff10;border:1px solid #ffffff26}
 blockquote p{font:700 23px/1.25 Archivo,sans-serif;font-style:italic}
-blockquote footer{margin-top:12px;color:#ffcfa8;font-size:15px}
+blockquote footer{margin-top:12px;color:#ffcfa8;font-size:16px}
 /* fundadores */
 .fundador{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--card);border:2px solid var(--terra);border-radius:24px;padding:clamp(24px,4vw,48px)}
 .fundador p{color:var(--soft);margin-top:12px}
 .mail{margin-top:10px;font-size:15px;color:var(--soft)}
+/* Google Play, capturas y planes (16/12/2026) */
+.btn-play{background:#1d252c;color:#fff;border:1px solid #ffffff55}.btn-play:hover{background:#000}
+.btn-play svg{width:20px;height:20px}
+.celus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px;max-width:900px;margin-inline:auto}
+.celus figure{margin:0;text-align:center}
+.celu{position:relative;aspect-ratio:9/19;border:10px solid var(--night);border-radius:34px;background:var(--pale);overflow:hidden;display:grid;place-items:center;box-shadow:0 18px 40px #0002}
+.celu span{padding:16px;color:var(--soft);font-size:15px}
+.celu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.celus figcaption{margin-top:12px;font:700 18px Archivo,sans-serif}
+.planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.plan.destacado{border:2px solid var(--terra)}
+.plan .precio{font:800 26px Archivo,sans-serif;color:var(--terra2)}
+.plan ul{margin:4px 0 0;padding-left:20px;color:var(--soft)}
+.plan .chica{font-size:16px;color:var(--soft)}
+@media(max-width:900px){.planes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.celus{grid-template-columns:minmax(0,1fr);max-width:280px}}
 /* pie */
 footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
 .pie .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
@@ -225,6 +242,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#mercado">Mercado</a>
       <a href="#campos">Campos</a>
+      <a href="#planes">Planes</a>
       <a class="manual" href="#" hidden>Manual</a>
       <a href="#contacto">Contacto</a>
     </div>
@@ -237,8 +255,10 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
     <div class="wrap">
       <div>
         <h1>El campo también tiene futuro</h1>
-        <p class="lema">Conectar con confianza. Crecer con datos. Resolver con inteligencia. Simplificar la burocracia.</p>
+        <p class="lema">Anotá tus animales, cultivos, gastos y papeles desde el celular, aunque no tengas señal. Gratis para empezar.</p>
         <div class="acciones">
+          <!-- Cuando la app esté publicada: cambiar el texto por "Bajala gratis en Google Play" y el href por el link de Play Store. -->
+          <a class="btn btn-play" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>Muy pronto en Google Play</a>
           <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
           <a class="btn btn-ghost" href="#contacto">Sumate como Fundador</a>
         </div>
@@ -309,6 +329,18 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
         <li><b>Seguís los primeros pasos</b><span>Mapa, documentos, suelo, lotes y animales o cultivos.</span></li>
         <li><b>Sumás a tu gente</b><span>Encargados y profesionales, cada uno con lo suyo.</span></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="band seguir" id="asi-se-ve">
+    <div class="wrap">
+      <h2>Así se ve en el celular</h2>
+      <!-- Poner las capturas reales en web_publica/img con estos nombres. Mientras no estén, se ve el marco con el texto. -->
+      <div class="celus">
+        <figure><div class="celu"><span>Captura de Mis campos</span><img src="img/captura_mis_campos.png" alt="Pantalla Mis campos de Agro Fields" onerror="this.remove()"></div><figcaption>Tus campos</figcaption></figure>
+        <figure><div class="celu"><span>Captura de Producción</span><img src="img/captura_produccion.png" alt="Pantalla Producción de Agro Fields" onerror="this.remove()"></div><figcaption>Lo que producís</figcaption></figure>
+        <figure><div class="celu"><span>Captura de cargar animales</span><img src="img/captura_cargar_animales.png" alt="Pantalla para cargar animales en Agro Fields" onerror="this.remove()"></div><figcaption>Cargar en pocos pasos</figcaption></figure>
+      </div>
     </div>
   </section>
 
@@ -426,6 +458,32 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
         <blockquote><p>«Todo empezó con alguien trabajando la tierra»</p><footer>No solo contás tu historia, sino la de un pueblo</footer></blockquote>
         <blockquote><p>«Ex fructibus eorum cognoscetis eos»</p><footer>Por sus frutos los conoceréis. Mt 7,20 (Vulgata)</footer></blockquote>
       </div>
+    </div>
+  </section>
+
+  <section class="band" id="planes">
+    <div class="wrap">
+      <h2>Planes</h2>
+      <p class="lema-sec">Empezás gratis y pasás a Pro solo si lo necesitás.</p>
+      <div class="planes">
+        <article class="plan">
+          <h3>Esencial</h3>
+          <p class="precio">Gratis para siempre</p>
+          <ul><li>Campos, producción y cargar sin señal</li><li>Guía de emergencias y alertas</li><li>Hasta 2 personas invitadas</li></ul>
+        </article>
+        <article class="plan destacado">
+          <h3>Pro</h3>
+          <p class="precio">1 mes gratis de prueba</p>
+          <ul><li>Para productores con más actividad o varios campos, y para brokers</li><li>Más campos en el Mercado y más espacio para fotos y archivos</li></ul>
+          <p class="chica">Los primeros 100 que se pasen a Pro pagan 30% menos mientras sigan suscriptos.</p>
+        </article>
+        <article class="plan">
+          <h3>Business</h3>
+          <p class="precio">Para equipos</p>
+          <ul><li>Empresas, cooperativas, consignatarias e inmobiliarias</li><li>Sin límite de campos publicados en el Mercado</li><li>Una persona asignada para ayudarte</li></ul>
+        </article>
+      </div>
+      <div class="acciones" style="margin-top:28px"><a class="btn btn-play" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>Muy pronto en Google Play</a></div>
     </div>
   </section>
 
