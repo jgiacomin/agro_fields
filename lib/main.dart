@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -47,24 +48,37 @@ class AgroApp extends StatelessWidget {
       // ancho máximo, como una tablet. En el celular no cambia nada.
       // Diseño V8 campo (13/11/2026): fondo común con el campo de trigo
       // abajo, suave y desvanecido; las pantallas lo dejan ver.
-      builder: (context, child) => ColoredBox(
-        color: AgroTema.crema,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: anchoMaximoApp),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const _FondoCampo(),
-                // 03/12/2026: ningún botón queda tapado por los 3 botones
-                // del teléfono (Android nuevo dibuja la app hasta abajo).
-                SafeArea(
-                  top: false,
-                  left: false,
-                  right: false,
-                  child: child ?? const SizedBox.shrink(),
-                ),
-              ],
+      // 10/12/2026: los 3 botones de abajo del celular, en oscuro (eran
+      // blancos sobre fondo claro y casi no se veían).
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          systemNavigationBarIconBrightness: Brightness.dark,
+          // Hora y batería oscuras donde arriba hay fondo claro (Inicio e
+          // ingreso). Las pantallas con BarraCampo las siguen poniendo
+          // blancas.
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: ColoredBox(
+          color: AgroTema.crema,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: anchoMaximoApp),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const _FondoCampo(),
+                  // 03/12/2026: ningún botón queda tapado por los 3 botones
+                  // del teléfono (Android nuevo dibuja la app hasta abajo).
+                  SafeArea(
+                    top: false,
+                    left: false,
+                    right: false,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -86,10 +100,10 @@ class _FondoCampo extends StatelessWidget {
       child: SizedBox(
         height: 240,
         width: double.infinity,
-        // 03/12/2026: más suave (antes 0.55) para que se lean los textos
+        // 10/12/2026: más suave todavía (antes 0.25) para que se lean los textos
         // que quedan encima de la foto.
         child: Opacity(
-          opacity: 0.25,
+          opacity: 0.12,
           child: ShaderMask(
             shaderCallback: (r) => const LinearGradient(
               begin: Alignment.topCenter,

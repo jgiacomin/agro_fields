@@ -510,6 +510,21 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     );
   }
 
+  /// 10/12/2026: la cuenta del precio (por hectárea o en total), para darse
+  /// cuenta si se escapó un cero. null = faltan datos.
+  String? _cuentaPrecio(String operacion, _Oferta o) {
+    if (o.consultar) return null;
+    final precio = _leerPrecio(o.precio.text);
+    final ha = _leerPrecio(_superficie.text);
+    if (precio == null || precio <= 0 || ha == null || ha <= 0) return null;
+    final porHa = o.precioPor == 'total';
+    var v = porHa ? precio / ha : precio * ha;
+    if (v >= 100) v = v.roundToDouble();
+    final anio = operacion == 'venta' ? '' : ' por año';
+    return 'Son ${o.moneda} ${OfertaMercado.numero(v)} '
+        '${porHa ? 'por hectárea' : 'en total'}$anio.';
+  }
+
   Widget _tarjetaPrecio(String operacion, _Oferta o) {
     final nombre = OfertaMercado(
             operacion: operacion, precio: null, moneda: '', precioPor: '')
@@ -569,6 +584,20 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
               setState(() => o.precioPor = clave);
             }),
         ],
+      ),
+      AnimatedBuilder(
+        animation: Listenable.merge([o.precio, _superficie]),
+        builder: (_, __) {
+          final cuenta = _cuentaPrecio(operacion, o);
+          if (cuenta == null) return const SizedBox.shrink();
+          return Text(
+            cuenta,
+            style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AgroTema.verde),
+          );
+        },
       ),
       CheckboxListTile(
         value: o.consultar,
@@ -646,7 +675,8 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                         children: [
                           Icon(Icons.add_a_photo_outlined),
                           SizedBox(height: 4),
-                          Text('Agregar foto'),
+                          Text('Agregar foto',
+                              textAlign: TextAlign.center),
                         ],
                       ),
               ),
@@ -805,6 +835,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                       fontWeight: FontWeight.w600,
                       color: AgroTema.pizarra)),
             ),
+            const SizedBox(width: 12),
             _chipChico(
                 'Lo tengo',
                 _documentos[d.clave] == DocumentoMercado.aPedido,
@@ -968,7 +999,10 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                   _chip('Alquilar', _ofertas.containsKey('alquiler'),
                       (si) => _elegir('alquiler', si),
                       icono: Icons.key_outlined),
-                  _chip('Arrendar', _ofertas.containsKey('arrendamiento'),
+                  // 10/12/2026: "Alquilar" y "Arrendar" confundían. Queda solo
+                  // Alquilar; Arrendar se ve si el campo ya lo tenía.
+                  if (_ofertas.containsKey('arrendamiento'))
+                    _chip('Arrendar', _ofertas.containsKey('arrendamiento'),
                       (si) => _elegir('arrendamiento', si),
                       icono: Icons.handshake_outlined),
                 ],

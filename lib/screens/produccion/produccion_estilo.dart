@@ -488,6 +488,10 @@ class EtiquetaCampo extends StatelessWidget {
 InputDecoration decoracionCampo({String? ayuda}) {
   return InputDecoration(
     hintText: ayuda,
+    // 10/12/2026: el ejemplo, más claro y en cursiva, para que no parezca
+    // ya escrito.
+    hintStyle: const TextStyle(
+        color: Color(0xFF857D74), fontStyle: FontStyle.italic),
     filled: true,
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

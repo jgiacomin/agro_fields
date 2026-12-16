@@ -735,85 +735,113 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     ];
   }
 
+  /// 10/12/2026: con una sola actividad (o ninguna) el botón Producción
+  /// entra directo. Adentro se ve todo y se pueden sumar actividades.
+  bool get _produccionDirecta => _actividadesPresentes.length <= 1;
+
+  void _abrirProduccion() => _abrir(ProduccionActivoScreen(
+      activoAgroId: activo.activoId, nombreActivo: activo.nombre));
+
+  /// 10/12/2026: lo que se abre va justo debajo del botón que se tocó.
   Widget _botonesGrandes() {
     final grupos = _grupos();
-    final abierto = grupos.where((g) => g.$1 == _grupoAbierto).toList();
+    // 03/12/2026: en el celular, uno por fila (de a 2 no entraban y se
+    // cortaban las palabras); en la compu, de a 2.
+    final columnas = MediaQuery.sizeOf(context).width > 600 ? 2 : 1;
+    final hijos = <Widget>[];
+    for (var i = 0; i < grupos.length; i += columnas) {
+      final fila = grupos.skip(i).take(columnas).toList();
+      if (i > 0) hijos.add(const SizedBox(height: 10));
+      hijos.add(SizedBox(
+        height: 92,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var c = 0; c < fila.length; c++) ...[
+              if (c > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _botonGrupo(fila[c].$1, fila[c].$2, fila[c].$3),
+              ),
+            ],
+          ],
+        ),
+      ));
+      for (final g in fila) {
+        final esProduccion = g.$1 == 'Producción';
+        if (g.$1 != _grupoAbierto || (esProduccion && _produccionDirecta)) {
+          continue;
+        }
+        hijos.add(const SizedBox(height: 12));
+        if (g.$4.isNotEmpty) hijos.add(_grilla(g.$4));
+        if (esProduccion) hijos.add(_pieActividades());
+        hijos.add(const SizedBox(height: 8));
+      }
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: grupos.length,
-          // 03/12/2026: en el celular, uno por fila (de a 2 no entraban y
-          // se cortaban las palabras); en la compu, de a 2.
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: MediaQuery.sizeOf(context).width > 600 ? 2 : 1,
-            mainAxisExtent: 92,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-          ),
-          itemBuilder: (_, i) {
-            final (nombre, ayuda, icono, _) = grupos[i];
-            final elegido = nombre == _grupoAbierto;
-            return Material(
-              color: elegido ? AgroTema.verde : AgroTema.verdeClaro,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                    color: elegido ? AgroTema.verde : const Color(0xFFC9DDD0)),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => setState(
-                    () => _grupoAbierto = elegido ? null : nombre),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Icon(icono,
-                          size: 34,
-                          color: elegido ? Colors.white : AgroTema.verde),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(nombre,
-                                style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: elegido
-                                        ? Colors.white
-                                        : AgroTema.verde)),
-                            const SizedBox(height: 2),
-                            Text(ayuda,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontSize: 15,
-                                    color: elegido
-                                        ? Colors.white70
-                                        : AgroTema.pizarraSuave)),
-                          ],
-                        ),
-                      ),
-                      Icon(elegido ? Icons.expand_less : Icons.expand_more,
-                          color: elegido ? Colors.white : AgroTema.verde),
-                    ],
-                  ),
+      children: hijos,
+    );
+  }
+
+  Widget _botonGrupo(String nombre, String ayuda, IconData icono) {
+    final directo = nombre == 'Producción' && _produccionDirecta;
+    final elegido = !directo && nombre == _grupoAbierto;
+    return Material(
+      color: elegido ? AgroTema.verde : AgroTema.verdeClaro,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+            color: elegido ? AgroTema.verde : const Color(0xFFC9DDD0)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: directo
+            ? _abrirProduccion
+            : () => setState(
+                () => _grupoAbierto = elegido ? null : nombre),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(icono,
+                  size: 34,
+                  color: elegido ? Colors.white : AgroTema.verde),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(nombre,
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: elegido
+                                ? Colors.white
+                                : AgroTema.verde)),
+                    const SizedBox(height: 2),
+                    Text(ayuda,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 15,
+                            color: elegido
+                                ? Colors.white70
+                                : AgroTema.pizarraSuave)),
+                  ],
                 ),
               ),
-            );
-          },
+              Icon(
+                  directo
+                      ? Icons.chevron_right
+                      : elegido
+                          ? Icons.expand_less
+                          : Icons.expand_more,
+                  color: elegido ? Colors.white : AgroTema.verde),
+            ],
+          ),
         ),
-        if (abierto.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          if (abierto.first.$4.isNotEmpty) _grilla(abierto.first.$4),
-          if (abierto.first.$1 == 'Producción') _pieActividades(),
-        ],
-      ],
+      ),
     );
   }
 
@@ -1216,7 +1244,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
           const SizedBox(height: 8),
           const Text(
             'Próximamente: Apicultura · Frutales',
-            style: TextStyle(fontSize: 13, color: AgroTema.pizarraSuave),
+            style: TextStyle(fontSize: 15, color: AgroTema.pizarra),
           ),
         ],
       ),

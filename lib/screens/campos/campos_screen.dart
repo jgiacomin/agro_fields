@@ -23,11 +23,15 @@ class CamposScreen extends StatefulWidget {
   State<CamposScreen> createState() => _CamposScreenState();
 }
 
+/// 10/12/2026: en los filtros, arrendamiento cuenta como alquiler.
+String _tipo(String operacion) =>
+    operacion == 'arrendamiento' ? 'alquiler' : operacion;
+
 class _CamposScreenState extends State<CamposScreen> {
   final ActivoAgroServiceV2 _service = ActivoAgroServiceV2();
   late Future<List<ActivoPublico>> _campos;
 
-  /// null = Todos; si no, 'venta' | 'alquiler' | 'arrendamiento'.
+  /// null = Todos; si no, 'venta' | 'alquiler' (incluye arrendamiento).
   String? _filtro;
 
   /// AF-169 (02/12/2026): mostrar solo campos escriturados.
@@ -63,7 +67,14 @@ class _CamposScreenState extends State<CamposScreen> {
       setState(() {
         _intereses = intereses;
         _novedades = NovedadesMercadoService.calcular(publicados,
-            uid: _uid, desde: visto, intereses: intereses);
+            uid: _uid, desde: visto, intereses: {
+          ...intereses,
+          // Quien busca alquiler también se entera de los arrendamientos.
+          if (intereses.map(_tipo).contains('alquiler')) ...[
+            'alquiler',
+            'arrendamiento',
+          ],
+        });
       });
     } catch (_) {
       // Sin señal: la campanita queda sin número.
@@ -140,7 +151,7 @@ class _CamposScreenState extends State<CamposScreen> {
           final porOperacion = _filtro == null
               ? todos
               : todos
-                  .where((c) => c.ofertas.any((o) => o.operacion == _filtro))
+                  .where((c) => c.ofertas.any((o) => _tipo(o.operacion) == _filtro))
                   .toList();
           // AF-169: "Solo escriturados".
           final filtrados = _soloEscriturados
@@ -190,7 +201,6 @@ class _CamposScreenState extends State<CamposScreen> {
       (null, "Todos"),
       ('venta', "Venta"),
       ('alquiler', "Alquiler"),
-      ('arrendamiento', "Arrendamiento"),
     ];
     return Wrap(
       spacing: 8,
@@ -249,21 +259,20 @@ class _HojaNovedades extends StatefulWidget {
 }
 
 class _HojaNovedadesState extends State<_HojaNovedades> {
-  late final Set<String> _intereses = {...widget.intereses};
+  late final Set<String> _intereses = widget.intereses.map(_tipo).toSet();
 
   /// Una sola opción por vez; "Todo" = sin filtro (conjunto vacío).
   static const _opciones = [
     ('', 'Todo'),
     ('venta', 'Venta'),
     ('alquiler', 'Alquiler'),
-    ('arrendamiento', 'Arrendamiento'),
   ];
 
   List<NovedadMercado> get _visibles => _intereses.isEmpty
       ? widget.novedades
       : widget.novedades
           .where((n) =>
-              n.campo.ofertas.any((o) => _intereses.contains(o.operacion)))
+              n.campo.ofertas.any((o) => _intereses.contains(_tipo(o.operacion))))
           .toList();
 
   @override
