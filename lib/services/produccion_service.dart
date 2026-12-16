@@ -33,7 +33,8 @@ class ProduccionService {
   // UNIDADES PRODUCTIVAS
   // ---------------------------------------------------------------
 
-  Future<void> crearUnidad(UnidadProductiva unidad) async {
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> crearUnidad(UnidadProductiva unidad) async {
     if (unidad.unidadId.trim().isEmpty ||
         unidad.activoAgroId.trim().isEmpty) {
       throw ArgumentError('La unidad necesita su ID y su Activo.');
@@ -45,22 +46,24 @@ class ProduccionService {
       throw ArgumentError('Una unidad nueva no puede nacer archivada.');
     }
 
-    await _db
+    return guardarSinEsperar(_db
         .collection(coleccionUnidades)
         .doc(unidad.unidadId)
-        .set(unidad.toMap());
+        .set(unidad.toMap()));
   }
 
   /// Archivar no es borrar: la unidad y su historia quedan.
-  Future<void> archivarUnidad(String unidadId) async {
-    await _db.collection(coleccionUnidades).doc(unidadId).update({
+  Future<ResultadoGuardado> archivarUnidad(String unidadId) async {
+    return guardarSinEsperar(
+        _db.collection(coleccionUnidades).doc(unidadId).update({
       'estado': EstadoUnidadProductiva.archivada.name,
-    });
+    }));
   }
 
   /// AF-126: corrige las hectáreas y la receptividad (EV/ha) de una
   /// unidad. null = "no se sabe" (se borra el dato, nunca se pone 0).
-  Future<void> actualizarDatosUnidad(
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> actualizarDatosUnidad(
     String unidadId, {
     required double? superficieHa,
     required double? receptividadEvHa,
@@ -72,10 +75,11 @@ class ProduccionService {
         (receptividadEvHa <= 0 || receptividadEvHa > 10)) {
       throw ArgumentError('La receptividad tiene que estar entre 0 y 10 EV/ha.');
     }
-    await _db.collection(coleccionUnidades).doc(unidadId).update({
+    return guardarSinEsperar(
+        _db.collection(coleccionUnidades).doc(unidadId).update({
       'superficieHa': superficieHa,
       'receptividadEvHa': receptividadEvHa,
-    });
+    }));
   }
 
   Future<List<UnidadProductiva>> unidadesDeActivo(String activoAgroId) async {
@@ -93,7 +97,8 @@ class ProduccionService {
   // GRUPOS PRODUCTIVOS
   // ---------------------------------------------------------------
 
-  Future<void> crearGrupo(GrupoProductivo grupo) async {
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> crearGrupo(GrupoProductivo grupo) async {
     if (grupo.grupoId.trim().isEmpty || grupo.activoAgroId.trim().isEmpty) {
       throw ArgumentError('El grupo necesita su ID y su Activo.');
     }
@@ -104,17 +109,18 @@ class ProduccionService {
       throw ArgumentError('Un grupo nuevo tiene que nacer activo.');
     }
 
-    await _db
+    return guardarSinEsperar(_db
         .collection(coleccionGrupos)
         .doc(grupo.grupoId)
-        .set(grupo.toMap());
+        .set(grupo.toMap()));
   }
 
   /// Cerrar no es borrar: el grupo y sus eventos quedan.
-  Future<void> cerrarGrupo(String grupoId) async {
-    await _db.collection(coleccionGrupos).doc(grupoId).update({
+  Future<ResultadoGuardado> cerrarGrupo(String grupoId) async {
+    return guardarSinEsperar(
+        _db.collection(coleccionGrupos).doc(grupoId).update({
       'estado': EstadoGrupoProductivo.cerrado.name,
-    });
+    }));
   }
 
   Future<List<GrupoProductivo>> gruposDeActivo(String activoAgroId) async {

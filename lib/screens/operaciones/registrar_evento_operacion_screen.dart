@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/evento_operacion_model.dart';
 import '../../models/activos/operacion_protegida_model.dart';
 import '../../services/control_operacion.dart';
@@ -213,9 +214,11 @@ class _RegistrarEventoOperacionScreenState
     }
 
     setState(() => guardando = true);
+    final mensajero = ScaffoldMessenger.of(context);
     try {
-      await _servicio.registrarEvento(evento);
+      final resultado = await _servicio.registrarEvento(evento);
       if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;

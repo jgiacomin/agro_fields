@@ -425,7 +425,7 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
     final detalle = [
       'Desde el ${fechaCorta(e.fechaInicio)}',
       if (a != null) 'Gravedad ${nombreGravedad(a.nivel).toLowerCase()}',
-      if (a?.superficieAfectada != null) '${a!.superficieAfectada} ha',
+      if (a?.superficieAfectada != null) '${'${a!.superficieAfectada}'.replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',')} ha',
       'declarado',
     ].join(' · ');
     final grave = a?.nivel == 'grave';

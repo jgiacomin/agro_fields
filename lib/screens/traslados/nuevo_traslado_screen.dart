@@ -214,7 +214,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
             onChanged: (_) => setState(() {}),
             textCapitalization: TextCapitalization.sentences,
             decoration: decoracionCampo(
-                ayuda: 'Ej.: Feedlot Los Aromos, Cafferata (Santa Fe)'),
+                ayuda: 'Ej.: Feedlot Los Aromos'),
           ),
           const EtiquetaCampo('Fecha de salida'),
           OutlinedButton.icon(
@@ -233,6 +233,10 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
               alignment: Alignment.centerLeft,
+              // 10/12/2026: blanco y con borde, como los demás casilleros.
+              backgroundColor: Colors.white,
+              side: BorderSide(color: Theme.of(context).colorScheme.outline),
+              textStyle: const TextStyle(fontSize: 16),
             ),
           ),
           SwitchListTile(

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/utils/guardado_offline.dart';
 import '../models/activos/evento_operacion_model.dart';
 import '../models/activos/operacion_protegida_model.dart';
 import 'control_operacion.dart';
@@ -37,7 +38,8 @@ class OperacionService {
   // OPERACIONES
   // ---------------------------------------------------------------
 
-  Future<void> crearOperacion(OperacionProtegida operacion) async {
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> crearOperacion(OperacionProtegida operacion) async {
     if (operacion.operacionId.trim().isEmpty) {
       throw ArgumentError('La operacion necesita su ID.');
     }
@@ -46,15 +48,16 @@ class OperacionService {
     }
     _revisarOperacion(operacion);
 
-    await _db
+    return guardarSinEsperar(_db
         .collection(coleccionOperaciones)
         .doc(operacion.operacionId)
-        .set(operacion.toMap());
+        .set(operacion.toMap()));
   }
 
   /// Corrige los datos de una operacion en curso (comprador, importe,
   /// garantias, archivos...). No cambia el Activo ni quien la creo.
-  Future<void> corregirOperacion(OperacionProtegida operacion) async {
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> corregirOperacion(OperacionProtegida operacion) async {
     if (!operacion.estaEnCurso) {
       throw ArgumentError(
           'Para cerrar la operacion usar cerrarOperacion.');
@@ -64,14 +67,15 @@ class OperacionService {
     final datos = operacion.toMap()
       ..removeWhere((clave, _) => _camposFijos.contains(clave));
 
-    await _db
+    return guardarSinEsperar(_db
         .collection(coleccionOperaciones)
         .doc(operacion.operacionId)
-        .update(datos);
+        .update(datos));
   }
 
   /// Cerrar no es borrar: la operacion y sus eventos quedan.
-  Future<void> cerrarOperacion({
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> cerrarOperacion({
     required String operacionId,
     required EstadoOperacion estado,
     DateTime? fechaCierre,
@@ -81,10 +85,11 @@ class OperacionService {
           'incumplimiento o cancelada.');
     }
 
-    await _db.collection(coleccionOperaciones).doc(operacionId).update({
+    return guardarSinEsperar(
+        _db.collection(coleccionOperaciones).doc(operacionId).update({
       'estado': estado.name,
       'fechaCierre': Timestamp.fromDate(fechaCierre ?? DateTime.now()),
-    });
+    }));
   }
 
   Future<List<OperacionProtegida>> operacionesDeActivo(
@@ -109,7 +114,8 @@ class OperacionService {
 
   /// Registra un evento (cheque, entrega, cobro, rechazo...).
   /// Antes lo revisa con EventoOperacion.validar().
-  Future<void> registrarEvento(EventoOperacion evento) async {
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> registrarEvento(EventoOperacion evento) async {
     if (evento.eventoId.trim().isEmpty) {
       throw ArgumentError('El evento necesita su ID.');
     }
@@ -118,10 +124,10 @@ class OperacionService {
       throw ArgumentError(errores.join(' '));
     }
 
-    await _db
+    return guardarSinEsperar(_db
         .collection(coleccionEventos)
         .doc(evento.eventoId)
-        .set(evento.toMap());
+        .set(evento.toMap()));
   }
 
   Future<List<EventoOperacion>> eventosDeOperacion({

@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/movimiento_model.dart';
 import '../../services/movimiento_service.dart';
 import '../operaciones/operaciones_textos.dart' show Aviso;
@@ -131,13 +132,17 @@ class _TrasladosActivoScreenState extends State<TrasladosActivoScreen> {
       if (ok != true) return;
     }
 
+    if (!mounted) return;
+    final mensajero = ScaffoldMessenger.of(context);
     try {
-      await _servicio.cambiarEstado(
+      final resultado = await _servicio.cambiarEstado(
         movimiento: m,
         nuevo: nuevo,
         usuarioId: FirebaseAuth.instance.currentUser?.uid ?? '',
         cantidadRecibida: recibida,
       );
+      if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
       await cargar();
     } catch (e) {
       _avisar('No se pudo actualizar: $e');

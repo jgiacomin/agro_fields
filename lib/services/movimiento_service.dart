@@ -32,7 +32,8 @@ class MovimientoService {
 
   /// Cambia el estado (y, al entregar, anota lo recibido).
   /// Solo toca los campos que las reglas permiten cambiar.
-  Future<void> cambiarEstado({
+  /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
+  Future<ResultadoGuardado> cambiarEstado({
     required Movimiento movimiento,
     required EstadoMovimiento nuevo,
     required String usuarioId,
@@ -45,7 +46,8 @@ class MovimientoService {
       throw ArgumentError('Lo recibido no puede ser negativo.');
     }
     final ahora = DateTime.now();
-    await _db.collection(coleccion).doc(movimiento.movimientoId).update({
+    return guardarSinEsperar(
+        _db.collection(coleccion).doc(movimiento.movimientoId).update({
       'estado': nuevo.name,
       if (nuevo == EstadoMovimiento.entregado) ...{
         'fechaEntrega': Timestamp.fromDate(ahora),
@@ -53,6 +55,6 @@ class MovimientoService {
       },
       'actualizadoPor': usuarioId,
       'fechaActualizacion': Timestamp.fromDate(ahora),
-    });
+    }));
   }
 }

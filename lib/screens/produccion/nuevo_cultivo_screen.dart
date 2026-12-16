@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/produccion_service.dart';
@@ -64,8 +65,9 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
       return;
     }
     setState(() => guardando = true);
+    final mensajero = ScaffoldMessenger.of(context);
     try {
-      await _servicio.crearGrupo(GrupoProductivo(
+      final resultado = await _servicio.crearGrupo(GrupoProductivo(
         grupoId: grupoId,
         activoAgroId: widget.activoAgroId,
         actividad: 'agricultura',
@@ -78,6 +80,7 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
         material: _material.text.trim().isEmpty ? null : _material.text.trim(),
       ));
       if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;

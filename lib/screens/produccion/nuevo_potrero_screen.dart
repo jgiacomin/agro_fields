@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/produccion_service.dart';
 import 'produccion_estilo.dart';
@@ -35,6 +36,8 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
   ];
 
   TipoUnidadProductiva tipo = TipoUnidadProductiva.potrero;
+  // GAP-OFF-02: un solo ID por pantalla, así reintentar no duplica.
+  late final String unidadId = _servicio.nuevoIdUnidad();
   bool guardando = false;
 
   @override
@@ -84,10 +87,11 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
     }
 
     setState(() => guardando = true);
+    final mensajero = ScaffoldMessenger.of(context);
 
     try {
-      await _servicio.crearUnidad(UnidadProductiva(
-        unidadId: _servicio.nuevoIdUnidad(),
+      final resultado = await _servicio.crearUnidad(UnidadProductiva(
+        unidadId: unidadId,
         activoAgroId: widget.activoAgroId,
         tipo: tipo,
         nombre: nombre,
@@ -98,6 +102,7 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
       ));
 
       if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
