@@ -6,6 +6,7 @@ import '../../screens/dashboard/dashboard_screen.dart';
 import '../../screens/legal/terminos_screen.dart';
 import '../../services/legal_service.dart';
 import '../../services/huella_service.dart';
+import '../../widgets/confirmar_cerrar_sesion.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -116,7 +117,31 @@ class _PuertaHuellaState extends State<PuertaHuella> {
   @override
   void initState() {
     super.initState();
+    HuellaService.bloqueos.addListener(_alBloquear);
     _revisar();
+  }
+
+  @override
+  void dispose() {
+    HuellaService.bloqueos.removeListener(_alBloquear);
+    super.dispose();
+  }
+
+  /// 10/12/2026: el usuario tocó "Bloquear": se cierra lo que haya abierto
+  /// encima y queda esta pantalla hasta que ponga la huella.
+  void _alBloquear() {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+    setState(() {
+      pasa = false;
+      revisando = false;
+    });
+  }
+
+  Future<void> _cerrarSesion() async {
+    if (await confirmarCerrarSesion(context)) {
+      await FirebaseAuth.instance.signOut();
+    }
   }
 
   Future<void> _revisar() async {
@@ -180,13 +205,13 @@ class _PuertaHuellaState extends State<PuertaHuella> {
                   child: FilledButton.icon(
                     onPressed: _probarDeNuevo,
                     icon: const Icon(Icons.fingerprint),
-                    label: const Text('Probar de nuevo',
+                    label: const Text('Entrar con huella',
                         style: TextStyle(fontSize: 17)),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => FirebaseAuth.instance.signOut(),
+                  onPressed: _cerrarSesion,
                   child: const Text('Cerrar sesión',
                       style: TextStyle(fontSize: 16)),
                 ),

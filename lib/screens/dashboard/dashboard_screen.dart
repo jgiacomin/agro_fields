@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -41,6 +42,7 @@ import '../profesionales/mi_codigo_profesional_screen.dart';
 import '../../widgets/aviso_publicaciones_admin.dart';
 import '../../services/avisos_service.dart';
 import '../../services/huella_service.dart';
+import '../../widgets/confirmar_cerrar_sesion.dart';
 import '../../services/profesional_service.dart';
 import '../../services/encargado_service.dart';
 import '../avisos/avisos_screen.dart';
@@ -234,44 +236,40 @@ debugPrint(
   }
 
   // =====================================================
+  // BLOQUEAR (10/12/2026): no cierra la sesión; se vuelve a entrar con la
+  // huella (o PIN / dibujo), también sin internet.
+  // =====================================================
+
+  Future<void> _bloquear() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final huella = HuellaService();
+    final mensajero = ScaffoldMessenger.of(context);
+    if (!await huella.disponible()) {
+      mensajero.showSnackBar(const SnackBar(
+          content: Text('Para bloquear, primero poné huella, PIN o dibujo '
+              'en los Ajustes del celular.')));
+      return;
+    }
+    // Si la huella estaba apagada, se prende (así también la pide si se
+    // cierra la app y se vuelve a abrir).
+    if (!await huella.estaPrendida(uid)) {
+      if (!await huella.pedir()) {
+        mensajero.showSnackBar(const SnackBar(
+            content: Text('No se pudo confirmar. Probá de nuevo.')));
+        return;
+      }
+      await huella.guardar(uid, true);
+    }
+    HuellaService.bloquear();
+  }
+
+  // =====================================================
   // CERRAR SESIÓN
   // =====================================================
 
   Future<void> cerrarSesion() async {
-    final confirmar =
-        await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text(
-            'Cerrar sesión',
-          ),
-          content: const Text(
-            '¿Querés cerrar la sesión actual?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(false),
-              child: const Text(
-                'Cancelar',
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(true),
-              child: const Text(
-                'Cerrar sesión',
-              ),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmar != true) {
-      return;
-    }
+    if (!await confirmarCerrarSesion(context)) return;
 
     await FirebaseAuth.instance.signOut();
 
@@ -516,6 +514,21 @@ debugPrint(
                       builder: (_) => const BorrarCuentaScreen()));
                 },
               ),
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text('Bloquear'),
+                  subtitle: const Text(
+                    'Usalo si vas a estar sin señal: volvés a entrar solo '
+                    'con la huella, sin internet. Si cerrás sesión, vas a '
+                    'necesitar internet.',
+                    style: TextStyle(fontSize: 15),
+                  ),
+                  onTap: () {
+                    Navigator.of(hoja).pop();
+                    _bloquear();
+                  },
+                ),
               ListTile(
                 leading: const Icon(Icons.logout, color: AgroTema.rojo),
                 title: const Text(
@@ -1096,6 +1109,21 @@ debugPrint(
                       builder: (_) => const TerminosScreen()));
                 },
               ),
+              if (!kIsWeb)
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text('Bloquear'),
+                  subtitle: const Text(
+                    'Usalo si vas a estar sin señal: volvés a entrar solo '
+                    'con la huella, sin internet. Si cerrás sesión, vas a '
+                    'necesitar internet.',
+                    style: TextStyle(fontSize: 15),
+                  ),
+                  onTap: () {
+                    Navigator.of(hoja).pop();
+                    _bloquear();
+                  },
+                ),
               ListTile(
                 leading: const Icon(Icons.logout, color: AgroTema.rojo),
                 title: const Text('Cerrar sesión',
@@ -1248,7 +1276,10 @@ debugPrint(
         : porVencer > 0
             ? AgroTema.terracota
             : AgroTema.pizarraSuave;
-    return Row(
+    // 10/12/2026: los cuatro cuadritos, todos de la misma altura.
+    return IntrinsicHeight(
+      child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _numero('$cantidadActivosPropios',
             cantidadActivosPropios == 1 ? 'campo' : 'campos',
@@ -1257,13 +1288,17 @@ debugPrint(
         _numero(hectareas > 0 ? _miles(hectareas) : '—', 'hectáreas',
             AgroTema.azul, const Color(0xFFE6ECF3)),
         const SizedBox(width: 8),
-        _numero('${vencidos + porVencer}',
-            vencidos > 0 ? 'docs. vencidos' : 'docs. por vencer',
+        // 10/12/2026: no se suman. Si hay vencidos, se cuentan solo esos.
+        _numero('${vencidos > 0 ? vencidos : porVencer}',
+            vencidos > 0
+                ? (vencidos == 1 ? 'doc. vencido' : 'docs. vencidos')
+                : (porVencer == 1 ? 'doc. por vencer' : 'docs. por vencer'),
             colorDocs, AgroTema.rojoFondo),
         const SizedBox(width: 8),
         _numero('$enMapa/$cantidadActivosPropios', 'en el mapa',
             AgroTema.terracotaOscuro, AgroTema.terracotaClaro),
       ],
+      ),
     );
   }
 
@@ -1276,6 +1311,7 @@ debugPrint(
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             FittedBox(
               child: Text(

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show ValueNotifier, kIsWeb;
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +13,12 @@ class HuellaService {
       : _auth = auth ?? LocalAuthentication();
 
   final LocalAuthentication _auth;
+
+  /// 10/12/2026: botón "Bloquear". Avisa a PuertaHuella que vuelva a pedir
+  /// la huella. La sesión sigue abierta, así que anda sin internet.
+  static final ValueNotifier<int> bloqueos = ValueNotifier<int>(0);
+
+  static void bloquear() => bloqueos.value++;
 
   /// Clave en el celular, una por usuario (si dos personas usan el mismo
   /// teléfono, cada una decide).

@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../core/theme/agro_tema.dart';
 import '../../services/auth_service.dart';
@@ -20,6 +22,20 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
   bool ingresando = false;
 
+  /// 10/12/2026: ¿hay internet? Solo se usa cuando el ingreso falló, para
+  /// explicar el motivo. En la web el navegador no deja hacer esta prueba.
+  Future<bool> _hayInternet() async {
+    if (kIsWeb) return true;
+    try {
+      await http
+          .head(Uri.parse('https://www.google.com/generate_204'))
+          .timeout(const Duration(seconds: 5));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _ingresar() async {
     // Evita tocar el botón dos veces.
     if (ingresando) return;
@@ -29,10 +45,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!mounted) return;
     if (user == null) {
+      final hayInternet = await _hayInternet();
+      if (!mounted) return;
       setState(() => ingresando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se completó el ingreso. Probá de nuevo.'),
+        SnackBar(
+          content: Text(
+            hayInternet
+                ? 'No se completó el ingreso. Probá de nuevo.'
+                : 'No hay internet. Conectate para ingresar.',
+            style: const TextStyle(fontSize: 17),
+          ),
         ),
       );
     }
