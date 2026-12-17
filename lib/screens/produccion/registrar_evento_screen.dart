@@ -22,11 +22,20 @@ class RegistrarEventoScreen extends StatefulWidget {
   final List<UnidadProductiva> unidades;
   final ResultadoExistencias existencias;
 
+  /// Carga fácil (16/12/2026): si se eligió en "+ Anotar lo que hiciste",
+  /// se saltea el paso 1 y ya viene marcado (por ejemplo, Nacieron).
+  final TipoEventoProductivo? tipoInicial;
+  final OrigenAlta? origenInicial;
+  final MotivoBaja? motivoInicial;
+
   const RegistrarEventoScreen({
     super.key,
     required this.grupo,
     required this.unidades,
     required this.existencias,
+    this.tipoInicial,
+    this.origenInicial,
+    this.motivoInicial,
   });
 
   @override
@@ -91,6 +100,9 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     super.initState();
     unidadId = widget.grupo.unidadInicialId ??
         (widget.unidades.isNotEmpty ? widget.unidades.first.unidadId : null);
+    tipo = widget.tipoInicial;
+    origen = widget.origenInicial;
+    motivo = widget.motivoInicial;
   }
 
   @override

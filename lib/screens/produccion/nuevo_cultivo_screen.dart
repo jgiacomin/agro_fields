@@ -15,10 +15,15 @@ class NuevoCultivoScreen extends StatefulWidget {
   final String activoAgroId;
   final List<UnidadProductiva> unidades;
 
+  /// Carga fácil (16/12/2026): si se entra desde "¿Qué sembraste acá?" en
+  /// un lote, ese lote ya viene elegido.
+  final String? loteInicialId;
+
   const NuevoCultivoScreen({
     super.key,
     required this.activoAgroId,
     required this.unidades,
+    this.loteInicialId,
   });
 
   @override
@@ -32,7 +37,7 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
   late final String grupoId = _servicio.nuevoIdGrupo();
 
   String? cultivo;
-  String? loteId;
+  late String? loteId = widget.loteInicialId;
   bool guardando = false;
 
   @override
@@ -103,7 +108,7 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
 
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
-        title: const Text('Nuevo cultivo'),
+        title: const Text('¿Qué sembraste?'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -129,7 +134,7 @@ class _NuevoCultivoScreenState extends State<NuevoCultivoScreen> {
                   unidades.firstWhere((u) => u.unidadId == id).nombre,
               alElegir: (id) => setState(() => loteId = id),
             ),
-          const EtiquetaCampo('Campaña'),
+          const EtiquetaCampo('Campaña (ya viene puesta)'),
           TextField(
             controller: _campania,
             onChanged: (_) => setState(() {}),

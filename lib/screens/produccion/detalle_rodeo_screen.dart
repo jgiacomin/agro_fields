@@ -7,8 +7,8 @@ import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/calculo_existencias.dart';
 import '../../services/calculo_rodeo.dart';
 import '../../services/produccion_service.dart';
+import 'anotar_rodeo.dart';
 import 'produccion_estilo.dart';
-import 'registrar_evento_screen.dart';
 import '../../widgets/barra_campo.dart';
 
 /// Pantalla 3 (paso 6a, GAP-PROD-01): el detalle de un rodeo.
@@ -89,17 +89,15 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
     }
   }
 
+  /// Carga fácil (16/12/2026): primero "¿Qué pasó?" con botones grandes.
   Future<void> registrarEvento() async {
-    final guardo = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => RegistrarEventoScreen(
-          grupo: widget.grupo,
-          unidades: widget.unidades,
-          existencias: existencias,
-        ),
-      ),
+    final guardo = await anotarLoQueHicisteRodeo(
+      context,
+      grupo: widget.grupo,
+      unidades: widget.unidades,
+      existencias: existencias,
     );
-    if (guardo == true) {
+    if (guardo) {
       huboCambios = true;
       await cargar();
     }
@@ -165,7 +163,7 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
             child: BotonGrande(
-              texto: 'Registrar evento',
+              texto: '+ Anotar lo que hiciste',
               onPressed: cargando ? null : registrarEvento,
             ),
           ),
@@ -235,8 +233,8 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
     final categorias = existencias.porCategoria;
     if (categorias.isEmpty) {
       return const Text(
-        'Todavía no hay animales. Tocá "Registrar evento" (abajo) → '
-        'Entrada para cargarlos.',
+        'Todavía no hay animales. Tocá "+ Anotar lo que hiciste" (abajo) '
+        '→ Entraron para cargarlos.',
         style: TextStyle(color: EstiloProduccion.textoSuave),
       );
     }

@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+
+import '../../models/activos/evento_productivo_model.dart';
+import '../../models/activos/grupo_productivo_model.dart';
+import '../../models/activos/unidad_productiva_model.dart';
+import '../../services/calculo_existencias.dart';
+import 'produccion_estilo.dart';
+import 'registrar_evento_screen.dart';
+
+/// Carga fácil (16/12/2026): "+ Anotar lo que hiciste" en un rodeo o lote
+/// de animales. Botones grandes con lo que pasa en el campo; cada uno abre
+/// la pantalla de eventos que ya existía, con el tipo ya elegido.
+/// Devuelve true si se guardó algo.
+class _Opcion {
+  final String titulo;
+  final String ayuda;
+  final IconData icono;
+  final TipoEventoProductivo tipo;
+  final OrigenAlta? origen;
+  final MotivoBaja? motivo;
+
+  const _Opcion(this.titulo, this.ayuda, this.icono, this.tipo,
+      {this.origen, this.motivo});
+}
+
+const _opciones = [
+  _Opcion('Entraron', 'compra o llegada', Icons.login,
+      TipoEventoProductivo.alta),
+  _Opcion('Nacieron', 'terneros nuevos', Icons.child_friendly_outlined,
+      TipoEventoProductivo.alta,
+      origen: OrigenAlta.nacimiento),
+  _Opcion('Salieron', 'venta o envío', Icons.logout,
+      TipoEventoProductivo.baja),
+  _Opcion('Murieron', 'cuántos', Icons.remove_circle_outline,
+      TipoEventoProductivo.baja,
+      motivo: MotivoBaja.muerte),
+  _Opcion('Vacuna', 'sanidad', Icons.vaccines_outlined,
+      TipoEventoProductivo.sanidad),
+  _Opcion('Pesada', 'kilos', Icons.monitor_weight_outlined,
+      TipoEventoProductivo.pesaje),
+  _Opcion('Traslado', 'a otro potrero', Icons.swap_horiz,
+      TipoEventoProductivo.movimiento),
+  _Opcion('Cambio de categoría', 'ej.: ternero a novillito',
+      Icons.trending_up, TipoEventoProductivo.cambioCategoria),
+];
+
+Future<bool> anotarLoQueHicisteRodeo(
+  BuildContext context, {
+  required GrupoProductivo grupo,
+  required List<UnidadProductiva> unidades,
+  required ResultadoExistencias existencias,
+}) async {
+  final eleccion = await showModalBottomSheet<_Opcion>(
+    context: context,
+    backgroundColor: EstiloProduccion.fondo,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '¿Qué pasó?',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: EstiloProduccion.texto,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              grupo.nombre,
+              style: const TextStyle(
+                  fontSize: 16, color: EstiloProduccion.textoSuave),
+            ),
+            const SizedBox(height: 16),
+            for (var i = 0; i < _opciones.length; i += 2) ...[
+              Row(children: [
+                _boton(ctx, _opciones[i]),
+                const SizedBox(width: 10),
+                _boton(ctx, _opciones[i + 1]),
+              ]),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+
+  if (eleccion == null || !context.mounted) return false;
+  final guardo = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => RegistrarEventoScreen(
+        grupo: grupo,
+        unidades: unidades,
+        existencias: existencias,
+        tipoInicial: eleccion.tipo,
+        origenInicial: eleccion.origen,
+        motivoInicial: eleccion.motivo,
+      ),
+    ),
+  );
+  return guardo == true;
+}
+
+Widget _boton(BuildContext ctx, _Opcion opcion) {
+  return Expanded(
+    child: Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: EstiloProduccion.borde),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.of(ctx).pop(opcion),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          child: Column(
+            children: [
+              Icon(opcion.icono, size: 28, color: EstiloProduccion.verde),
+              const SizedBox(height: 6),
+              Text(
+                opcion.titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: EstiloProduccion.texto,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                opcion.ayuda,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 14, color: EstiloProduccion.textoSuave),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

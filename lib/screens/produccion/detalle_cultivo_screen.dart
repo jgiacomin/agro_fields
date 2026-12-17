@@ -7,6 +7,7 @@ import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/calculo_agricola.dart';
 import '../../services/produccion_service.dart';
+import 'anotar_cultivo.dart';
 import 'cultivos_textos.dart';
 import 'produccion_estilo.dart';
 import 'registrar_aplicacion_screen.dart';
@@ -266,29 +267,17 @@ class _DetalleCultivoScreenState extends State<DetalleCultivoScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: BotonGrande(
-                  texto: '+ Siembra',
-                  icono: Icons.grass,
-                  onPressed: cargando
-                      ? null
-                      : () => _registrar(TipoEventoProductivo.siembra),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: BotonGrande(
-                  texto: '+ Cosecha',
-                  icono: Icons.agriculture,
-                  contorno: true,
-                  onPressed: cargando
-                      ? null
-                      : () => _registrar(TipoEventoProductivo.cosecha),
-                ),
-              ),
-            ],
+          // Carga fácil (16/12/2026): un solo botón con todo lo que se
+          // puede anotar (siembra, aplicación, recorrida y cosecha).
+          child: BotonGrande(
+            texto: '+ Anotar lo que hiciste',
+            onPressed: cargando
+                ? null
+                : () async {
+                    if (await anotarLoQueHiciste(context, widget.grupo)) {
+                      await cargar();
+                    }
+                  },
           ),
         ),
       ),

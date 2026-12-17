@@ -20,10 +20,20 @@ class NuevoRodeoScreen extends StatefulWidget {
   final String activoAgroId;
   final List<UnidadProductiva> unidades;
 
+  /// Carga fácil (16/12/2026): si se entra desde "¿Qué animales hay acá?"
+  /// en un potrero, ese lugar ya viene elegido.
+  final String? unidadInicialId;
+
+  /// Carga fácil (16/12/2026): la actividad con la que arranca
+  /// ('ganaderia', 'avicultura' o 'piscicultura').
+  final String? actividadInicial;
+
   const NuevoRodeoScreen({
     super.key,
     required this.activoAgroId,
     required this.unidades,
+    this.unidadInicialId,
+    this.actividadInicial,
   });
 
   @override
@@ -66,7 +76,37 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   @override
   void initState() {
     super.initState();
+    if (actividadesAnimales.contains(widget.actividadInicial)) {
+      actividad = widget.actividadInicial!;
+    }
     _elegirPrimerLugar();
+    if (_lugaresDelAnimal.any((u) => u.unidadId == widget.unidadInicialId)) {
+      unidadInicialId = widget.unidadInicialId;
+    }
+  }
+
+  /// Carga fácil (16/12/2026): si no escribe nombre, se arma solo con lo
+  /// que eligió, por ejemplo "Vacas · Potrero 2".
+  String get _nombreAutomatico {
+    final lugar = widget.unidades
+        .where((u) => u.unidadId == unidadInicialId)
+        .map((u) => u.nombre)
+        .firstOrNull;
+    final partes = [
+      if (categoria != null) nombreCategoria(categoria!),
+      if (lugar != null) lugar,
+    ];
+    if (partes.isEmpty) {
+      return _esGanaderia ? 'Rodeo' : 'Lote de ${_nombreActividad(actividad).toLowerCase()}';
+    }
+    return partes.join(' · ');
+  }
+
+  /// Carga fácil (16/12/2026): botones − y + para la cantidad.
+  void _sumar(int cuanto) {
+    final actual = int.tryParse(_cantidad.text.trim()) ?? 0;
+    final nuevo = actual + cuanto;
+    setState(() => _cantidad.text = nuevo <= 0 ? '' : '$nuevo');
   }
 
   /// 15/12/2026: solo los lugares que sirven para el animal elegido.
@@ -130,11 +170,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
       return;
     }
 
-    final nombre = _nombre.text.trim();
-    if (nombre.isEmpty) {
-      _avisar('Poné un nombre, por ejemplo "${_ejemploNombre()}".');
-      return;
-    }
+    // Carga fácil (16/12/2026): el nombre ya no es obligatorio.
+    final escrito = _nombre.text.trim();
+    final nombre = escrito.isEmpty ? _nombreAutomatico : escrito;
 
     // 14/12/2026: si puso cuántos animales hay, se arma la Entrada y se
     // revisa ANTES de guardar nada, así no queda un rodeo a medias.
@@ -242,10 +280,14 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final hayCantidad = _cantidad.text.trim().isNotEmpty;
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
-        title: Text(_esGanaderia ? 'Nuevo rodeo' : 'Nuevo lote'),
+        title: Text(_esGanaderia ? '¿Qué animales hay?' : 'Nuevo lote'),
       ),
+      // Carga fácil (16/12/2026): primero lo importante (qué, cuántos, de
+      // dónde y dónde); el nombre, la etapa y de quién son van en
+      // "Más datos", que es opcional.
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         children: [
@@ -260,38 +302,58 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
               _elegirPrimerLugar();
             }),
           ),
-          const EtiquetaCampo('Nombre'),
-          TextField(
-            controller: _nombre,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: decoracionCampo(ayuda: 'Ej.: ${_ejemploNombre()}'),
+          EtiquetaCampo(_esGanaderia ? '¿Cuáles?' : '¿Qué son?'),
+          OpcionesTocar<String>(
+            opciones: categoriasBasePara(actividad),
+            elegida: categoria,
+            etiqueta: nombreCategoria,
+            alElegir: (c) => setState(() => categoria = c),
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(
-              'Es el nombre del grupo. La cantidad de animales va más abajo.',
-              style: TextStyle(fontSize: 13, color: EstiloProduccion.textoSuave),
-            ),
+          const EtiquetaCampo('¿Cuántos hay hoy?'),
+          Row(
+            children: [
+              _botonCantidad(Icons.remove, 'Uno menos', () => _sumar(-1)),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 120,
+                child: TextField(
+                  controller: _cantidad,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.w700),
+                  decoration: decoracionCampo(ayuda: '0'),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              _botonCantidad(Icons.add, 'Uno más', () => _sumar(1)),
+            ],
           ),
-          if (_esGanaderia) ...[
-            const EtiquetaCampo('Etapa'),
-            OpcionesTocar<EtapaGanadera>(
-              opciones: etapas,
-              elegida: etapa,
-              etiqueta: nombreEtapa,
-              alElegir: (e) => setState(() => etapa = e),
-            ),
-            const EtiquetaCampo('¿De quién son los animales?'),
-            OpcionesTocar<TenenciaAnimales>(
-              opciones: tenencias,
-              elegida: tenencia,
-              etiqueta: nombreTenencia,
-              alElegir: (t) => setState(() => tenencia = t),
+          if (hayCantidad) ...[
+            const EtiquetaCampo('¿De dónde vienen?'),
+            OpcionesTocar<OrigenAlta>(
+              opciones: OrigenAlta.values,
+              elegida: origen,
+              etiqueta: nombreOrigen,
+              // 16/12/2026: "de dónde vienen" ya dice de quién son, así
+              // no hay que elegirlo dos veces (se puede cambiar en Más datos).
+              alElegir: (o) => setState(() {
+                origen = o;
+                tenencia = switch (o) {
+                  OrigenAlta.capitalizacion => TenenciaAnimales.capitalizacion,
+                  OrigenAlta.hoteleria => TenenciaAnimales.hoteleria,
+                  OrigenAlta.compra ||
+                  OrigenAlta.nacimiento =>
+                    TenenciaAnimales.propios,
+                  OrigenAlta.otro => tenencia,
+                };
+              }),
             ),
           ],
           EtiquetaCampo(_esGanaderia
-              ? '¿En qué potrero arranca?'
-              : '¿En qué galpón o estanque arranca?'),
+              ? '¿En qué potrero están?'
+              : '¿En qué galpón o estanque están?'),
           if (_lugaresDelAnimal.isEmpty)
             Text(
               _textoSinLugares,
@@ -306,41 +368,67 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
                   .nombre,
               alElegir: (id) => setState(() => unidadInicialId = id),
             ),
-          // 14/12/2026 (Concepto 25.55): los animales, en el mismo paso.
-          EtiquetaCampo(_esGanaderia
-              ? '¿Cuántos animales tiene hoy? (opcional)'
-              : '¿Cuántos tiene hoy? (opcional)'),
-          TextField(
-            controller: _cantidad,
-            keyboardType: TextInputType.number,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            decoration: decoracionCampo(ayuda: 'Ej.: 60'),
-            onChanged: (_) => setState(() {}),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: EstiloProduccion.terracotaClaro,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              _nombre.text.trim().isEmpty
+                  ? 'Se va a llamar "$_nombreAutomatico". Si querés otro '
+                      'nombre, ponelo en "Más datos".'
+                  : 'Se va a llamar "${_nombre.text.trim()}".',
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
           ),
-          if (_cantidad.text.trim().isNotEmpty) ...[
-            EtiquetaCampo(_esGanaderia ? '¿Qué animales son?' : '¿Qué son?'),
-            OpcionesTocar<String>(
-              opciones: categoriasBasePara(actividad),
-              elegida: categoria,
-              etiqueta: nombreCategoria,
-              alElegir: (c) => setState(() => categoria = c),
+          const SizedBox(height: 8),
+          Theme(
+            data: Theme.of(context)
+                .copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text(
+                'Más datos (opcional)',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+              children: [
+                const EtiquetaCampo('Nombre'),
+                TextField(
+                  controller: _nombre,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration:
+                      decoracionCampo(ayuda: 'Ej.: ${_ejemploNombre()}'),
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (_esGanaderia) ...[
+                  const EtiquetaCampo('Etapa'),
+                  OpcionesTocar<EtapaGanadera>(
+                    opciones: etapas,
+                    elegida: etapa,
+                    etiqueta: nombreEtapa,
+                    alElegir: (e) => setState(() => etapa = e),
+                  ),
+                  const EtiquetaCampo('¿De quién son los animales?'),
+                  OpcionesTocar<TenenciaAnimales>(
+                    opciones: tenencias,
+                    elegida: tenencia,
+                    etiqueta: nombreTenencia,
+                    alElegir: (t) => setState(() => tenencia = t),
+                  ),
+                ],
+                const SizedBox(height: 8),
+              ],
             ),
-            const EtiquetaCampo('¿De dónde vienen?'),
-            OpcionesTocar<OrigenAlta>(
-              opciones: OrigenAlta.values,
-              elegida: origen,
-              etiqueta: nombreOrigen,
-              alElegir: (o) => setState(() => origen = o),
-            ),
-          ],
-          const SizedBox(height: 20),
+          ),
+          const SizedBox(height: 8),
           const Text(
-            'Si dejás la cantidad vacía, podés cargar los animales después '
-            'desde el rodeo, con "Registrar evento" → Entrada. Si tenés '
-            'animales de varias categorías, cargá una acá y las demás '
-            'después, de la misma forma.',
+            'Si tenés animales de varias clases (por ejemplo vacas y '
+            'terneros), cargá una acá y las demás después con "+ Anotar lo '
+            'que hiciste" → Entraron.',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               height: 1.5,
               color: EstiloProduccion.textoSuave,
             ),
@@ -353,11 +441,24 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: BotonGrande(
-            texto: _esGanaderia ? 'Guardar rodeo' : 'Guardar lote',
+            texto: _esGanaderia ? 'Guardar animales' : 'Guardar lote',
             ocupado: guardando,
             onPressed: guardar,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _botonCantidad(IconData icono, String ayuda, VoidCallback alTocar) {
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: IconButton.filledTonal(
+        tooltip: ayuda,
+        iconSize: 28,
+        onPressed: alTocar,
+        icon: Icon(icono),
       ),
     );
   }
