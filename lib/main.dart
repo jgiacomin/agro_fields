@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
 import 'core/auth/auth_gate.dart';
 import 'core/theme/agro_tema.dart';
+import 'widgets/cartel_sin_senal.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,10 @@ class AgroApp extends StatelessWidget {
                     top: false,
                     left: false,
                     right: false,
-                    child: child ?? const SizedBox.shrink(),
+                    // 16/12/2026: cartel "Sin señal" arriba de todo.
+                    child: CartelSinSenal(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ],
               ),
