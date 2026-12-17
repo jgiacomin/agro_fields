@@ -2049,3 +2049,93 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Conexiones sin cifrar | `usesCleartextTraffic` estaba en "true" | Cambiado a "false" en AndroidManifest.xml el 14/12/2026 (todas las conexiones son https); probar mapa y búsqueda de pueblos en el APK | ✅ escrito, falta probar y commit |
 
 **Criterio:** lo que se declara en Google Play tiene que ser cierto en la app. Si algo no está, no se promete.
+
+
+### 25.56. Albor Campo, el sistema de gestión más grande del país (comparación pedida por el usuario, 16/12/2026)
+
+**Fuente:** página oficial de Albor Campo (alboragro.com) y notas de prensa, consultadas el 16/12/2026. **Estado:** caso de referencia de competencia aprobado por el usuario el 16/12/2026; no es especificación técnica ni acuerdo con Albor.
+
+**Síntesis:** Albor existe desde 1991 y dice manejar más de 5,5 millones de hectáreas y 2,3 millones de cabezas. Es un sistema para empresas medianas y grandes y sus contadores: agricultura, ganadería y tambo, contabilidad completa (balance, IVA, retenciones), carta de porte, liquidación de granos (LPG) y liquidaciones pecuarias, maquinaria y fletes, normas CREA, app que carga sin señal y conexión con sistemas del gobierno (Argentina, Paraguay, Uruguay y Bolivia). No publica precios: se pide presupuesto. Deja bajar la base de datos si el cliente se va.
+
+| Aprendizaje del caso | Ya existe en Agro Fields | Falta | Etapa |
+|---|---|---|---|
+| Cargar sin señal | Sí: GAP-OFF-01 y gap-off-02 (se guarda en el celu y sube solo) | Nada nuevo | ✅ |
+| Gestión contable liviana para el contador | Gastos (GAP-ECO-01), ventas, cheques (GAP-OPER-01) | Ver "Decisión del 16/12/2026" abajo | 🟢 marzo (AF-189) |
+| IVA, retenciones, balance legal, facturación, carta de porte, LPG, ARCA | — | No se hace: queda para el sistema del contador. Solo "preparado para conectarse" (sección 17) | ⚪ no se copia |
+| Normas CREA | Indicadores de producción y resultado (AF-127, AF-140) | Usar nombres de indicadores parecidos a los de CREA cuando se pueda | 🟢 después |
+| Profesional en árbol | Invitar profesional (AF-093, AF-171) | Que el profesional elija su rama (agrónomo, veterinario, contador, otro) y cada una vea lo suyo | 🟡 enero (AF-188) |
+| Bajar mis datos | Exportación parcial | Botón "Bajar mis datos" (planilla Excel para el contador o para llevarse los datos) | 🟢 marzo (AF-189) |
+| Precio a la vista | Mi plan, Fundadores, matriz de cobro | Nada nuevo: es una ventaja frente a Albor | ✅ |
+
+**Dónde gana Agro Fields:** todo en un solo lugar para el productor chico y mediano (producción, Mercado de campos, traslados, emergencias, territorio, exportación, especies como búfalos, peces y aves), botones grandes y precio claro.
+
+**Decisión del 16/12/2026 (cambia la de noviembre "Agro Fields no hace contabilidad"):** Agro Fields tiene una **gestión contable liviana**, buena para el contador, sin ser un sistema contable grande:
+
+- Entradas y salidas de plata (gastos y ventas) en un solo lugar, cada una con su comprobante.
+- Lo que me deben y lo que debo (cuentas por cobrar y por pagar) con aviso de vencimiento, sobre la base de los cheques.
+- Caja del mes: cuánto entró, cuánto salió y cuánto queda, en pesos y en dólares (sin convertir solo).
+- Resultado por actividad (agricultura, ganadería, etc.).
+- Cierre del mes: el contador lo marca como revisado y ya no se cambia (las correcciones van como registro nuevo).
+- El contador entra como Profesional (rama "contador"): mira todo y deja notas, no carga.
+- "Bajar mis datos" en Excel para pasarlo al sistema del contador.
+
+**Lo que no se hace:** balance legal, libros de IVA, retenciones, facturación electrónica ni presentaciones a ARCA; quedan para el sistema del contador, porque cambian seguido y un error le cuesta plata al productor.
+
+**Criterio:** no competir con Albor en contabilidad legal. Agro Fields ordena la plata del campo y la deja lista y revisada para el contador.
+
+
+### 25.57. Apicultura: abejas en serio (pedido del usuario, 16/12/2026)
+
+**Fuente:** pedido del usuario al revisar la competencia (16/12/2026). **Estado:** aprobado por el usuario el 16/12/2026; no es especificación técnica.
+
+**Síntesis:** la versión mínima de apicultura (AF-184: apiarios, cantidad de colmenas y kilos de miel) se amplía para que le sirva de verdad al apicultor, y se une con la agricultura para cuidar a las abejas.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Apiarios, colmenas y cosecha de miel | AF-184 (versión mínima, sin programar) | Programarla sobre el núcleo productivo | 🟡 enero (AF-184) |
+| Apiarios en el mapa | Ubicación del campo (AF-090), lugares | Marcar dónde está cada apiario y cuántas colmenas tiene | 🟡 enero si llegamos, si no marzo (AF-190) |
+| Revisión de colmenas | Monitoreo (GAP-MON-01) | Estado de la colmena, reina, sanidad (por ejemplo, varroa) y alimentación | 🟡 enero si llegamos, si no marzo (AF-190) |
+| Cosecha por apiario | AF-184 | Kilos y fecha por apiario, para ver cuál rinde más | 🟡 (AF-190) |
+| Traslado de colmenas por la floración | Traslados (AF-089, colección movimientos) | Actividad "apicultura" en el traslado | 🟡 (AF-190) |
+| Técnico apícola | Profesional en árbol (AF-188) | Rama "técnico apícola" | 🟡 enero (AF-188) |
+| Aviso de fumigación cerca | Aplicación terrestre (GAP-APLI-01), ubicación de campos | Cuando un vecino carga una aplicación, el apicultor de la zona recibe un aviso | 🟢 marzo (AF-191) |
+
+**Criterio:** Agro Fields avisa y conecta vecinos; no autoriza ni prohíbe aplicaciones (eso lo deciden las normas y los organismos de cada lugar). El aviso solo muestra la zona aproximada y la fecha, sin datos privados del vecino.
+
+
+### 25.58. Silobolsas: lo que vio el usuario sobre silobolsas inteligentes (Wiagro y otros, 16/12/2026)
+
+**Fuente:** resumen de búsqueda que pasó el usuario el 16/12/2026 (Wiagro, INTA, notas de prensa; cifras a confirmar con la fuente antes de usarlas). **Estado:** aprobado por el usuario el 16/12/2026; no es especificación técnica ni acuerdo con Wiagro.
+
+**Síntesis:** la silobolsa es un invento argentino muy usado. Hay sistemas con sensores (temperatura, humedad y CO₂ del grano, aviso de rotura). La silobolsa no seca el grano: si entra húmedo, se pierde. Una rotura deja entrar aire y agua. Al final de su vida útil, el plástico se puede reciclar.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Lista de silobolsas, revisiones, sacar grano | AF-132 (demo aprobada el 03/12/2026) | Programarla | 🔴/🟡 enero (AF-132) |
+| Datos al armar la bolsa | AF-132 | Fecha de embolsado, grano, toneladas y humedad del grano al guardarlo (aviso si es alta) | 🟡 enero (AF-192) |
+| Silobolsa en el mapa | Mapa del campo (AF-090), lotes | En qué lote está cada bolsa | 🟡 (AF-192) |
+| Bolsa rota | Revisiones de AF-132 | Marca "rota" en rojo y tarea de arreglarla | 🟡 (AF-192) |
+| Sensores (como Wiagro) | "Fuente del dato" (Monitoreo) | Que los datos del sensor entren solos como "fuente: sensor" | 🟢 después (AF-192) |
+| Respaldo para seguro o crédito | Historial y evidencias | Mostrar el historial de revisiones al banco o la aseguradora, con permiso | 🟢 después (AF-192) |
+| Bolsas usadas para reciclar | "Me sobra / necesito" (AF-185) | Sumar "silobolsas usadas" como ejemplo | 🟢 después (AF-185) |
+| Valor de referencia de lo guardado | Precio de referencia manual (AF-140) | "Maíz en silobolsa: X toneladas × precio de referencia de hoy = valor orientativo", con fuente y fecha del precio, meses que lleva guardado y costo de guardarlo | 🟡 (AF-193) |
+
+**Criterio del valor de referencia:** el usuario lo ve "algo especulativo", así que Agro Fields solo muestra la cuenta con un precio de referencia y su fuente y fecha, con la leyenda "valor orientativo, no es una oferta". **No dice cuándo vender ni si conviene esperar** (decisión ya tomada: Agro Fields informa y explica, no recomienda vender ni comprar). Sí puede avisar que el grano lleva muchos meses guardado o que la bolsa tiene problemas, porque eso es un riesgo de pérdida, no una opinión de mercado.
+
+### 25.59. Vender mi miel: conectar apicultores con compradores (caso Naiman Foods, 16/12/2026)
+
+**Fuente:** búsqueda pedida por el usuario el 16/12/2026 sobre Naiman Foods (Naiman S.A.), empresa familiar de Paraná (Entre Ríos) que desde 1994 compra, procesa y exporta miel y semillas a granel, sobre todo a Estados Unidos, Alemania y Colombia (datos de directorios de empresas y registros de comercio exterior; su página no cargó, confirmar antes de usarlos). **Estado:** aprobado por el usuario el 16/12/2026 ("dale"); no es especificación técnica ni acuerdo con Naiman. No se los contacta por ahora: eso se evalúa cuando la app ya tenga apicultores.
+
+**Síntesis:** Naiman no compite con Agro Fields: es un comprador de miel. Muchos apicultores chicos le venden a un intermediario porque no saben quién compra. La idea es que el apicultor publique su miel en el Mercado y que los compradores y exportadores de miel la vean por zona y le escriban. Completa la apicultura del 25.57 (AF-184 y AF-190) con la parte de vender.
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| El apicultor publica su miel | Mercado (AF-038, hoy de campos) | Tipo de aviso nuevo "Miel": cantidad de tambores, kilos, zona aproximada, cosecha (fecha) y si es orgánica | 🟢 marzo (AF-194) |
+| Datos que mira el comprador | Cosecha por apiario (AF-190) | Color de la miel, humedad, floración (de qué flor es) y análisis de laboratorio si lo tiene (foto o PDF); los kilos salen solos de la cosecha cargada | 🟢 marzo (AF-194) |
+| Los compradores ven las ofertas por zona | Mapa del Mercado, campanita del Mercado (AF-161) | Perfil "Comprador de miel" habilitado por el admin (como los brokers) y aviso en la campanita cuando aparece miel en su zona | 🟢 marzo (AF-194) |
+| Hablar y arreglar | Contacto del Mercado | El comprador le escribe al apicultor desde la app; el trato lo cierran entre ellos | 🟢 marzo (AF-194) |
+| Lista de compradores de miel | — | Lista de compradores y exportadores habilitados, para que el apicultor sepa a quién puede venderle | 🟢 después (AF-194) |
+| Venta para exportar | Listo para exportar (AF-173), desglose de la venta (AF-133) | Ejemplo de miel a granel que se exporta | Ejemplo |
+| Cuidar el Mercado | Denunciar este aviso (AF-187) | Que también sirva para los avisos de miel | 🟢 marzo (AF-187) |
+
+**Criterio:** Agro Fields conecta, no compra ni vende miel, no fija el precio ni garantiza la calidad (los análisis los carga el apicultor y se muestran como suyos). El aviso muestra la zona aproximada, nunca dónde están los apiarios, para cuidar las colmenas. Los compradores entran habilitados por el admin. Primero se programa la apicultura (AF-184 en enero y AF-190); vender la miel va después, porque usa esos datos.
