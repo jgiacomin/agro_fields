@@ -1125,6 +1125,10 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Caso de referencia: cebolla de Río Negro con la mirada en Brasil, sección 25.50. Sin AF nuevo: suma ejemplos al AF-140 (precio de referencia y aviso de temporada de venta, 🟢 marzo) y al AF-173 (exportar a Brasil).
 - Caso de referencia: China marca el ritmo del mercado mundial de carne vacuna de cara a 2027, sección 25.51. Sin AF nuevo y sin cambios en el cronograma: refuerza AF-140, AF-152 y AF-118; sirve también como publicación de caso real para la visibilidad de la app.
 
+### Incorporaciones del 17/12/2026
+
+- Caso de referencia: siembra de maíz con semilla Advanta "Aura" en un ensayo de la campaña 26/27 (estado de WhatsApp de Octavio, sección 25.60). Matriz AF-195 "¿Qué semilla usaste? y comparar semillas" (la semilla ya se carga como texto libre; 🟡 enero hacerla más fácil dentro de la carga fácil; 🟢 marzo el ensayo por franjas y la comparación del rinde en la cosecha). Ligado a AF-177, AF-134 y 25.21.
+
 ---
 
 ## 25. Casos de referencia estratégicos
@@ -2139,3 +2143,18 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Cuidar el Mercado | Denunciar este aviso (AF-187) | Que también sirva para los avisos de miel | 🟢 marzo (AF-187) |
 
 **Criterio:** Agro Fields conecta, no compra ni vende miel, no fija el precio ni garantiza la calidad (los análisis los carga el apicultor y se muestran como suyos). El aviso muestra la zona aproximada, nunca dónde están los apiarios, para cuidar las colmenas. Los compradores entran habilitados por el admin. Primero se programa la apicultura (AF-184 en enero y AF-190); vender la miel va después, porque usa esos datos.
+
+### 25.60. Siembra con semilla y ensayos (estado de WhatsApp de Octavio, 17/12/2026)
+
+**Fuente:** estado de WhatsApp de Octavio que pasó el usuario el 17/12/2026: un tractor con sembradora sembrando maíz, con bolsas de semilla Advanta y la leyenda "AURA ADVANTA ECR 26/27". Lectura probable: "Aura" es el híbrido de maíz y "ECR" un ensayo comparativo de rendimiento de la campaña 2026/27 (a confirmar con Octavio). **Estado:** aprobado por el usuario el 17/12/2026 ("Si dale"); no es especificación técnica.
+
+**Síntesis:** el productor quiere saber qué semilla sembró en cada lote y, si prueba varias, cuál rindió más. Revisado en el código el 17/12/2026: Agro Fields ya pide "Variedad o híbrido (opcional)" al crear el cultivo y en la siembra (con hectáreas y densidad), y calcula solo el rinde de cada cultivo con las cosechas (toneladas ÷ hectáreas cosechadas). Falta hacer más fácil la carga de la semilla (hoy es texto libre) y comparar varias semillas dentro de un mismo lote, porque el rinde se calcula por cultivo y no por semilla. Mientras tanto, un ensayo se puede cargar como un cultivo por cada semilla (por ejemplo, "Maíz Aura – franja 1").
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Qué semilla se sembró | ✅ "Variedad o híbrido (opcional)" al crear el cultivo y en la siembra, con densidad (texto libre) | Hacerla más fácil: botones grandes con las semillas que el productor ya cargó primero y la opción "No sé" en vez de "opcional" | 🟡 enero, dentro de la carga fácil (AF-195) |
+| Ensayo en el lote | Lotes y mapa del campo (AF-090) | Marcar que en el lote se sembraron varias semillas en franjas: qué semilla, cuántas hectáreas o surcos de cada una | 🟢 marzo (AF-195) |
+| Comparar el rinde | ✅ Rinde por cultivo calculado solo con las cosechas (25.21, AF-143); hoy se puede comparar cargando un cultivo por semilla | En la cosecha de un ensayo, anotar cuánto rindió cada franja y mostrar en palabras simples cuál rindió más, sin decirle qué comprar | 🟢 marzo (AF-195) |
+| Lo que anduvo en la zona | Mi campo y mi zona (AF-178) | Con permiso de cada productor y sin nombres, mostrar qué semillas anduvieron mejor en la zona | Idea, sin fecha |
+
+**Criterio:** Agro Fields registra y ordena lo que el productor siembra; no recomienda ni promociona marcas o híbridos, y no tiene acuerdos con semilleras. La semilla se anota tal como la carga el productor. Los datos de un productor nunca se muestran a otros sin su permiso; lo de la zona va siempre sin nombres. La primera parte entra en la carga fácil para que cargar la siembra siga siendo simple: la semilla es una pregunta más, con "No sé".
