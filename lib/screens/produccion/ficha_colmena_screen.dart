@@ -35,6 +35,10 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
   bool guardando = false;
   String? error;
 
+  /// 18/12/2026: después de guardar se muestra "Nota guardada" y el botón
+  /// para volver, así queda claro que terminó.
+  bool recienGuardada = false;
+
   // Un ID por nota: tocar Guardar dos veces no la duplica.
   late String notaId = _servicio.nuevoIdNota();
 
@@ -76,6 +80,7 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
 
   void tocar(String clave, String? opuesta) {
     setState(() {
+      recienGuardada = false;
       if (marcadas.contains(clave)) {
         marcadas.remove(clave);
       } else {
@@ -117,6 +122,7 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
         marcadas.clear();
         _texto.clear();
         notaId = _servicio.nuevoIdNota();
+        recienGuardada = true;
         // Se ve en la historia enseguida, aunque no haya señal.
         notas = [nota, ...notas];
       });
@@ -183,13 +189,34 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
             maxLength: 500,
             textCapitalization: TextCapitalization.sentences,
             decoration: decoracionCampo(ayuda: 'Ej.: cambiar 2 cuadros'),
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() => recienGuardada = false),
           ),
-          BotonGrande(
-            texto: 'Guardar nota',
-            ocupado: guardando,
-            onPressed: hayAlgo ? guardar : null,
-          ),
+          if (recienGuardada) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F2E8),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: EstiloProduccion.verde),
+              ),
+              child: const Text(
+                '✅ Nota guardada. Si no hay nada más para anotar, volvé a '
+                'las colmenas.',
+                style: TextStyle(fontSize: 16, height: 1.4),
+              ),
+            ),
+            const SizedBox(height: 10),
+            BotonGrande(
+              texto: 'Listo, volver a las colmenas',
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          ] else
+            BotonGrande(
+              texto: 'Guardar nota',
+              ocupado: guardando,
+              onPressed: hayAlgo ? guardar : null,
+            ),
           const SizedBox(height: 22),
           const TituloSeccion('Historia de esta colmena', icono: Icons.history),
           if (cargando)
@@ -226,11 +253,22 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
             'anotá otra.',
             style: TextStyle(fontSize: 14, color: EstiloProduccion.textoSuave),
           ),
-          const SizedBox(height: 24),
-          BotonGrande(
-            texto: 'Archivar (se perdió o ya no la tengo)',
-            contorno: true,
-            onPressed: () => Navigator.of(context).pop(true),
+          const SizedBox(height: 28),
+          // 18/12/2026: archivar va chico al final, para que no parezca
+          // el paso que sigue después de anotar.
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(
+                '¿Se perdió esta colmena o ya no la tenés? Archivarla',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: EstiloProduccion.textoSuave,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
           ),
         ],
       ),
