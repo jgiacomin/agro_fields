@@ -74,6 +74,39 @@ class ColmenaService {
     return guardarSinEsperar(lote.commit());
   }
 
+  // ---------------------------------------------------------------
+  // ANOTADOR DE LA COLMENA (AF-190, 2c)
+  // ---------------------------------------------------------------
+
+  CollectionReference<Map<String, dynamic>> get _notas =>
+      _db.collection(NotaColmena.coleccion);
+
+  String nuevoIdNota() => _notas.doc().id;
+
+  /// La historia de una colmena, de lo más nuevo a lo más viejo.
+  Future<List<NotaColmena>> notasDeColmena(
+      String activoAgroId, String colmenaId) async {
+    final snapshot = await _notas
+        .where('activoAgroId', isEqualTo: activoAgroId)
+        .where('colmenaId', isEqualTo: colmenaId)
+        .get();
+    return snapshot.docs
+        .map((d) => NotaColmena.fromMap(d.data(), d.id))
+        .toList()
+      ..sort((a, b) => b.fecha.compareTo(a.fecha));
+  }
+
+  /// Guarda una nota. Sin señal queda en el teléfono.
+  Future<ResultadoGuardado> anotar(NotaColmena nota) {
+    if (nota.marcas.isEmpty && (nota.texto == null || nota.texto!.isEmpty)) {
+      throw ArgumentError('Tocá algún botón o escribí algo.');
+    }
+    if ((nota.texto ?? '').length > 500) {
+      throw ArgumentError('La nota es muy larga (hasta 500 letras).');
+    }
+    return guardarSinEsperar(_notas.doc(nota.notaId).set(nota.toMap()));
+  }
+
   /// Archivar no es borrar: la colmena y su historia quedan.
   Future<ResultadoGuardado> archivar(String colmenaId) =>
       guardarSinEsperar(_col.doc(colmenaId).update({

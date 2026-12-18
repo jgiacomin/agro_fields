@@ -1428,6 +1428,30 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Anotador de la colmena (AF-190, 2c, 18/12/2026): botones rápidos y
+    // un renglón. Solo agregar: no se edita ni se borra.
+    match /notas_colmena/{notaId} {
+      allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
+
+      allow create: if puedeProduccion(request.resource.data.activoAgroId, 'crear')
+        && request.resource.data.notaId == notaId
+        && request.resource.data.cargadoPor == request.auth.uid
+        && request.resource.data.colmenaId is string
+        && get(/databases/$(database)/documents/colmenas/$(request.resource.data.colmenaId)).data.activoAgroId
+            == request.resource.data.activoAgroId
+        && request.resource.data.marcas is list
+        && request.resource.data.marcas.size() <= 10
+        && request.resource.data.marcas.hasOnly(['reinaVista', 'sinReina',
+            'fuerte', 'debil', 'buenaReserva', 'pocaReserva', 'alimento'])
+        && (request.resource.data.get('texto', null) == null
+            || (request.resource.data.texto is string
+                && request.resource.data.texto.size() <= 500))
+        && (request.resource.data.marcas.size() > 0
+            || request.resource.data.get('texto', null) != null);
+
+      allow update, delete: if false;
+    }
+
     match /eventos_productivos/{eventoId} {
       allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
 

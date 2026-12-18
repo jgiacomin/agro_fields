@@ -81,6 +81,89 @@ class Colmena {
       };
 }
 
+// ---------------------------------------------------------------------
+// Anotador de la colmena (AF-190, 2c, 18/12/2026): lo que el apicultor
+// escribía con lápiz en la tapa del cajón. Botones rápidos + un renglón.
+// Las notas son de SOLO AGREGAR: no se editan ni se borran.
+// ---------------------------------------------------------------------
+
+/// Botones rápidos, en el orden en que se muestran. Van de a pares: si se
+/// toca uno, se apaga su opuesto (reina vista / sin reina, etc.).
+const List<(String, String, String?)> marcasColmena = [
+  ('reinaVista', '👑 Reina vista', 'sinReina'),
+  ('sinReina', '❌ Sin reina', 'reinaVista'),
+  ('fuerte', '🐝 Fuerte', 'debil'),
+  ('debil', '😟 Débil', 'fuerte'),
+  ('buenaReserva', '🍯 Buena reserva', 'pocaReserva'),
+  ('pocaReserva', '⚠️ Poca reserva', 'buenaReserva'),
+  ('alimento', '🥄 Le di alimento', null),
+];
+
+String textoMarca(String clave) {
+  for (final (k, texto, _) in marcasColmena) {
+    if (k == clave) return texto;
+  }
+  return clave;
+}
+
+class NotaColmena {
+  static const String coleccion = 'notas_colmena';
+
+  final String notaId;
+  final String colmenaId;
+  final String activoAgroId;
+  final String grupoId;
+  final List<String> marcas;
+  final String? texto;
+  final DateTime fecha;
+  final String cargadoPor;
+
+  const NotaColmena({
+    required this.notaId,
+    required this.colmenaId,
+    required this.activoAgroId,
+    required this.grupoId,
+    required this.marcas,
+    required this.fecha,
+    required this.cargadoPor,
+    this.texto,
+  });
+
+  factory NotaColmena.fromMap(Map<String, dynamic> map, String id) {
+    final f = map['fecha'];
+    return NotaColmena(
+      notaId: id,
+      colmenaId: map['colmenaId'] as String? ?? '',
+      activoAgroId: map['activoAgroId'] as String? ?? '',
+      grupoId: map['grupoId'] as String? ?? '',
+      marcas: [
+        for (final m in (map['marcas'] as List<dynamic>? ?? const []))
+          if (m is String) m,
+      ],
+      texto: map['texto'] as String?,
+      fecha: f is Timestamp ? f.toDate() : DateTime.now(),
+      cargadoPor: map['cargadoPor'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'notaId': notaId,
+        'colmenaId': colmenaId,
+        'activoAgroId': activoAgroId,
+        'grupoId': grupoId,
+        'marcas': marcas,
+        'texto': texto,
+        'fecha': Timestamp.fromDate(fecha),
+        'cargadoPor': cargadoPor,
+      };
+
+  /// Una línea para la historia: "Reina vista · Fuerte · “cambiar cuadros”".
+  String get resumen => [
+        for (final m in marcas) textoMarca(m),
+        if (texto != null && texto!.isNotEmpty) '“$texto”',
+      ].join(' · ');
+}
+
 /// Arma el código de la etiqueta: "MONTE" + número con dos cifras.
 String codigoColmena(String prefijo, int numero) =>
     '$prefijo-${numero.toString().padLeft(2, '0')}';

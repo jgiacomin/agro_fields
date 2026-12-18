@@ -8,6 +8,7 @@ import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/colmena_service.dart';
 import '../../services/produccion_service.dart';
+import 'ficha_colmena_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
 
@@ -226,59 +227,16 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
     }
   }
 
-  /// 18/12/2026: al tocar una colmena se abre su ficha (con el mouse
-  /// también). Por ahora: su número, dónde está y archivarla. La revisión,
-  /// la reina y la historia de cada colmena vienen en el punto 2c.
+  /// AF-190 (2c, 18/12/2026): al tocar una colmena se abre su ficha, con
+  /// el anotador y su historia. Si ahí toca "Archivar", se archiva acá.
   Future<void> abrirColmena(Colmena c) async {
     final apiario = widget.unidades
-        .where((u) => u.unidadId == c.unidadId)
+        .where((u) => u.unidadId == (c.unidadId ?? widget.unidadId))
         .map((u) => u.nombre)
         .firstWhere((_) => true, orElse: () => 'Sin apiario');
-    final quiereArchivar = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: EstiloProduccion.fondo,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.hive,
-                      size: 34, color: EstiloProduccion.terracota),
-                  const SizedBox(width: 10),
-                  Text(
-                    c.codigo,
-                    style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.w800),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text('Apiario: $apiario', style: const TextStyle(fontSize: 17)),
-              const SizedBox(height: 4),
-              Text('Numerada el ${fechaCorta(c.fechaCreacion)}',
-                  style: const TextStyle(fontSize: 17)),
-              const SizedBox(height: 14),
-              const EstadoVacio(
-                icono: Icons.schedule,
-                texto: 'Muy pronto acá: la revisión rápida, la reina y la '
-                    'historia de esta colmena.',
-              ),
-              const SizedBox(height: 16),
-              BotonGrande(
-                texto: 'Archivar (se perdió o ya no la tengo)',
-                contorno: true,
-                onPressed: () => Navigator.of(ctx).pop(true),
-              ),
-            ],
-          ),
-        ),
+    final quiereArchivar = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => FichaColmenaScreen(colmena: c, nombreApiario: apiario),
       ),
     );
     if (quiereArchivar == true) await archivar(c);
