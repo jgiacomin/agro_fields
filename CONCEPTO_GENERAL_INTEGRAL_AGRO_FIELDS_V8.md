@@ -1134,6 +1134,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Decisión: **cerdos descartados por ahora** (sección 25.63). Agriness domina la gestión porcina en Brasil y en Argentina, y en China, EE.UU. y Australia el sector está en manos de grandes empresas. Se saca cerdos de la versión mínima de AF-184; se vuelve a evaluar solo si aparece un productor de cerdos entre los testers o los Fundadores.
 - Decisión: **la apicultura es una puerta de entrada** (sección 25.64). Plan nuevo **Pro Apícola: US$ 10 por mes o US$ 99 por año**; gratis hasta 30 colmenas en Esencial. Amplía AF-184, AF-190 y AF-191; matriz de cobro actualizada.
 - Caso de referencia: competencia en apicultura, ApiDatos y su asistente de WhatsApp (sección 25.65). Matriz AF-198 "Anotar hablando en apicultura" (🟢 después de marzo, sobre AF-176).
+- Caso de referencia: Sala Municipal de Extracción de Miel de San Rafael (sección 25.66). Matriz AF-199 "Sala de extracción" (apiario → sala → kilos de miel y cera, salas por zona); amplía AF-185 con los residuos de la extracción para el ganado.
 
 ---
 
@@ -2283,3 +2284,19 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Anotar hablando o escribiendo, como en WhatsApp ("MONTE-07 tratamiento varroa") | AF-176 (anotar con la voz) | Empezar a usarlo por la apicultura | 🟢 después de marzo (AF-198) |
 
 **Criterio:** no copiar el canal (WhatsApp) ahora; lo que nos distingue es el campo completo, el vecino y el apicultor juntos, sin señal y con trazabilidad. Anotar hablando queda para después de marzo, primero en apicultura. No se dicen cosas de ApiDatos que no estén confirmadas.
+
+### 25.66. Sala de extracción de miel y residuos para el ganado (nota de El Monterizo, San Rafael, 18/12/2026)
+
+**Fuente:** nota de El Monterizo que pasó el usuario el 18/12/2026 sobre la Sala Municipal de Extracción de Miel de San Rafael (Mendoza). Según la nota: en los primeros dos días de la temporada 2026-2027 procesó cerca de 3 toneladas (dato del municipio); el apicultor pide turno, lleva las alzas a la sala y se va con la miel, la cera y los materiales; desde la temporada pasada los productores grandes pagan una tarifa reducida y los chicos extraen gratis; horario habitual de 7 a 13, más largo en cosecha; hay un proyecto con la UTN para que los residuos de la extracción sirvan de suplemento proteico para el ganado. La nota no habla de habilitación, trazabilidad ni venta. **Estado:** aprobado por el usuario el 18/12/2026 ("dale"); no es especificación técnica ni acuerdo con el municipio.
+
+**Síntesis:** la sala de extracción es el paso que une el apiario con el tambor (25.64). Hay salas municipales y de cooperativas, a veces gratis para el chico, que muchos no conocen. Y el residuo de la extracción le puede servir al ganadero: apicultor y ganadero están en la misma app.
+
+| Aprendizaje del caso | Ya existe en Agro Fields | Falta | Etapa |
+|---|---|---|---|
+| "Llevé alzas a la sala" | Colmenas y apiarios (rama apicultura), cosecha | Paso apiario → sala de extracción → kilos de miel y de cera, con el número del DT-e de las alzas | 🟡 (AF-199, con AF-190) |
+| Salas de extracción por zona | Mapa, servicios recomendados (25.62) | Listado de salas (municipal, cooperativa o privada) con zona, horario y si es gratis para el chico, cargado con fuente | 🟢 marzo (AF-199) |
+| Pedir turno en la sala | — | Pedido de turno desde la app (solo si la sala lo acepta) | 🟢 después (AF-199) |
+| Residuos de la extracción para el ganado | "Me sobra / necesito" (AF-185) | Sumar "residuos de extracción de miel" como ejemplo, entre apicultor y ganadero | 🟢 después (AF-185) |
+| Publicidad en San Rafael | Caso granizo (25.48), página web | "Del apiario a la sala, todo anotado" para los apicultores de la zona | Publicidad |
+
+**Criterio:** Agro Fields no administra salas ni da turnos por su cuenta; muestra lo que la sala informa, con fuente y fecha. El uso del residuo como suplemento es un proyecto: la app no dice que sirva ni cómo darlo (eso es del veterinario o el nutricionista).
