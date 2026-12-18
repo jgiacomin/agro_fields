@@ -1133,6 +1133,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 - Decisión: **cerdos descartados por ahora** (sección 25.63). Agriness domina la gestión porcina en Brasil y en Argentina, y en China, EE.UU. y Australia el sector está en manos de grandes empresas. Se saca cerdos de la versión mínima de AF-184; se vuelve a evaluar solo si aparece un productor de cerdos entre los testers o los Fundadores.
 - Decisión: **la apicultura es una puerta de entrada** (sección 25.64). Plan nuevo **Pro Apícola: US$ 10 por mes o US$ 99 por año**; gratis hasta 30 colmenas en Esencial. Amplía AF-184, AF-190 y AF-191; matriz de cobro actualizada.
+- Caso de referencia: competencia en apicultura, ApiDatos y su asistente de WhatsApp (sección 25.65). Matriz AF-198 "Anotar hablando en apicultura" (🟢 después de marzo, sobre AF-176).
 
 ---
 
@@ -2266,3 +2267,19 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Cosecha por apiario, sala de extracción, tambores con su código y de qué apiarios salió la miel | Cosecha y Vender mi miel | 🟡 / 🟢 marzo (AF-190, AF-194) |
 
 **Criterio de trazabilidad:** Agro Fields **no emite** el DT-e ni inscribe en el RENAPA (eso se hace en SENASA y en el Ministerio); guarda los números y las fechas para que el apicultor tenga toda la historia junta y la pueda mostrar al acopiador o al exportador. No dice qué es obligatorio sin la fuente y la fecha.
+
+### 25.65. Competencia en apicultura: ApiDatos y su asistente de WhatsApp (18/12/2026)
+
+**Fuente:** aviso de ApiDatos que pasó el usuario el 18/12/2026: "¿Y si tu apiario pudiera hablar?". Con un asistente de WhatsApp se pregunta qué pasó en un apiario, se consultan datos y registros, se registran visitas y tratamientos, se ve la producción y se ordenan gastos y movimientos ("Vos lo escribís, nosotros lo anotamos"). Se buscó el 18/12/2026 y no apareció su página ni su app: no se sabe de dónde es, cuánto cobra ni cuántos usuarios tiene (por el lenguaje del aviso parece argentina; a confirmar). **Estado:** anotado por pedido del usuario el 18/12/2026 ("dale anotalo"); no es especificación técnica.
+
+**Síntesis:** confirma que la apicultura es un mercado que vale la pena (25.64) y que ya hay quien apunta al apicultor argentino. Su fuerte es anotar por WhatsApp, la misma idea que ARGRO.ai con la ganadería (25.39, AF-176 "anotar con la voz"). Afuera también hay apps apícolas con suscripción (por ejemplo, Beekeeper App y ApiManager).
+
+| Aprendizaje del caso | Ya existe en Agro Fields | Falta | Etapa |
+|---|---|---|---|
+| Productor y apicultor en la misma app | Campos, aplicación terrestre (GAP-APLI-01) | Aviso de "el vecino va a fumigar" y apiario en campo ajeno | 🟢 marzo (AF-191) |
+| Cada colmena con su número | Colmenas numeradas ("MONTE-01"), rama apicultura, 18/12/2026 | Etiqueta con QR y revisión por colmena | 🟡 (AF-190, 2b y 2c) |
+| Anotar sin señal en el apiario | Guardado sin señal (GAP-OFF) | — | Ya está |
+| Del apiario al tambor | Cosecha, traslados | RENAPA, DT-e, tambores (25.64) y vender la miel (AF-194) | 🟡 / 🟢 marzo |
+| Anotar hablando o escribiendo, como en WhatsApp ("MONTE-07 tratamiento varroa") | AF-176 (anotar con la voz) | Empezar a usarlo por la apicultura | 🟢 después de marzo (AF-198) |
+
+**Criterio:** no copiar el canal (WhatsApp) ahora; lo que nos distingue es el campo completo, el vecino y el apicultor juntos, sin señal y con trazabilidad. Anotar hablando queda para después de marzo, primero en apicultura. No se dicen cosas de ApiDatos que no estén confirmadas.
