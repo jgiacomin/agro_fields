@@ -188,7 +188,7 @@ blockquote footer{margin-top:12px;color:#ffcfa8;font-size:16px}
 .btn-play svg{width:20px;height:20px}
 .celus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px;max-width:900px;margin-inline:auto}
 .celus figure{margin:0;text-align:center}
-.celu{position:relative;aspect-ratio:9/19;border:10px solid var(--night);border-radius:34px;background:var(--pale);overflow:hidden;display:grid;place-items:center;box-shadow:0 18px 40px #0002}
+.celu{position:relative;aspect-ratio:9/16;border:10px solid var(--night);border-radius:34px;background:var(--pale);overflow:hidden;display:grid;place-items:center;box-shadow:0 18px 40px #0002}
 .celu span{padding:16px;color:var(--soft);font-size:15px}
 .celu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .celus figcaption{margin-top:12px;font:700 18px Archivo,sans-serif}
@@ -225,6 +225,16 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.aviso{transition:none}}
 [hidden]{display:none!important}
+/* 17/12/2026: sección del video */
+.video .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.video .wrap p{margin-top:14px}
+.video video{width:min(360px,100%);aspect-ratio:9/16;border-radius:24px;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.25);display:block;margin:0 auto}
+@media (max-width:760px){.video .wrap{grid-template-columns:minmax(0,1fr);text-align:center}.video video{width:min(420px,100%)}}
+.videos2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:28px}
+.videos2 figure{margin:0;text-align:center}
+.videos2 figcaption{font:700 20px Archivo,sans-serif;margin-top:12px}
+.videos2 video{width:min(340px,100%);aspect-ratio:9/16;border-radius:24px;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.25);display:block;margin:0 auto}
+@media (max-width:760px){.videos2{grid-template-columns:minmax(0,1fr)}.videos2 video{width:min(420px,100%)}}
 </style>
 <!-- Google Analytics (16/12/2026): cuenta las visitas a la página. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G3N5MTDL8N"></script>
@@ -264,6 +274,36 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
         </div>
       </div>
       <img class="sello" src="img/logo_agro_fields.png" alt="Logo de Agro Fields: un sol saliendo detrás de un engranaje sobre surcos">
+    </div>
+  </section>
+
+  <section class="band video" id="video">
+    <div class="wrap">
+      <div>
+        <h2>El campo es historia, es familia, es pueblo</h2>
+        <p>Todo empezó con alguien trabajando la tierra. Con Agro Fields no solo contás tu historia, sino la de un pueblo.</p>
+        <p>Mirá en menos de un minuto cómo te acompaña la app, también cuando el clima aprieta.</p>
+      </div>
+      <video controls playsinline preload="metadata" poster="img/video_agro_fields.jpg">
+        <source src="img/video_agro_fields.mp4" type="video/mp4">
+        Tu navegador no puede mostrar el video.
+      </video>
+    </div>
+  </section>
+
+  <section class="band quien" id="videos-roles">
+    <div class="wrap">
+      <h2>Para inmobiliarias y profesionales del campo</h2>
+      <div class="videos2">
+        <figure>
+          <video controls playsinline preload="metadata" poster="img/video_inmobiliarias.jpg"><source src="img/video_inmobiliarias.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video>
+          <figcaption>Inmobiliarias y corredores</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="metadata" poster="img/video_profesionales.jpg"><source src="img/video_profesionales.mp4" type="video/mp4">Tu navegador no puede mostrar el video.</video>
+          <figcaption>Ingenieros, veterinarios y profesionales</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -332,8 +372,8 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
     </div>
   </section>
 
-  <!-- 17/12/2026: escondida hasta tener las 3 capturas del celular. Para mostrarla, sacar "hidden". -->
-  <section class="band seguir" id="asi-se-ve" hidden>
+  <!-- 17/12/2026: capturas reales puestas, sección visible. -->
+  <section class="band seguir" id="asi-se-ve">
     <div class="wrap">
       <h2>Así se ve en el celular</h2>
       <!-- Poner las capturas reales en web_publica/img con estos nombres. Mientras no estén, se ve el marco con el texto. -->
