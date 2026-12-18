@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/utils/guardado_offline.dart';
 import '../models/activos/colmena_model.dart';
+import '../models/activos/cosecha_miel_model.dart';
 
 /// Concepto 25.64 y AF-190 (18/12/2026): guarda y lee las colmenas con su
 /// número de Agro Fields. Las reglas de Firestore deciden quién puede:
@@ -105,6 +106,36 @@ class ColmenaService {
       throw ArgumentError('La nota es muy larga (hasta 500 letras).');
     }
     return guardarSinEsperar(_notas.doc(nota.notaId).set(nota.toMap()));
+  }
+
+  // ---------------------------------------------------------------
+  // COSECHA DE MIEL (AF-199)
+  // ---------------------------------------------------------------
+
+  CollectionReference<Map<String, dynamic>> get _cosechas =>
+      _db.collection(CosechaMiel.coleccion);
+
+  String nuevoIdCosecha() => _cosechas.doc().id;
+
+  /// Las cosechas de un lote de colmenas, de la más nueva a la más vieja.
+  Future<List<CosechaMiel>> cosechasDeGrupo(
+      String activoAgroId, String grupoId) async {
+    final snapshot = await _cosechas
+        .where('activoAgroId', isEqualTo: activoAgroId)
+        .where('grupoId', isEqualTo: grupoId)
+        .get();
+    return snapshot.docs
+        .map((d) => CosechaMiel.fromMap(d.data(), d.id))
+        .toList()
+      ..sort((a, b) => b.fecha.compareTo(a.fecha));
+  }
+
+  /// Guarda una cosecha. Sin señal queda en el teléfono.
+  Future<ResultadoGuardado> registrarCosecha(CosechaMiel cosecha) {
+    final errores = cosecha.validar();
+    if (errores.isNotEmpty) throw ArgumentError(errores.join(' '));
+    return guardarSinEsperar(
+        _cosechas.doc(cosecha.cosechaId).set(cosecha.toMap()));
   }
 
   /// Archivar no es borrar: la colmena y su historia quedan.

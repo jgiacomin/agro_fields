@@ -1452,6 +1452,46 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Cosecha de miel (AF-199, Concepto 25.66, 18/12/2026): del apiario a
+    // la sala de extracción. Agro Fields no emite el DT-e: solo guarda el
+    // número. Solo agregar: no se edita ni se borra.
+    match /cosechas_miel/{cosechaId} {
+      allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
+
+      allow create: if puedeProduccion(request.resource.data.activoAgroId, 'crear')
+        && request.resource.data.cosechaId == cosechaId
+        && request.resource.data.cargadoPor == request.auth.uid
+        && request.resource.data.grupoId is string
+        && get(/databases/$(database)/documents/grupos_productivos/$(request.resource.data.grupoId)).data.activoAgroId
+            == request.resource.data.activoAgroId
+        && request.resource.data.kilosMiel is number
+        && request.resource.data.kilosMiel >= 0
+        && request.resource.data.kilosMiel <= 100000
+        && (request.resource.data.get('kilosCera', null) == null
+            || (request.resource.data.kilosCera is number
+                && request.resource.data.kilosCera >= 0
+                && request.resource.data.kilosCera <= 10000))
+        && (request.resource.data.get('alzas', null) == null
+            || (request.resource.data.alzas is int
+                && request.resource.data.alzas > 0
+                && request.resource.data.alzas <= 5000))
+        && (request.resource.data.get('tambores', null) == null
+            || (request.resource.data.tambores is int
+                && request.resource.data.tambores > 0
+                && request.resource.data.tambores <= 1000))
+        && (request.resource.data.get('salaExtraccion', null) == null
+            || (request.resource.data.salaExtraccion is string
+                && request.resource.data.salaExtraccion.size() <= 120))
+        && (request.resource.data.get('numeroDte', null) == null
+            || (request.resource.data.numeroDte is string
+                && request.resource.data.numeroDte.size() <= 40))
+        && (request.resource.data.get('observaciones', null) == null
+            || (request.resource.data.observaciones is string
+                && request.resource.data.observaciones.size() <= 500));
+
+      allow update, delete: if false;
+    }
+
     match /eventos_productivos/{eventoId} {
       allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
 

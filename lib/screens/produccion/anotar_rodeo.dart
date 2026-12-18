@@ -4,6 +4,7 @@ import '../../models/activos/evento_productivo_model.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/calculo_existencias.dart';
+import 'cosecha_miel_screen.dart';
 import 'produccion_estilo.dart';
 import 'registrar_evento_screen.dart';
 
@@ -63,6 +64,9 @@ const _opcionesColmenas = [
       TipoEventoProductivo.movimiento),
   _Opcion('Núcleo a colmena', 'el núcleo ya creció', Icons.trending_up,
       TipoEventoProductivo.cambioCategoria),
+  // AF-199 (18/12/2026): abre la pantalla propia de la cosecha de miel.
+  _Opcion('Cosecha de miel', 'kilos y sala', Icons.water_drop_outlined,
+      TipoEventoProductivo.cosecha),
 ];
 
 Future<bool> anotarLoQueHicisteRodeo(
@@ -120,6 +124,22 @@ Future<bool> anotarLoQueHicisteRodeo(
   );
 
   if (eleccion == null || !context.mounted) return false;
+  // AF-199: la cosecha de miel tiene su propia pantalla (sin hectáreas).
+  if (grupo.esApicola && eleccion.tipo == TipoEventoProductivo.cosecha) {
+    final guardoMiel = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CosechaMielScreen(
+          grupo: grupo,
+          unidades: unidades,
+          unidadId: existencias.porUnidad.keys.isNotEmpty
+              ? existencias.porUnidad.keys.first
+              : grupo.unidadInicialId,
+          totalColmenas: existencias.totalCabezas,
+        ),
+      ),
+    );
+    return guardoMiel == true;
+  }
   final guardo = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) => RegistrarEventoScreen(
