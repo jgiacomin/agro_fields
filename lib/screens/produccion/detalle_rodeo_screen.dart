@@ -249,14 +249,20 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
     final unidadId = existencias.porUnidad.keys.isNotEmpty
         ? existencias.porUnidad.keys.first
         : widget.grupo.unidadInicialId;
-    await Navigator.of(context).push(MaterialPageRoute(
+    final cambio = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => ColmenasScreen(
         grupo: widget.grupo,
         unidades: widget.unidades,
         unidadId: unidadId,
         totalColmenas: existencias.totalCabezas,
+        categoria: categoriaPrincipal(existencias.porCategoria),
       ),
     ));
+    // Si se archivó alguna, se anotó la salida: se recargan las cuentas.
+    if (cambio == true) {
+      huboCambios = true;
+      await cargar();
+    }
   }
 
   Widget _cuantosHay() {

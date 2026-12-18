@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/colmena_model.dart';
+import '../../models/activos/evento_productivo_model.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/colmena_service.dart';
+import '../../services/produccion_service.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
 
@@ -13,6 +15,15 @@ import '../../widgets/barra_campo.dart';
 /// Cada colmena del lote con su número de Agro Fields (por ejemplo
 /// "MONTE-07"), para escribirlo o marcarlo en la cámara de cría.
 /// Más adelante: etiqueta con QR (2b) y revisión de cada colmena (2c).
+/// La categoría con más colmenas del lote ("colmenas" o "núcleos"), para
+/// anotar la salida al archivar. Si no hay, "colmenas".
+String categoriaPrincipal(Map<String, int> porCategoria) {
+  if (porCategoria.isEmpty) return 'colmenas';
+  return porCategoria.entries
+      .reduce((a, b) => b.value > a.value ? b : a)
+      .key;
+}
+
 class ColmenasScreen extends StatefulWidget {
   final GrupoProductivo grupo;
   final List<UnidadProductiva> unidades;
@@ -24,12 +35,17 @@ class ColmenasScreen extends StatefulWidget {
   /// Cuántas colmenas tiene el lote según lo cargado (para sugerir).
   final int totalColmenas;
 
+  /// 18/12/2026: la categoría con la que se cuentan ("colmenas" o
+  /// "núcleos"), para anotar la salida al archivar.
+  final String categoria;
+
   const ColmenasScreen({
     super.key,
     required this.grupo,
     required this.unidades,
     required this.unidadId,
     required this.totalColmenas,
+    this.categoria = 'colmenas',
   });
 
   @override
@@ -38,6 +54,11 @@ class ColmenasScreen extends StatefulWidget {
 
 class _ColmenasScreenState extends State<ColmenasScreen> {
   final ColmenaService _servicio = ColmenaService();
+  final ProduccionService _produccion = ProduccionService();
+
+  /// true si se anotó algo que cambia el total del lote (para que la
+  /// pantalla anterior se recargue al volver).
+  bool huboCambios = false;
 
   bool cargando = true;
   String? error;
@@ -263,31 +284,65 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
     if (quiereArchivar == true) await archivar(c);
   }
 
+  /// 18/12/2026: al archivar se pregunta por qué y se anota sola la
+  /// salida ("Se perdieron · 1 colmena"), así el total del lote baja y
+  /// queda en la historia. No se borra nada.
   Future<void> archivar(Colmena c) async {
-    final ok = await showDialog<bool>(
+    final motivo = await showDialog<MotivoBaja>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Archivar ${c.codigo}'),
+        title: Text('¿Por qué archivás ${c.codigo}?'),
         content: const Text(
-          'Por ejemplo, si se perdió o ya no la tenés. No se borra: queda '
-          'en la historia y su número no se vuelve a usar.',
+          'No se borra: queda en la historia y su número no se vuelve a '
+          'usar. Se anota la salida de 1 colmena.',
         ),
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
         actions: [
+          for (final (m, texto) in const [
+            (MotivoBaja.muerte, 'Se perdió (muerta o vacía)'),
+            (MotivoBaja.venta, 'La vendí'),
+            (MotivoBaja.otro, 'Otro motivo'),
+          ])
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(m),
+              child: Text(texto),
+            ),
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
+            onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Archivar'),
           ),
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    if (motivo == null || !mounted) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     final mensajero = ScaffoldMessenger.of(context);
     try {
-      avisarGuardado(mensajero, await _servicio.archivar(c.colmenaId));
+      final ahora = DateTime.now();
+      final salida = EventoProductivo(
+        eventoId: _produccion.nuevoIdEvento(),
+        activoAgroId: widget.grupo.activoAgroId,
+        grupoId: widget.grupo.grupoId,
+        tipo: TipoEventoProductivo.baja,
+        fechaHecho: ahora,
+        fechaCarga: ahora,
+        cargadoPor: uid,
+        unidadId: c.unidadId ?? widget.unidadId,
+        cantidad: 1,
+        categoria: widget.categoria,
+        motivo: motivo,
+        observaciones: 'Colmena ${c.codigo} archivada',
+      );
+      final errores = salida.validar();
+      if (errores.isNotEmpty) {
+        _avisar(errores.join(' '));
+        return;
+      }
+      await _servicio.archivar(c.colmenaId);
+      avisarGuardado(mensajero, await _produccion.registrarEvento(salida));
+      huboCambios = true;
       await cargar();
     } catch (e) {
       _avisar('No se pudo archivar: $e');
@@ -301,7 +356,12 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope<bool>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.of(context).pop(huboCambios);
+      },
+      child: Scaffold(
       appBar: BarraCampo(title: const Text('Colmenas una por una')),
       body: cargando
           ? const Center(child: CircularProgressIndicator())
@@ -426,6 +486,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
             onPressed: cargando || error != null ? null : numerar,
           ),
         ),
+      ),
       ),
     );
   }

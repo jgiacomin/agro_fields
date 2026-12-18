@@ -521,6 +521,9 @@ String nombreCategoria(String clave, {int cantidad = 2}) {
     'ternera': 'Ternera',
     'novillito': 'Novillito',
     'novillo': 'Novillo',
+    // 18/12/2026: apicultura ("1 colmena", no "1 colmenas").
+    'colmenas': 'Colmena',
+    'núcleos': 'Núcleo',
   };
   final tabla = cantidad == 1 ? singulares : plurales;
   if (tabla.containsKey(clave)) return tabla[clave]!;

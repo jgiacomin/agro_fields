@@ -295,6 +295,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                           Icons.grass,
                           EstiloProduccion.verde,
                         ),
+                        // 18/12/2026: al apicultor las hectáreas no le dicen
+                        // nada; en Apicultura no se muestran.
+                        if (widget.actividad != 'apicultura')
                         (
                           numeroAgro(haVisibles),
                           esAgricultura ? 'ha en lotes' : 'ha cargadas',
@@ -813,6 +816,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                         ? existencias.porUnidad.keys.first
                         : rodeo.grupo.unidadInicialId,
                     totalColmenas: existencias.totalCabezas,
+                    categoria: categoriaPrincipal(existencias.porCategoria),
                   )),
                 ),
               ],
