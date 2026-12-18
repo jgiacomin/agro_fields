@@ -51,6 +51,8 @@ dependencies:
   # interruptor en el celular.
   local_auth: ^2.3.0
   shared_preferences: ^2.3.3
+  pdf: ^3.14.0
+  printing: ^5.16.0
 
 
 dev_dependencies:

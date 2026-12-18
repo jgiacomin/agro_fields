@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 
 import '../../core/utils/guardado_offline.dart';
 import '../../models/activos/colmena_model.dart';
@@ -7,6 +8,7 @@ import '../../models/activos/evento_productivo_model.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/colmena_service.dart';
+import '../../services/etiquetas_colmena.dart';
 import '../../services/produccion_service.dart';
 import 'ficha_colmena_screen.dart';
 import 'produccion_estilo.dart';
@@ -307,6 +309,51 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
     }
   }
 
+  /// AF-190 (2b): arma la hoja de etiquetas con QR de las colmenas
+  /// activas y abre la ventana de imprimir (o guardar como PDF).
+  Future<void> imprimirEtiquetas() async {
+    if (activas.isEmpty) return;
+    final seguir = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Etiquetas con QR'),
+        content: Text(
+          'Se arman ${activas.length} etiquetas (24 por hoja).\n\n'
+          'Para que aguanten el sol y la lluvia:\n'
+          '• Imprimilas en impresora láser, sobre etiqueta de vinilo o '
+          'poliéster (el papel común se deshace).\n'
+          '• O llevá el PDF a una casa de etiquetas que imprima por calor '
+          '(transferencia térmica), que es lo que más dura.\n'
+          '• Igual marcá el número a fuego o con pintura en la cámara de '
+          'cría, por si se borra la etiqueta.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Armar etiquetas'),
+          ),
+        ],
+      ),
+    );
+    if (seguir != true || !mounted) return;
+    try {
+      final bytes = await hojaEtiquetasColmenas(
+        colmenas: activas,
+        nombreApiario: _nombreApiario.isEmpty ? 'Apiario' : _nombreApiario,
+      );
+      await Printing.layoutPdf(
+        name: 'Etiquetas ${widget.grupo.nombre}',
+        onLayout: (_) async => bytes,
+      );
+    } catch (e) {
+      _avisar('No se pudieron armar las etiquetas: $e');
+    }
+  }
+
   void _avisar(String texto) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
@@ -407,6 +454,14 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
                           ],
                         ),
                       if (activas.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        // AF-190 (2b): etiquetas con QR para imprimir.
+                        BotonGrande(
+                          texto: 'Imprimir etiquetas con QR',
+                          icono: Icons.qr_code_2,
+                          contorno: true,
+                          onPressed: imprimirEtiquetas,
+                        ),
                         const SizedBox(height: 10),
                         const Text(
                           'Tocá una colmena para ver su ficha.',
