@@ -2248,3 +2248,21 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Versión en portugués | Idiomas (25.61) | Para entrar a Brasil | 🟢 (AF-048, AF-049) |
 
 **Criterio:** la apicultura se programa como una actividad más del mismo núcleo, no como una app aparte. Agro Fields registra y ordena; no da consejos sanitarios (eso es del técnico apícola) y no autoriza ni prohíbe aplicaciones. El mapa nunca muestra a otros dónde están los apiarios.
+
+**Historia y trazabilidad de la colmena (agregado el 18/12/2026, verificado en fuentes oficiales):**
+
+- **RENAPA** (Ministerio de Agricultura): según su página oficial, la inscripción es obligatoria y gratuita para quien tenga 5 colmenas o más, se hace en la provincia del domicilio del apicultor (no donde están las colmenas), dura 2 años y es indispensable para comercializar. Pide la ubicación GPS de los apiarios, la cantidad de colmenas y la sala de extracción. La página no dice que el número identifique cada cajón.
+- **DT-e** (SENASA): ampara el movimiento de colmenas, núcleos, paquetes de abejas, celdas reales y reinas, con origen y destino (Resolución SENASA 278/2013); se emite por autogestión con el RENAPA y los apiarios registrados. Desde 2026 también se exige, de forma gradual, para llevar alzas melarias del apiario a la sala de extracción, y la sala cierra el DT-e (Sistema de Trazabilidad Apícola, SITA).
+- **Tambores:** los tambores de miel llevan un rótulo de SENASA con código (Resolución SENASA E 5/2018); el origen es el apicultor y su sala de extracción.
+- **Reinas:** las cabañas apícolas tienen su registro (Resolución SENASA 75/03). No hay pedigrí individual; el apicultor sabe de dónde compró la reina y cuándo la cambió.
+- **Lo que no se confirmó:** el texto que trajo el usuario (resumen de una IA) decía que el número de RENAPA identifica cada cajón; las fuentes oficiales no lo dicen, así que no se usa.
+
+| Lo que guarda Agro Fields | Dónde | Etapa |
+|---|---|---|
+| Número de RENAPA del apicultor y su vencimiento (aviso antes de que venza a los 2 años) | Perfil o campo | 🟡 (AF-190) |
+| De dónde vino cada colmena: comprada (a quién), división propia (de cuál) o enjambre | Alta de colmenas (ya está la base: "Las compré / Las armé yo / Otro") | 🟡 enero (AF-184) |
+| La reina: fecha de cambio, comprada a una cabaña (cuál) o criada por la colmena, raza si se sabe | Revisión de la colmena | 🟡 (AF-190) |
+| Número del DT-e en cada mudanza de colmenas y en cada envío de alzas a la sala | Traslados | 🟡 (AF-190) |
+| Cosecha por apiario, sala de extracción, tambores con su código y de qué apiarios salió la miel | Cosecha y Vender mi miel | 🟡 / 🟢 marzo (AF-190, AF-194) |
+
+**Criterio de trazabilidad:** Agro Fields **no emite** el DT-e ni inscribe en el RENAPA (eso se hace en SENASA y en el Ministerio); guarda los números y las fechas para que el apicultor tenga toda la historia junta y la pueda mostrar al acopiador o al exportador. No dice qué es obligatorio sin la fuente y la fecha.
