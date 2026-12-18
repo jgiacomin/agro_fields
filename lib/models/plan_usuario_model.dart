@@ -6,7 +6,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// Solo el administrador la escribe (desde la consola de Firebase); cada
 /// usuario lee la suya. Si no hay documento, el usuario es Esencial.
 /// En 2027 no se cobra ni se corta nada: los límites solo se informan.
-enum TipoPlan { esencial, proProductor, proBroker, business, businessInmobiliaria }
+/// Pro Apícola (18/12/2026, Concepto 25.64): plan para el apicultor.
+/// Va al final para no cambiar el orden de los que ya existían.
+enum TipoPlan {
+  esencial,
+  proProductor,
+  proBroker,
+  business,
+  businessInmobiliaria,
+  proApicola,
+}
 
 /// Grupo de los Fundadores (10 en total, decidido 16/12/2026).
 enum GrupoFundador { gestion, inmobiliaria }
@@ -32,7 +41,18 @@ class PlanUsuario {
     TipoPlan.proBroker: 29,
     TipoPlan.business: 59,
     TipoPlan.businessInmobiliaria: 79,
+    TipoPlan.proApicola: 10,
   };
+
+  /// Precio por año en dólares, cuando hay pago anual propio
+  /// (Pro Apícola: el apicultor cobra cuando vende la miel).
+  static const Map<TipoPlan, int> precioAnualUsd = {
+    TipoPlan.proApicola: 99,
+  };
+
+  /// Colmenas que entran gratis en Esencial (18/12/2026). En 2027 solo
+  /// se informa: no se corta nada.
+  static const int colmenasEsencial = 30;
 
   /// Límites (null = sin límite). En 2027 solo se informan.
   static const Map<TipoPlan, int?> personasInvitadas = {
@@ -41,6 +61,7 @@ class PlanUsuario {
     TipoPlan.proBroker: 1,
     TipoPlan.business: null,
     TipoPlan.businessInmobiliaria: 10,
+    TipoPlan.proApicola: 10,
   };
 
   static const Map<TipoPlan, int?> camposPublicados = {
@@ -49,6 +70,7 @@ class PlanUsuario {
     TipoPlan.proBroker: 15,
     TipoPlan.business: null,
     TipoPlan.businessInmobiliaria: null,
+    TipoPlan.proApicola: 1,
   };
 
   static const Map<TipoPlan, String> espacioArchivos = {
@@ -57,6 +79,7 @@ class PlanUsuario {
     TipoPlan.proBroker: '10 GB',
     TipoPlan.business: '50 GB',
     TipoPlan.businessInmobiliaria: '50 GB',
+    TipoPlan.proApicola: '10 GB',
   };
 
   final String usuarioId;
@@ -146,6 +169,8 @@ String nombrePlan(TipoPlan p) {
       return 'Business';
     case TipoPlan.businessInmobiliaria:
       return 'Business Inmobiliaria';
+    case TipoPlan.proApicola:
+      return 'Pro Apícola';
   }
 }
 

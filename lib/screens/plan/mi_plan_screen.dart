@@ -102,7 +102,11 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
                   const Text('Gratis para siempre.',
                       style: TextStyle(color: EstiloProduccion.verde))
                 else
-                  Text('US\$ $precio por mes (referencia).'),
+                  Text(PlanUsuario.precioAnualUsd[efectivo] == null
+                      ? 'US\$ $precio por mes (referencia).'
+                      : 'US\$ $precio por mes o US\$ '
+                          '${PlanUsuario.precioAnualUsd[efectivo]} por año '
+                          '(referencia).'),
               ],
             ),
           ),
@@ -143,7 +147,9 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
             icono: Icons.workspace_premium,
             texto: 'Esencial es gratis para siempre. Si querés más, podés '
                 'probar Pro gratis durante 1 mes. Los primeros 100 que se '
-                'pasen a Pro pagan 30% menos mientras sigan suscriptos.',
+                'pasen a Pro pagan 30% menos mientras sigan suscriptos. '
+                'Si sos apicultor, hasta 30 colmenas son gratis; con más, '
+                'está Pro Apícola: US\$ 10 por mes o US\$ 99 por año.',
           ),
         ],
         const SizedBox(height: 16),
