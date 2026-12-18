@@ -1120,7 +1120,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 ### Incorporaciones del 11/12/2026
 
 - Caso de referencia: daños por granizo, viento y temporales (San Rafael y Lavalle en Mendoza, Olivares de San Nicolás y Traslasierra en Córdoba, Laguna Naineck en Formosa), sección 25.48. Matriz AF-183 "Me dañó el clima": guía web "Te cayó piedra: qué hacer" ya publicada; fotos del cultivo sano, ayuda para la foto del daño, "Mi seguro del campo" y "¿Mi campo entra en la emergencia?". Etapas aprobadas el 11/12/2026: antes del ~15/12 en la guía web el aviso sobre la lucha antigranizo y el consejo para la foto del daño; 🔴 enero la guía dentro de la app; 🟡 febrero fotos del cultivo sano; 🟢 marzo "Mi seguro del campo" (propio de Agro Fields, sin depender de NEXORA) y "¿Mi campo entra en la emergencia?"; 🟢 después, a evaluar, "quién necesita y quién puede dar una mano".
-- Decisión: versión mínima de apicultura, tambo, cerdos y ovejas/cabras para 🟡 enero, sobre el mismo núcleo productivo que aves y peces (AF-110), sin esperar a tener un Fundador de cada actividad; si en la prueba cerrada aparece uno, se adelanta su actividad. Matriz AF-184.
+- Decisión: versión mínima de apicultura, tambo, cerdos y ovejas/cabras para 🟡 enero, sobre el mismo núcleo productivo que aves y peces (AF-110), sin esperar a tener un Fundador de cada actividad; si en la prueba cerrada aparece uno, se adelanta su actividad. Matriz AF-184. (Actualizado el 18/12/2026: los cerdos salen de esta versión mínima; ver 25.63.)
 - Caso de referencia: alfalfa de exportación (Córdoba, publicación de Infocampo sobre una inversión de US$ 60 millones para procesar y exportar alfalfa), sección 25.49. Sin AF nuevo: amplía AF-134 con los cortes de la pastura y la venta a procesadora o exportadora (🟢 marzo), ligado a AF-173.
 - Caso de referencia: cebolla de Río Negro con la mirada en Brasil, sección 25.50. Sin AF nuevo: suma ejemplos al AF-140 (precio de referencia y aviso de temporada de venta, 🟢 marzo) y al AF-173 (exportar a Brasil).
 - Caso de referencia: China marca el ritmo del mercado mundial de carne vacuna de cara a 2027, sección 25.51. Sin AF nuevo y sin cambios en el cronograma: refuerza AF-140, AF-152 y AF-118; sirve también como publicación de caso real para la visibilidad de la app.
@@ -1128,6 +1128,11 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 ### Incorporaciones del 17/12/2026
 
 - Caso de referencia: siembra de maíz con semilla Advanta "Aura" en un ensayo de la campaña 26/27 (estado de WhatsApp de Octavio, sección 25.60). Matriz AF-195 "¿Qué semilla usaste? y comparar semillas" (la semilla ya se carga como texto libre; 🟡 enero hacerla más fácil dentro de la carga fácil; 🟢 marzo el ensayo por franjas y la comparación del rinde en la cosecha). Ligado a AF-177, AF-134 y 25.21.
+
+### Incorporaciones del 18/12/2026
+
+- Decisión: **cerdos descartados por ahora** (sección 25.63). Agriness domina la gestión porcina en Brasil y en Argentina, y en China, EE.UU. y Australia el sector está en manos de grandes empresas. Se saca cerdos de la versión mínima de AF-184; se vuelve a evaluar solo si aparece un productor de cerdos entre los testers o los Fundadores.
+- Decisión: **la apicultura es una puerta de entrada** (sección 25.64). Plan nuevo **Pro Apícola: US$ 10 por mes o US$ 99 por año**; gratis hasta 30 colmenas en Esencial. Amplía AF-184, AF-190 y AF-191; matriz de cobro actualizada.
 
 ---
 
@@ -2106,6 +2111,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 **Criterio:** Agro Fields avisa y conecta vecinos; no autoriza ni prohíbe aplicaciones (eso lo deciden las normas y los organismos de cada lugar). El aviso solo muestra la zona aproximada y la fecha, sin datos privados del vecino.
 
+**Actualización del 18/12/2026:** la apicultura pasa a ser una puerta de entrada de Agro Fields, con plan propio (Pro Apícola). Ver 25.64.
+
 
 ### 25.58. Silobolsas: lo que vio el usuario sobre silobolsas inteligentes (Wiagro y otros, 16/12/2026)
 
@@ -2194,7 +2201,9 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 
 **Criterio:** Agro Fields muestra la superficie con su fuente y su fecha, y nunca presenta un dato informado como verificado. No dice "recuperable" sin el aviso del OTBN al lado: limpiar renoval o monte puede estar prohibido. No mide por satélite ni certifica superficies; los informes son de quien los hizo y se muestran como suyos. No contactar a AgroMapa ni a otras empresas hasta tener usuarios en el Mercado.
 
-### 25.63. Cerdos: un año de récords con señales de alerta (posteo de Canal Rural, 18/12/2026)
+### 25.63. Cerdos: un año de récords con señales de alerta (posteo de Canal Rural, 18/12/2026) — DESCARTADO POR AHORA
+
+**Decisión del 18/12/2026 (usuario):** "saquemos cerdos que no nos sirve". Motivo: según una nota de AgFeed, Agriness tiene alrededor del 95% del mercado de gestión porcina en Brasil y más del 70% en Argentina, y además en Brasil hay apps gratis del Estado (Embrapa: EcoPiggy, Custo Fácil). En China, EE.UU. y Australia el sector está en manos de grandes empresas integradas que ya usan sus propios programas. No es una puerta para Agro Fields. Lo de abajo queda como registro, **sin etapa**: se vuelve a evaluar solo si aparece un productor de cerdos entre los testers o los Fundadores.
 
 **Fuente:** posteo de Canal Rural que pasó el usuario el 18/12/2026, con una entrevista a José Arrieta, asesor del sector porcino. Según el posteo, el sector cierra 2026 con máximos de producción y consumo (21,5 kilos de carne de cerdo por habitante al año), pero preocupan el crecimiento de las importaciones desde Brasil, el aumento de los costos y los precios de venta estancados. Claves para 2027: eficiencia productiva, sanidad y apertura de mercados internacionales ("No podemos depender únicamente del consumo interno"). **Estado:** aprobado por el usuario el 18/12/2026 ("si dale, pq creo que no hay muchas aplicaciones de eso"); no es especificación técnica.
 
@@ -2208,4 +2217,34 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Costo por kilo | Economía del campo | Costo por kilo producido frente al precio de venta cargado por el productor | 🟢 después de marzo (AF-184) |
 | Exportar | Listo para exportar (AF-173) | Ejemplo de carne de cerdo para exportar | Ejemplo |
 
-**Criterio:** primero ganadería y agricultura firmes (meta de marzo); los cerdos van después, salvo que aparezca un productor de cerdos entre los testers o los Fundadores, y entonces se adelantan (como se decidió el 11/12/2026 para AF-184). Agro Fields registra y ordena; no da consejos sanitarios ni de alimentación (eso es del veterinario o el asesor), y los valores de referencia son editables. Las cifras del sector son del posteo y pueden cambiar.
+**Criterio (original, reemplazado por la decisión del 18/12/2026):** primero ganadería y agricultura firmes (meta de marzo); los cerdos van después, salvo que aparezca un productor de cerdos entre los testers o los Fundadores, y entonces se adelantan (como se decidió el 11/12/2026 para AF-184). Agro Fields registra y ordena; no da consejos sanitarios ni de alimentación (eso es del veterinario o el asesor), y los valores de referencia son editables. Las cifras del sector son del posteo y pueden cambiar.
+
+### 25.64. Apicultura como puerta de entrada: plan Pro Apícola (18/12/2026)
+
+**Fuente:** búsqueda pedida por el usuario el 18/12/2026 sobre apps de apicultura en Brasil y Argentina. **Estado:** aprobado por el usuario el 18/12/2026 ("apuntaria a apicultura versión gratis y una versión paga", "10 dólares, y apuntaria hacer algo muy bueno"); no es especificación técnica.
+
+**Síntesis:** a diferencia de los cerdos, en apicultura no hay una empresa que domine. En Brasil hay muchas apps chicas, casi todas proyectos de universidades (BeeCheck, Meu Apiário, Revise!), y una (Colmeia Viva) que avisa a los apicultores cuando un productor va a fumigar cerca. En Argentina hay más de 22.000 apicultores y cerca de 4 millones de colmenas en el RENAPA; un documento del Ministerio de Agricultura dice que los apicultores usan poco software y pide promover apps de gestión apícola. Lo que hay es chico (ApiCol) o necesita sensores caros (BeeVai, Córdoba). El SENASA tiene un aviso de pulverización por correo. Muchos apiarios están en zonas sin señal: Agro Fields ya funciona sin señal. Cifras de las fuentes, a confirmar antes de usarlas en publicidad.
+
+**Plan y precio (decidido 18/12/2026):**
+
+| Plan | Precio | Qué incluye |
+|---|---|---|
+| Esencial (gratis) | US$ 0 | Hasta 30 colmenas: apiarios, colmenas y revisión básica, sin señal |
+| Pro Apícola | US$ 10 por mes o US$ 99 por año | Colmenas sin límite y todo lo de abajo |
+| Pro Productor | US$ 15 por mes | Incluye la apicultura, para el que además tiene vacas o cultivos |
+
+El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos veces por año. Con el 30% de lanzamiento, Pro Apícola queda en unos US$ 7 por mes. Se cobra con Google Play (25.61).
+
+**Lo que tiene que tener para ser "algo muy bueno":**
+
+| Función | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Colmena por colmena, sin señal | Núcleo productivo (AF-110), guardado sin señal | Revisión rápida con botones grandes: reina, cría, reservas, fuerza, foto | 🟡 enero (AF-184, AF-190) |
+| Sanidad | Monitoreo (GAP-MON-01) | Tratamientos (por ejemplo, varroa) con fecha y producto, y recordatorio del próximo | 🟡 (AF-190) |
+| Mapa de apiarios y floración | Ubicación (AF-090) | Apiarios en el mapa, floración de la zona y tareas según la temporada | 🟡 (AF-190) |
+| Aviso del vecino que fumiga | Aplicación terrestre (GAP-APLI-01) | Alerta al apicultor de la zona (lo que nos distingue) | 🟢 marzo (AF-191) |
+| Cosecha y trazabilidad | AF-184 | Kilos por apiario, tambor y lote de la miel | 🟡 (AF-190) |
+| Vender la miel | Mercado (AF-038) | Aviso de miel (25.59) | 🟢 marzo (AF-194) |
+| Versión en portugués | Idiomas (25.61) | Para entrar a Brasil | 🟢 (AF-048, AF-049) |
+
+**Criterio:** la apicultura se programa como una actividad más del mismo núcleo, no como una app aparte. Agro Fields registra y ordena; no da consejos sanitarios (eso es del técnico apícola) y no autoriza ni prohíbe aplicaciones. El mapa nunca muestra a otros dónde están los apiarios.
