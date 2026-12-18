@@ -1,0 +1,374 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/utils/guardado_offline.dart';
+import '../../models/activos/colmena_model.dart';
+import '../../models/activos/grupo_productivo_model.dart';
+import '../../models/activos/unidad_productiva_model.dart';
+import '../../services/colmena_service.dart';
+import 'produccion_estilo.dart';
+import '../../widgets/barra_campo.dart';
+
+/// Concepto 25.64 y AF-190 (18/12/2026): "Colmenas una por una".
+/// Cada colmena del lote con su número de Agro Fields (por ejemplo
+/// "MONTE-07"), para escribirlo o marcarlo en la cámara de cría.
+/// Más adelante: etiqueta con QR (2b) y revisión de cada colmena (2c).
+class ColmenasScreen extends StatefulWidget {
+  final GrupoProductivo grupo;
+  final List<UnidadProductiva> unidades;
+
+  /// El apiario donde están (para el prefijo y la ubicación). null = no se
+  /// sabe.
+  final String? unidadId;
+
+  /// Cuántas colmenas tiene el lote según lo cargado (para sugerir).
+  final int totalColmenas;
+
+  const ColmenasScreen({
+    super.key,
+    required this.grupo,
+    required this.unidades,
+    required this.unidadId,
+    required this.totalColmenas,
+  });
+
+  @override
+  State<ColmenasScreen> createState() => _ColmenasScreenState();
+}
+
+class _ColmenasScreenState extends State<ColmenasScreen> {
+  final ColmenaService _servicio = ColmenaService();
+
+  bool cargando = true;
+  String? error;
+  List<Colmena> colmenas = [];
+
+  List<Colmena> get activas => colmenas.where((c) => !c.estaArchivada).toList();
+  int get archivadas => colmenas.length - activas.length;
+
+  String get _nombreApiario => widget.unidades
+      .where((u) => u.unidadId == widget.unidadId)
+      .map((u) => u.nombre)
+      .firstWhere((_) => true, orElse: () => '');
+
+  @override
+  void initState() {
+    super.initState();
+    cargar();
+  }
+
+  Future<void> cargar() async {
+    setState(() {
+      cargando = true;
+      error = null;
+    });
+    try {
+      final lista = await _servicio.colmenasDeGrupo(
+          widget.grupo.activoAgroId, widget.grupo.grupoId);
+      if (!mounted) return;
+      setState(() {
+        colmenas = lista;
+        cargando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        cargando = false;
+        error = 'No se pudieron leer las colmenas (¿hay señal?).';
+      });
+    }
+  }
+
+  /// Ventana para numerar: prefijo, cuántas y desde qué número.
+  Future<void> numerar() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    // El siguiente número libre (aunque haya archivadas, no se repite).
+    final siguiente = colmenas.isEmpty
+        ? 1
+        : colmenas.map((c) => c.numero).reduce((a, b) => a > b ? a : b) + 1;
+    final faltan = widget.totalColmenas - activas.length;
+    final prefijoInicial = colmenas.isNotEmpty
+        ? colmenas.first.codigo.split('-').first
+        : prefijoDeApiario(_nombreApiario);
+
+    final prefijo = TextEditingController(text: prefijoInicial);
+    final cantidad =
+        TextEditingController(text: faltan > 0 ? '$faltan' : '');
+    final desde = TextEditingController(text: '$siguiente');
+
+    final confirmado = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: EstiloProduccion.fondo,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, refrescar) {
+          final n = int.tryParse(cantidad.text.trim()) ?? 0;
+          final d = int.tryParse(desde.text.trim()) ?? 0;
+          final p = limpiarPrefijo(prefijo.text);
+          final vista = n > 0 && d > 0
+              ? (n == 1
+                  ? 'Va a quedar: ${codigoColmena(p, d)}'
+                  : 'Van a quedar: ${codigoColmena(p, d)} a '
+                      '${codigoColmena(p, d + n - 1)}')
+              : 'Poné cuántas y desde qué número.';
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+                20, 20, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Numerar colmenas',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  ),
+                  const EtiquetaCampo('Nombre corto del apiario (sin número)'),
+                  TextField(
+                    controller: prefijo,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: decoracionCampo(
+                        ayuda: 'Ej.: MONTE. El número lo pone la app'),
+                    onChanged: (_) => refrescar(() {}),
+                  ),
+                  const EtiquetaCampo('¿Cuántas colmenas?'),
+                  TextField(
+                    controller: cantidad,
+                    keyboardType: TextInputType.number,
+                    decoration: decoracionCampo(ayuda: 'Ej.: 20'),
+                    onChanged: (_) => refrescar(() {}),
+                  ),
+                  const EtiquetaCampo('Empieza en el número'),
+                  TextField(
+                    controller: desde,
+                    keyboardType: TextInputType.number,
+                    decoration: decoracionCampo(ayuda: 'Ej.: 1'),
+                    onChanged: (_) => refrescar(() {}),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    vista,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 16),
+                  BotonGrande(
+                    texto: 'Numerar',
+                    onPressed: n > 0 && d > 0
+                        ? () => Navigator.of(ctx).pop(true)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    final n = int.tryParse(cantidad.text.trim()) ?? 0;
+    final d = int.tryParse(desde.text.trim()) ?? 0;
+    final p = limpiarPrefijo(prefijo.text);
+    if (confirmado != true || !mounted) return;
+
+    // Que no se repita un código que ya existe.
+    final usados = colmenas.map((c) => c.codigo).toSet();
+    final repetidos = [
+      for (var i = 0; i < n; i++)
+        if (usados.contains(codigoColmena(p, d + i))) codigoColmena(p, d + i)
+    ];
+    if (repetidos.isNotEmpty) {
+      _avisar('Ya existe ${repetidos.first}. Empezá desde otro número.');
+      return;
+    }
+
+    final mensajero = ScaffoldMessenger.of(context);
+    try {
+      final r = await _servicio.numerar(
+        activoAgroId: widget.grupo.activoAgroId,
+        grupoId: widget.grupo.grupoId,
+        unidadId: widget.unidadId,
+        prefijo: p,
+        desde: d,
+        cantidad: n,
+        creadoPor: uid,
+      );
+      avisarGuardado(mensajero, r);
+      await cargar();
+    } catch (e) {
+      _avisar('No se pudo guardar: $e');
+    }
+  }
+
+  Future<void> archivar(Colmena c) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Archivar ${c.codigo}'),
+        content: const Text(
+          'Por ejemplo, si se perdió o ya no la tenés. No se borra: queda '
+          'en la historia y su número no se vuelve a usar.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Archivar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final mensajero = ScaffoldMessenger.of(context);
+    try {
+      avisarGuardado(mensajero, await _servicio.archivar(c.colmenaId));
+      await cargar();
+    } catch (e) {
+      _avisar('No se pudo archivar: $e');
+    }
+  }
+
+  void _avisar(String texto) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: BarraCampo(title: const Text('Colmenas una por una')),
+      body: cargando
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(error!, textAlign: TextAlign.center),
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: cargar,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: [
+                      Text(
+                        widget.grupo.nombre,
+                        style: const TextStyle(
+                            fontSize: 16, color: EstiloProduccion.textoSuave),
+                      ),
+                      const SizedBox(height: 12),
+                      const EstadoVacio(
+                        icono: Icons.info_outline,
+                        texto: 'Cada colmena tiene su número de Agro Fields '
+                            '(no es un número oficial del SENASA ni del '
+                            'RENAPA). Escribilo o marcalo a fuego en la '
+                            'cámara de cría, el cajón de abajo donde está la '
+                            'reina: las alzas van y vienen.',
+                      ),
+                      const SizedBox(height: 16),
+                      TituloSeccion(
+                        activas.isEmpty
+                            ? 'Todavía sin numerar'
+                            : '${activas.length} '
+                                '${activas.length == 1 ? 'colmena numerada' : 'colmenas numeradas'}',
+                        icono: Icons.hive,
+                      ),
+                      if (activas.isEmpty)
+                        EstadoVacio(
+                          icono: Icons.hive,
+                          texto: widget.totalColmenas > 0
+                              ? 'Tenés ${widget.totalColmenas} colmenas '
+                                  'cargadas. Tocá "Numerar colmenas" y la app '
+                                  'les pone un número a cada una.'
+                              : 'Tocá "Numerar colmenas" para ponerle un '
+                                  'número a cada una.',
+                        )
+                      else
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            for (final c in activas)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onLongPress: () => archivar(c),
+                                child: Container(
+                                  width: 120,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 14, horizontal: 8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                        color: EstiloProduccion.borde),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      const Icon(Icons.hive,
+                                          color: EstiloProduccion.terracota),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        c.codigo,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      if (activas.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Si una colmena se perdió, dejá apretado su número '
+                          'para archivarla.',
+                          style: TextStyle(
+                              fontSize: 14, color: EstiloProduccion.textoSuave),
+                        ),
+                      ],
+                      if (archivadas > 0) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          '$archivadas archivada${archivadas == 1 ? '' : 's'} '
+                          '(quedan en la historia).',
+                          style: const TextStyle(
+                              fontSize: 14, color: EstiloProduccion.textoSuave),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Numerar cada colmena es parte de Pro Apícola. En '
+                        '2027 se puede usar sin pagar: no se corta nada.',
+                        style: TextStyle(
+                            fontSize: 14, color: EstiloProduccion.textoSuave),
+                      ),
+                    ],
+                  ),
+                ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: BotonGrande(
+            texto: activas.isEmpty
+                ? 'Numerar colmenas'
+                : '+ Numerar más colmenas',
+            icono: Icons.hive,
+            onPressed: cargando || error != null ? null : numerar,
+          ),
+        ),
+      ),
+    );
+  }
+}

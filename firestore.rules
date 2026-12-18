@@ -1396,6 +1396,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // -----------------------------------------------------------------
+    // APICULTURA (Concepto 25.64, AF-190, 18/12/2026)
+    // Cada colmena con su número de Agro Fields (ej.: "MONTE-07"). No es
+    // un número oficial. Misma regla que los lotes: la ve y la carga el
+    // dueño o quien tenga permiso en "produccion". No se borra: se archiva.
+    // El código y el número no cambian nunca; sí el apiario (mudanza).
+    // -----------------------------------------------------------------
+    match /colmenas/{colmenaId} {
+      allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
+
+      allow create: if puedeProduccion(request.resource.data.activoAgroId, 'crear')
+        && request.resource.data.colmenaId == colmenaId
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.estado == 'activa'
+        && request.resource.data.numero is int
+        && request.resource.data.numero > 0
+        && request.resource.data.numero < 100000
+        && request.resource.data.codigo is string
+        && request.resource.data.codigo.size() > 0
+        && request.resource.data.codigo.size() <= 30
+        && request.resource.data.grupoId is string
+        && get(/databases/$(database)/documents/grupos_productivos/$(request.resource.data.grupoId)).data.activoAgroId
+            == request.resource.data.activoAgroId;
+
+      allow update: if puedeProduccion(resource.data.activoAgroId, 'modificar')
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['unidadId', 'estado', 'observaciones'])
+        && request.resource.data.estado in ['activa', 'archivada'];
+
+      allow delete: if false;
+    }
+
     match /eventos_productivos/{eventoId} {
       allow get, list: if puedeProduccion(resource.data.activoAgroId, 'ver');
 

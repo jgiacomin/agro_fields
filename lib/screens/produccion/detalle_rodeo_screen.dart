@@ -8,6 +8,7 @@ import '../../services/calculo_existencias.dart';
 import '../../services/calculo_rodeo.dart';
 import '../../services/produccion_service.dart';
 import 'anotar_rodeo.dart';
+import 'colmenas_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
 
@@ -147,6 +148,17 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                         ..._avisosDiscrepancias(),
                         const TituloSeccion('Cuántos hay', icono: Icons.numbers),
                         _cuantosHay(),
+                        // AF-190 (18/12/2026): cada colmena con su número.
+                        if (widget.grupo.esApicola) ...[
+                          const SizedBox(height: 12),
+                          BotonGrande(
+                            texto: 'Colmenas una por una (números)',
+                            icono: Icons.hive,
+                            contorno: true,
+                            flecha: true,
+                            onPressed: cargando ? null : _abrirColmenas,
+                          ),
+                        ],
                         const SizedBox(height: 22),
                         TituloSeccion('Indicadores',
                             icono: widget.grupo.esApicola
@@ -230,6 +242,21 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
       ),
       const SizedBox(height: 18),
     ];
+  }
+
+  /// AF-190: abre la lista de colmenas numeradas de este lote.
+  Future<void> _abrirColmenas() async {
+    final unidadId = existencias.porUnidad.keys.isNotEmpty
+        ? existencias.porUnidad.keys.first
+        : widget.grupo.unidadInicialId;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ColmenasScreen(
+        grupo: widget.grupo,
+        unidades: widget.unidades,
+        unidadId: unidadId,
+        totalColmenas: existencias.totalCabezas,
+      ),
+    ));
   }
 
   Widget _cuantosHay() {
