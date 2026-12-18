@@ -2193,3 +2193,19 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Servicios que miden | Profesionales invitados (AF-188) | Más adelante, empresas como AgroMapa como servicios recomendados, sin acuerdos ni comisiones hasta tener usuarios | Idea, sin fecha |
 
 **Criterio:** Agro Fields muestra la superficie con su fuente y su fecha, y nunca presenta un dato informado como verificado. No dice "recuperable" sin el aviso del OTBN al lado: limpiar renoval o monte puede estar prohibido. No mide por satélite ni certifica superficies; los informes son de quien los hizo y se muestran como suyos. No contactar a AgroMapa ni a otras empresas hasta tener usuarios en el Mercado.
+
+### 25.63. Cerdos: un año de récords con señales de alerta (posteo de Canal Rural, 18/12/2026)
+
+**Fuente:** posteo de Canal Rural que pasó el usuario el 18/12/2026, con una entrevista a José Arrieta, asesor del sector porcino. Según el posteo, el sector cierra 2026 con máximos de producción y consumo (21,5 kilos de carne de cerdo por habitante al año), pero preocupan el crecimiento de las importaciones desde Brasil, el aumento de los costos y los precios de venta estancados. Claves para 2027: eficiencia productiva, sanidad y apertura de mercados internacionales ("No podemos depender únicamente del consumo interno"). **Estado:** aprobado por el usuario el 18/12/2026 ("si dale, pq creo que no hay muchas aplicaciones de eso"); no es especificación técnica.
+
+**Síntesis:** revisado el 18/12/2026: sí existen programas para granjas porcinas (por ejemplo Porcitec y Agriness S2, este último con clientes en Argentina y Brasil), pero apuntan a granjas grandes; en un foro de Engormix un productor contó que, al decir que tenía 50 vientres, las empresas no le contestaban. Según el INTA, las pequeñas y medianas empresas porcinas concentran alrededor del 50% de las cerdas madres del país. El hueco para Agro Fields no es "no hay apps de cerdos", sino una app simple para el productor chico o mediano de cerdos, que además tenga su campo, sus vacas o sus cultivos en la misma app. Amplía AF-184 (versión mínima de cerdos).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Las madres y los partos | Núcleo productivo de aves y peces (AF-110); versión mínima de cerdos como rodeo con categorías (AF-184) | Cerdas madres, servicios, partos, lechones nacidos vivos y destetados; el número que mira el porcino: lechones destetados por cerda por año | 🟢 después de marzo (AF-184) |
+| El alimento | Gastos (AF-151), costo de alimentación (AF-140) | Alimento consumido y kilos producidos (conversión), en palabras simples | 🟢 después de marzo (AF-184) |
+| La sanidad | Sanidad y vacunas del rodeo; RENSPA del campo | Plan sanitario del criadero, vacunas por categoría y avisos de lo que toca | 🟢 después de marzo (AF-184) |
+| Costo por kilo | Economía del campo | Costo por kilo producido frente al precio de venta cargado por el productor | 🟢 después de marzo (AF-184) |
+| Exportar | Listo para exportar (AF-173) | Ejemplo de carne de cerdo para exportar | Ejemplo |
+
+**Criterio:** primero ganadería y agricultura firmes (meta de marzo); los cerdos van después, salvo que aparezca un productor de cerdos entre los testers o los Fundadores, y entonces se adelantan (como se decidió el 11/12/2026 para AF-184). Agro Fields registra y ordena; no da consejos sanitarios ni de alimentación (eso es del veterinario o el asesor), y los valores de referencia son editables. Las cifras del sector son del posteo y pueden cambiar.
