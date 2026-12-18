@@ -59,7 +59,35 @@ class EstadoPrimerosPasos {
   bool get completos => hechos.length == PasoInicial.values.length;
 }
 
-String textoPaso(PasoInicial paso) {
+/// 18/12/2026 ("cada uno ve lo suyo"): las palabras según las
+/// actividades del campo. Sin actividades, el texto de siempre.
+const Map<String, (String, String)> _palabrasActividad = {
+  'ganaderia': ('potreros', 'animales'),
+  'agricultura': ('lotes', 'cultivos'),
+  'avicultura': ('galpones', 'aves'),
+  'piscicultura': ('estanques', 'peces'),
+  'apicultura': ('apiarios', 'colmenas'),
+};
+
+String _unirConO(List<String> palabras) {
+  final p = palabras.toSet().toList();
+  if (p.length == 1) return p.first;
+  return '${p.sublist(0, p.length - 1).join(', ')} o ${p.last}';
+}
+
+String textoPaso(PasoInicial paso, {List<String> actividades = const []}) {
+  final conocidas =
+      actividades.where(_palabrasActividad.containsKey).toList();
+  if (conocidas.isNotEmpty) {
+    if (paso == PasoInicial.lugares) {
+      return 'Cargá tus '
+          '${_unirConO([for (final a in conocidas) _palabrasActividad[a]!.$1])}';
+    }
+    if (paso == PasoInicial.animalesOCultivos) {
+      return 'Cargá tus '
+          '${_unirConO([for (final a in conocidas) _palabrasActividad[a]!.$2])}';
+    }
+  }
   switch (paso) {
     case PasoInicial.mapa:
       return 'Marcá el campo en el mapa';
@@ -74,7 +102,15 @@ String textoPaso(PasoInicial paso) {
   }
 }
 
-String ayudaPaso(PasoInicial paso) {
+String ayudaPaso(PasoInicial paso, {List<String> actividades = const []}) {
+  if (actividades.length == 1 && actividades.first == 'apicultura') {
+    if (paso == PasoInicial.lugares) {
+      return 'En Producción → "+ Cargar apiario"';
+    }
+    if (paso == PasoInicial.animalesOCultivos) {
+      return 'En el apiario → "¿Cuántas colmenas hay acá?"';
+    }
+  }
   switch (paso) {
     case PasoInicial.mapa:
       return 'Buscá el pueblo o pegá las coordenadas';
@@ -94,10 +130,14 @@ class TarjetaPrimerosPasos extends StatelessWidget {
   final EstadoPrimerosPasos estado;
   final void Function(PasoInicial paso) alTocar;
 
+  /// 18/12/2026: actividades del campo, para hablar de lo suyo.
+  final List<String> actividades;
+
   const TarjetaPrimerosPasos({
     super.key,
     required this.estado,
     required this.alTocar,
+    this.actividades = const [],
   });
 
   @override
@@ -156,7 +196,7 @@ class TarjetaPrimerosPasos extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    textoPaso(paso),
+                    textoPaso(paso, actividades: actividades),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: hecho ? FontWeight.w400 : FontWeight.w600,
@@ -166,7 +206,7 @@ class TarjetaPrimerosPasos extends StatelessWidget {
                   ),
                   if (!hecho)
                     Text(
-                      ayudaPaso(paso),
+                      ayudaPaso(paso, actividades: actividades),
                       style: const TextStyle(
                           fontSize: 12, color: AgroTema.pizarraSuave),
                     ),

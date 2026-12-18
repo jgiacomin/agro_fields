@@ -10,6 +10,7 @@ import '../../services/calculo_existencias.dart';
 import '../../services/produccion_service.dart';
 import 'anotar_cultivo.dart';
 import 'anotar_rodeo.dart';
+import 'colmenas_screen.dart';
 import 'cultivos_textos.dart';
 import 'detalle_cultivo_screen.dart';
 import 'detalle_rodeo_screen.dart';
@@ -66,12 +67,19 @@ class ProduccionActivoScreen extends StatefulWidget {
   /// Los lugares se ven siempre porque son de todo el campo.
   final String? actividad;
 
+  /// 18/12/2026 ("cada uno ve lo suyo"): las actividades que el dueño
+  /// marcó en el campo. En la vista general se muestra solo lo de esas
+  /// actividades (más lo que ya esté cargado). null = no se sabe: se
+  /// muestra todo, como antes.
+  final List<String>? actividadesCampo;
+
   const ProduccionActivoScreen({
     super.key,
     required this.activoAgroId,
     required this.nombreActivo,
     this.enfoque = EnfoqueProduccion.normal,
     this.actividad,
+    this.actividadesCampo,
   });
 
   @override
@@ -201,9 +209,21 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             ? palabraCantidad('apicultura', totalCabezas)
             : palabraCantidad('otra', totalCabezas);
     // Ficha por actividades: qué partes se muestran.
-    final verAnimales = widget.actividad != 'agricultura';
-    final verCultivos =
-        widget.actividad == null || widget.actividad == 'agricultura';
+    // 18/12/2026 ("cada uno ve lo suyo"): en la vista general, solo las
+    // actividades del campo (y lo que ya tenga cargado).
+    final declaradas = widget.actividadesCampo;
+    final declaraAnimales = declaradas == null ||
+        declaradas.isEmpty ||
+        declaradas.any((a) => a != 'agricultura');
+    final declaraCultivos = declaradas == null ||
+        declaradas.isEmpty ||
+        declaradas.contains('agricultura');
+    final verAnimales = widget.actividad != null
+        ? widget.actividad != 'agricultura'
+        : declaraAnimales || rodeos.isNotEmpty;
+    final verCultivos = widget.actividad != null
+        ? widget.actividad == 'agricultura'
+        : declaraCultivos || cultivos.isNotEmpty;
     // 15/12/2026: en Agricultura se muestran y se suman solo los lotes
     // (y los invernaderos). Antes sumaba también los potreros de ganadería.
     final esAgricultura = widget.actividad == 'agricultura';
@@ -575,7 +595,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   'Potrero, lote, corral, galpón, estanque o apiario',
                 ),
               // Ficha por actividades: en Agricultura no se ofrecen animales.
-              if (widget.actividad != 'agricultura')
+              // 18/12/2026: tampoco en un campo que solo es agrícola.
+              if (widget.actividad != 'agricultura' && _ofrecerAnimales)
               _opcionCargar(
                 ctx,
                 _QueCargar.animales,
@@ -586,7 +607,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
               ),
               // Ficha por actividades: en una actividad con animales no se
               // ofrece cultivo.
-              if (widget.actividad == null ||
+              if ((widget.actividad == null && _ofrecerCultivos) ||
                   widget.actividad == 'agricultura')
               _opcionCargar(
                 ctx,
@@ -669,6 +690,20 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         ),
       ),
     );
+  }
+
+  /// 18/12/2026 ("cada uno ve lo suyo"): qué se ofrece en "+ Cargar"
+  /// según las actividades del campo (y lo que ya tenga cargado).
+  bool get _ofrecerAnimales {
+    final d = widget.actividadesCampo;
+    if (d == null || d.isEmpty || rodeos.isNotEmpty) return true;
+    return d.any((a) => a != 'agricultura');
+  }
+
+  bool get _ofrecerCultivos {
+    final d = widget.actividadesCampo;
+    if (d == null || d.isEmpty || cultivos.isNotEmpty) return true;
+    return d.contains('agricultura');
   }
 
   /// GAP-PROD-02: ícono según la especie del lote.
@@ -764,6 +799,23 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   if (guardo) await cargar();
                 },
               ),
+              // AF-190 (18/12/2026): las colmenas numeradas, a un toque.
+              if (rodeo.grupo.esApicola) ...[
+                const SizedBox(height: 8),
+                BotonGrande(
+                  texto: 'Ver colmenas una por una',
+                  icono: Icons.hive,
+                  contorno: true,
+                  onPressed: () => abrir(ColmenasScreen(
+                    grupo: rodeo.grupo,
+                    unidades: unidades,
+                    unidadId: existencias.porUnidad.keys.isNotEmpty
+                        ? existencias.porUnidad.keys.first
+                        : rodeo.grupo.unidadInicialId,
+                    totalColmenas: existencias.totalCabezas,
+                  )),
+                ),
+              ],
             ],
           ),
         ),

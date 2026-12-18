@@ -205,6 +205,64 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
     }
   }
 
+  /// 18/12/2026: al tocar una colmena se abre su ficha (con el mouse
+  /// también). Por ahora: su número, dónde está y archivarla. La revisión,
+  /// la reina y la historia de cada colmena vienen en el punto 2c.
+  Future<void> abrirColmena(Colmena c) async {
+    final apiario = widget.unidades
+        .where((u) => u.unidadId == c.unidadId)
+        .map((u) => u.nombre)
+        .firstWhere((_) => true, orElse: () => 'Sin apiario');
+    final quiereArchivar = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: EstiloProduccion.fondo,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.hive,
+                      size: 34, color: EstiloProduccion.terracota),
+                  const SizedBox(width: 10),
+                  Text(
+                    c.codigo,
+                    style: const TextStyle(
+                        fontSize: 28, fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text('Apiario: $apiario', style: const TextStyle(fontSize: 17)),
+              const SizedBox(height: 4),
+              Text('Numerada el ${fechaCorta(c.fechaCreacion)}',
+                  style: const TextStyle(fontSize: 17)),
+              const SizedBox(height: 14),
+              const EstadoVacio(
+                icono: Icons.schedule,
+                texto: 'Muy pronto acá: la revisión rápida, la reina y la '
+                    'historia de esta colmena.',
+              ),
+              const SizedBox(height: 16),
+              BotonGrande(
+                texto: 'Archivar (se perdió o ya no la tengo)',
+                contorno: true,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (quiereArchivar == true) await archivar(c);
+  }
+
   Future<void> archivar(Colmena c) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -299,6 +357,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
                             for (final c in activas)
                               InkWell(
                                 borderRadius: BorderRadius.circular(12),
+                                onTap: () => abrirColmena(c),
                                 onLongPress: () => archivar(c),
                                 child: Container(
                                   width: 120,
@@ -332,8 +391,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
                       if (activas.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         const Text(
-                          'Si una colmena se perdió, dejá apretado su número '
-                          'para archivarla.',
+                          'Tocá una colmena para ver su ficha.',
                           style: TextStyle(
                               fontSize: 14, color: EstiloProduccion.textoSuave),
                         ),

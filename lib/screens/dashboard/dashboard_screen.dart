@@ -28,6 +28,7 @@ import '../campos/ubicacion_activo_screen.dart';
 import '../documentos/documentos_activo_screen.dart';
 import '../emergencias/emergencias_activo_screen.dart';
 import '../produccion/produccion_activo_screen.dart';
+import '../campos/detalle_activo_agro_screen.dart' show actividadesDeclaradas;
 
 import '../campos/crear_activo_agro_screen.dart';
 import '../campos/mis_activos_screen.dart';
@@ -811,8 +812,16 @@ debugPrint(
               })),
       _Boton(Icons.bar_chart, 'Producción', AgroTema.pizarra,
           () => _conCampo('Producción', abrir: (a) {
+                // 18/12/2026 ("cada uno ve lo suyo"): con una sola
+                // actividad, directo a ella.
+                final declaradas = actividadesDeclaradas(a);
                 return ProduccionActivoScreen(
-                    activoAgroId: a.activoId, nombreActivo: a.nombre);
+                  activoAgroId: a.activoId,
+                  nombreActivo: a.nombre,
+                  actividad:
+                      declaradas.length == 1 ? declaradas.first : null,
+                  actividadesCampo: declaradas.isEmpty ? null : declaradas,
+                );
               })),
       if (_esAdmin)
         _Boton(Icons.admin_panel_settings_outlined, 'Administración',

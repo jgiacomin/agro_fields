@@ -551,17 +551,26 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
       case PasoInicial.suelo:
         _abrirSuelo();
         break;
+      // 18/12/2026: con una sola actividad, directo a ella (al apicultor,
+      // Apicultura con "+ Cargar apiario").
       case PasoInicial.lugares:
-        _abrir(ProduccionActivoScreen(
-            activoAgroId: id,
-            nombreActivo: nombre,
-            enfoque: EnfoqueProduccion.lugares));
-        break;
       case PasoInicial.animalesOCultivos:
-        _abrir(ProduccionActivoScreen(
-            activoAgroId: id,
-            nombreActivo: nombre,
-            enfoque: EnfoqueProduccion.animales));
+        final presentes = _actividadesPresentes;
+        if (presentes.length == 1) {
+          _abrir(ProduccionActivoScreen(
+              activoAgroId: id,
+              nombreActivo: nombre,
+              actividad: presentes.first,
+              actividadesCampo: presentes));
+        } else {
+          _abrir(ProduccionActivoScreen(
+              activoAgroId: id,
+              nombreActivo: nombre,
+              enfoque: paso == PasoInicial.lugares
+                  ? EnfoqueProduccion.lugares
+                  : EnfoqueProduccion.animales,
+              actividadesCampo: presentes.isEmpty ? null : presentes));
+        }
         break;
     }
   }
@@ -664,7 +673,9 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
           if (_primerosPasos != null) ...[
             const SizedBox(height: 12),
             TarjetaPrimerosPasos(
-                estado: _primerosPasos!, alTocar: _abrirPaso),
+                estado: _primerosPasos!,
+                alTocar: _abrirPaso,
+                actividades: _actividadesPresentes),
           ] else if (activo.madurez.faltantes.isNotEmpty) ...[
             const SizedBox(height: 12),
             _proximoPaso(),
@@ -704,7 +715,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
             List<String> nombres) =>
         lista.where((m) => nombres.contains(m.$2)).toList();
     return [
-      ('Producción', 'Rodeos, lotes, cultivos', Icons.grass, _actividades()),
+      ('Producción', _subtituloProduccion, _iconoProduccion, _actividades()),
       (
         'El campo',
         'Mapa, suelo, traslados',
@@ -735,12 +746,45 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     ];
   }
 
+  /// 18/12/2026 ("cada uno ve lo suyo"): qué dice el botón Producción
+  /// según las actividades del campo.
+  String get _subtituloProduccion {
+    final a = _actividadesPresentes;
+    if (a.isEmpty) return 'Rodeos, lotes, cultivos';
+    const textos = {
+      'ganaderia': 'rodeos',
+      'agricultura': 'lotes y cultivos',
+      'avicultura': 'aves',
+      'piscicultura': 'peces',
+      'apicultura': 'apiarios y colmenas',
+    };
+    final partes = [for (final x in a) textos[x] ?? x];
+    final t = partes.join(', ');
+    return t[0].toUpperCase() + t.substring(1);
+  }
+
+  IconData get _iconoProduccion {
+    final a = _actividadesPresentes;
+    if (a.length == 1 && a.first == 'apicultura') return Icons.hive;
+    if (a.length == 1 && a.first == 'ganaderia') return Icons.pets;
+    return Icons.grass;
+  }
+
   /// 10/12/2026: con una sola actividad (o ninguna) el botón Producción
   /// entra directo. Adentro se ve todo y se pueden sumar actividades.
   bool get _produccionDirecta => _actividadesPresentes.length <= 1;
 
-  void _abrirProduccion() => _abrir(ProduccionActivoScreen(
-      activoAgroId: activo.activoId, nombreActivo: activo.nombre));
+  /// 18/12/2026 ("cada uno ve lo suyo"): con una sola actividad entra
+  /// directo a ella (el apicultor ve apiarios y colmenas, sin cultivos).
+  void _abrirProduccion() {
+    final presentes = _actividadesPresentes;
+    _abrir(ProduccionActivoScreen(
+      activoAgroId: activo.activoId,
+      nombreActivo: activo.nombre,
+      actividad: presentes.length == 1 ? presentes.first : null,
+      actividadesCampo: presentes,
+    ));
+  }
 
   /// 10/12/2026: lo que se abre va justo debajo del botón que se tocó.
   Widget _botonesGrandes() {
@@ -1250,7 +1294,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
             ),
           const SizedBox(height: 8),
           const Text(
-            'Próximamente: Apicultura · Frutales',
+            'Próximamente: Frutales',
             style: TextStyle(fontSize: 15, color: AgroTema.pizarra),
           ),
         ],
