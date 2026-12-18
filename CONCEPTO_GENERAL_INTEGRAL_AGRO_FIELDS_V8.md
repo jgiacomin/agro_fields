@@ -2177,3 +2177,19 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Publicidad | — | Nada de avisos comunes (banners) por ahora; más adelante, solo "del campo para el campo", marcada como patrocinada; nunca en Emergencias ni en los datos del campo | Idea, sin fecha |
 
 **Criterio:** primero que la app ande bien en español; los idiomas se suman de a uno, empezando por lo que no rompe pantallas. Dentro de la app de Android no se ofrece ningún otro medio de pago ni se manda a pagar por fuera, porque Google Play por ahora no lo permite en Argentina. Antes del primer cobro, ver con un contador la facturación y los impuestos. Si un día hay publicidad, hay que cambiar antes la declaración de anuncios en Play Console (hoy dice que la app no tiene anuncios).
+
+### 25.62. Superficie útil del campo: limpia, renoval y monte (aviso de AgroMapa Argentina, 18/12/2026)
+
+**Fuente:** aviso de AgroMapa Argentina que pasó el usuario el 18/12/2026: auditorías satelitales de coberturas y superficies útiles para compradores, productores y corredores inmobiliarios. Separan la superficie limpia real (suelo desnudo o labranza, pastizal o pastura limpia), el renoval o arbustal y el monte alto denso, y entregan un informe en PDF con el balance de hectáreas y un archivo KMZ para recorrer los límites en Google Earth desde el celular. Servicio remoto para todo el país, con la ubicación o el polígono KML del predio. **Estado:** aprobado por el usuario el 18/12/2026 ("dale"); no es especificación técnica.
+
+**Síntesis:** en las publicaciones de campos las hectáreas limpias suelen ponerse "a ojo", y al medir aparecen diferencias entre potreros limpios, renoval y monte. Agro Fields no hace el análisis satelital (es un trabajo especializado), pero puede guardar y mostrar la superficie útil con su fuente: medida por satélite, medida por un profesional o informada por el dueño, siempre con la fecha. Así el comprador sabe cuánto vale cada dato, y el campo suma confianza en el Mercado. Se ordena junto con la comparación de la superficie dibujada con la de la escritura (AF-128).
+
+| Aprendizaje del caso | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Hectáreas útiles con fuente | Superficie del campo y lotes dibujados en el mapa; AF-128 superficie en el mapa vs. escritura (🟡 enero) | Dato "Superficie útil": limpia, renoval y monte, cada una con la fuente (satélite, profesional o informada por el dueño) y la fecha | 🟢 marzo (AF-197) |
+| El informe y el KMZ | Documentos del campo y documentos a pedido del Mercado | Adjuntar el informe en PDF y el archivo KMZ o KML; abrirlo desde el celular para recorrer los límites | 🟢 marzo (AF-197) |
+| En el aviso del Mercado | Ficha del aviso estilo portal (AF-172), documentos a pedido | Mostrar la superficie útil con su fuente ("Medida por satélite, fecha"), y "informada por el dueño" si no hay medición | 🟢 marzo (AF-197) |
+| Renoval y monte no siempre se pueden limpiar | Documentos "Bosque nativo (OTBN)" y "Desmonte e historia del territorio" a pedido | Al mostrar renoval o monte, avisar que pueden estar protegidos por la Ley de Bosques y el OTBN de la provincia, y mostrar al lado qué dice el OTBN de esa zona si se conoce | 🟢 marzo (AF-197) |
+| Servicios que miden | Profesionales invitados (AF-188) | Más adelante, empresas como AgroMapa como servicios recomendados, sin acuerdos ni comisiones hasta tener usuarios | Idea, sin fecha |
+
+**Criterio:** Agro Fields muestra la superficie con su fuente y su fecha, y nunca presenta un dato informado como verificado. No dice "recuperable" sin el aviso del OTBN al lado: limpiar renoval o monte puede estar prohibido. No mide por satélite ni certifica superficies; los informes son de quien los hizo y se muestran como suyos. No contactar a AgroMapa ni a otras empresas hasta tener usuarios en el Mercado.
