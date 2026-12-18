@@ -161,7 +161,13 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   /// saber (se usan las del expediente, como antes).
   Future<List<String>?> _actividades() async {
     try {
-      const orden = ['ganaderia', 'agricultura', 'avicultura', 'piscicultura'];
+      const orden = [
+        'ganaderia',
+        'agricultura',
+        'avicultura',
+        'piscicultura',
+        'apicultura',
+      ];
       final grupos =
           await ProduccionService().gruposDeActivo(widget.activo.activoId);
       final todas = {

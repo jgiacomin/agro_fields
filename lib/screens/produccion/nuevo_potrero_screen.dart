@@ -12,7 +12,15 @@ import '../../widgets/barra_campo.dart';
 class NuevoPotreroScreen extends StatefulWidget {
   final String activoAgroId;
 
-  const NuevoPotreroScreen({super.key, required this.activoAgroId});
+  /// Concepto 25.64 (18/12/2026): tipo ya elegido al abrir (por ejemplo,
+  /// "Apiario" desde Apicultura). null = Potrero, como antes.
+  final TipoUnidadProductiva? tipoInicial;
+
+  const NuevoPotreroScreen({
+    super.key,
+    required this.activoAgroId,
+    this.tipoInicial,
+  });
 
   @override
   State<NuevoPotreroScreen> createState() => _NuevoPotreroScreenState();
@@ -32,10 +40,15 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
     TipoUnidadProductiva.tambo,
     // GAP-PROD-02 (18/11/2026): para peces.
     TipoUnidadProductiva.estanque,
+    // Concepto 25.64 (18/12/2026): para abejas.
+    TipoUnidadProductiva.apiario,
     TipoUnidadProductiva.otro,
   ];
 
-  TipoUnidadProductiva tipo = TipoUnidadProductiva.potrero;
+  late TipoUnidadProductiva tipo =
+      widget.tipoInicial ?? TipoUnidadProductiva.potrero;
+
+  bool get _esApiario => tipo == TipoUnidadProductiva.apiario;
   // GAP-OFF-02: un solo ID por pantalla, así reintentar no duplica.
   late final String unidadId = _servicio.nuevoIdUnidad();
   bool guardando = false;
@@ -119,7 +132,7 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
-        title: const Text('Nuevo lugar'),
+        title: Text(_esApiario ? 'Nuevo apiario' : 'Nuevo lugar'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -128,7 +141,8 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
           TextField(
             controller: _nombre,
             textCapitalization: TextCapitalization.sentences,
-            decoration: decoracionCampo(ayuda: 'Ej.: Potrero 1'),
+            decoration: decoracionCampo(
+                ayuda: _esApiario ? 'Ej.: Apiario del monte' : 'Ej.: Potrero 1'),
           ),
           const EtiquetaCampo('Tipo'),
           OpcionesTocar<TipoUnidadProductiva>(
@@ -143,12 +157,16 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: decoracionCampo(ayuda: 'Si no las sabés, dejalo vacío'),
           ),
-          const EtiquetaCampo('Capacidad (opcional)'),
+          EtiquetaCampo(_esApiario
+              ? 'Cuántas colmenas entran (opcional)'
+              : 'Capacidad (opcional)'),
           TextField(
             controller: _capacidad,
             keyboardType: TextInputType.number,
             decoration: decoracionCampo(
-                ayuda: 'Cuántos animales entran. Ej.: 500 cabezas, 3000 aves'),
+                ayuda: _esApiario
+                    ? 'Ej.: 40 colmenas'
+                    : 'Cuántos animales entran. Ej.: 500 cabezas, 3000 aves'),
           ),
         ],
       ),

@@ -97,6 +97,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
       if (lugar != null) lugar,
     ];
     if (partes.isEmpty) {
+      if (_esApicultura) return 'Colmenas';
       return _esGanaderia ? 'Rodeo' : 'Lote de ${_nombreActividad(actividad).toLowerCase()}';
     }
     return partes.join(' · ');
@@ -121,6 +122,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         break;
       case 'piscicultura':
         tipos = {TipoUnidadProductiva.estanque, TipoUnidadProductiva.otro};
+        break;
+      case 'apicultura':
+        tipos = {TipoUnidadProductiva.apiario, TipoUnidadProductiva.otro};
         break;
       default:
         tipos = {
@@ -150,6 +154,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
       case 'piscicultura':
         return 'Todavía no hay estanques cargados. Podés guardar igual '
             'y cargar el estanque después.';
+      case 'apicultura':
+        return 'Todavía no hay apiarios cargados. Podés guardar igual '
+            'y cargar el apiario después.';
       default:
         return 'Todavía no hay potreros ni corrales cargados. Podés '
             'guardar igual y cargar el lugar después.';
@@ -252,12 +259,22 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
   bool get _esGanaderia => actividad == 'ganaderia';
 
+  /// Concepto 25.64 (18/12/2026): con abejas se habla como el apicultor.
+  bool get _esApicultura => actividad == 'apicultura';
+
+  /// De dónde vienen, en palabras de cada actividad (produccion_estilo).
+  List<OrigenAlta> get _origenes => origenesPara(actividad);
+
+  String _nombreOrigen(OrigenAlta o) => nombreOrigenPara(actividad, o);
+
   String _ejemploNombre() {
     switch (actividad) {
       case 'avicultura':
         return 'Galpón 1 parrilleros';
       case 'piscicultura':
         return 'Estanque 2 tilapias';
+      case 'apicultura':
+        return 'Colmenas del apiario del monte';
       default:
         return 'Rodeo de cría';
     }
@@ -269,6 +286,8 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         return 'Aves';
       case 'piscicultura':
         return 'Peces';
+      case 'apicultura':
+        return 'Abejas';
       default:
         return 'Ganadería';
     }
@@ -283,7 +302,11 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
     final hayCantidad = _cantidad.text.trim().isNotEmpty;
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
-        title: Text(_esGanaderia ? '¿Qué animales hay?' : 'Nuevo lote'),
+        title: Text(_esGanaderia
+            ? '¿Qué animales hay?'
+            : actividad == 'apicultura'
+                ? '¿Cuántas colmenas hay?'
+                : 'Nuevo lote'),
       ),
       // Carga fácil (16/12/2026): primero lo importante (qué, cuántos, de
       // dónde y dónde); el nombre, la etapa y de quién son van en
@@ -302,14 +325,23 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
               _elegirPrimerLugar();
             }),
           ),
-          EtiquetaCampo(_esGanaderia ? '¿Cuáles?' : '¿Qué son?'),
+          EtiquetaCampo(_esGanaderia
+              ? '¿Cuáles?'
+              : _esApicultura
+                  ? '¿Colmenas o núcleos?'
+                  : '¿Qué son?'),
           OpcionesTocar<String>(
             opciones: categoriasBasePara(actividad),
             elegida: categoria,
             etiqueta: nombreCategoria,
             alElegir: (c) => setState(() => categoria = c),
           ),
-          const EtiquetaCampo('¿Cuántos hay hoy?'),
+          // 18/12/2026: se cuentan cajones, no abejas; se dice claro.
+          EtiquetaCampo(!_esApicultura
+              ? '¿Cuántos hay hoy?'
+              : categoria == 'núcleos'
+                  ? '¿Cuántos núcleos tenés hoy? (cajones)'
+                  : '¿Cuántas colmenas tenés hoy? (cajones)'),
           Row(
             children: [
               _botonCantidad(Icons.remove, 'Uno menos', () => _sumar(-1)),
@@ -333,9 +365,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
           if (hayCantidad) ...[
             const EtiquetaCampo('¿De dónde vienen?'),
             OpcionesTocar<OrigenAlta>(
-              opciones: OrigenAlta.values,
+              opciones: _origenes,
               elegida: origen,
-              etiqueta: nombreOrigen,
+              etiqueta: _nombreOrigen,
               // 16/12/2026: "de dónde vienen" ya dice de quién son, así
               // no hay que elegirlo dos veces (se puede cambiar en Más datos).
               alElegir: (o) => setState(() {
@@ -353,7 +385,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
           ],
           EtiquetaCampo(_esGanaderia
               ? '¿En qué potrero están?'
-              : '¿En qué galpón o estanque están?'),
+              : actividad == 'apicultura'
+                  ? '¿En qué apiario están?'
+                  : '¿En qué galpón o estanque están?'),
           if (_lugaresDelAnimal.isEmpty)
             Text(
               _textoSinLugares,
@@ -423,10 +457,13 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Si tenés animales de varias clases (por ejemplo vacas y '
-            'terneros), cargá una acá y las demás después con "+ Anotar lo '
-            'que hiciste" → Entraron.',
+          Text(
+            _esApicultura
+                ? 'Si tenés colmenas y núcleos, cargá unas acá y las otras '
+                    'después con "+ Anotar lo que hiciste" → Entraron.'
+                : 'Si tenés animales de varias clases (por ejemplo vacas y '
+                    'terneros), cargá una acá y las demás después con '
+                    '"+ Anotar lo que hiciste" → Entraron.',
             style: TextStyle(
               fontSize: 15,
               height: 1.5,
@@ -441,7 +478,11 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: BotonGrande(
-            texto: _esGanaderia ? 'Guardar animales' : 'Guardar lote',
+            texto: _esGanaderia
+                ? 'Guardar animales'
+                : _esApicultura
+                    ? 'Guardar colmenas'
+                    : 'Guardar lote',
             ocupado: guardando,
             onPressed: guardar,
           ),

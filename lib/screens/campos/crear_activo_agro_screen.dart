@@ -39,6 +39,8 @@ const List<(String, String, IconData, TipoActivo)> _actividadesCampo = [
   ('agricultura', 'Agricultura', Icons.grass, TipoActivo.agricola),
   ('avicultura', 'Avicultura', Icons.egg_outlined, TipoActivo.avicola),
   ('piscicultura', 'Piscicultura', Icons.set_meal, TipoActivo.piscicola),
+  // Concepto 25.64 (18/12/2026).
+  ('apicultura', 'Apicultura', Icons.hive, TipoActivo.apicola),
 ];
 
 /// Superficie escrita como en la región: "2.390", "2.390,5", "150 ha".

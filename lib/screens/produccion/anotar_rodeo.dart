@@ -44,12 +44,34 @@ const _opciones = [
       Icons.trending_up, TipoEventoProductivo.cambioCategoria),
 ];
 
+/// Concepto 25.64 (18/12/2026): lo que pasa en las colmenas, en palabras
+/// del apicultor. Usa los mismos eventos (sin pesada).
+const _opcionesColmenas = [
+  _Opcion('Entraron', 'colmenas compradas o traídas', Icons.login,
+      TipoEventoProductivo.alta),
+  _Opcion('Armé divisiones', 'núcleos nuevos', Icons.call_split,
+      TipoEventoProductivo.alta,
+      origen: OrigenAlta.nacimiento),
+  _Opcion('Salieron', 'venta o envío', Icons.logout,
+      TipoEventoProductivo.baja),
+  _Opcion('Se perdieron', 'muertas o vacías', Icons.remove_circle_outline,
+      TipoEventoProductivo.baja,
+      motivo: MotivoBaja.muerte),
+  _Opcion('Tratamiento', 'varroa u otro', Icons.medication_outlined,
+      TipoEventoProductivo.sanidad),
+  _Opcion('Mudanza', 'a otro apiario', Icons.local_shipping_outlined,
+      TipoEventoProductivo.movimiento),
+  _Opcion('Núcleo a colmena', 'el núcleo ya creció', Icons.trending_up,
+      TipoEventoProductivo.cambioCategoria),
+];
+
 Future<bool> anotarLoQueHicisteRodeo(
   BuildContext context, {
   required GrupoProductivo grupo,
   required List<UnidadProductiva> unidades,
   required ResultadoExistencias existencias,
 }) async {
+  final opciones = grupo.esApicola ? _opcionesColmenas : _opciones;
   final eleccion = await showModalBottomSheet<_Opcion>(
     context: context,
     backgroundColor: EstiloProduccion.fondo,
@@ -79,11 +101,15 @@ Future<bool> anotarLoQueHicisteRodeo(
                   fontSize: 16, color: EstiloProduccion.textoSuave),
             ),
             const SizedBox(height: 16),
-            for (var i = 0; i < _opciones.length; i += 2) ...[
+            for (var i = 0; i < opciones.length; i += 2) ...[
               Row(children: [
-                _boton(ctx, _opciones[i]),
+                _boton(ctx, opciones[i]),
                 const SizedBox(width: 10),
-                _boton(ctx, _opciones[i + 1]),
+                // Si quedan impares, el último va solo, del mismo ancho.
+                if (i + 1 < opciones.length)
+                  _boton(ctx, opciones[i + 1])
+                else
+                  const Expanded(child: SizedBox()),
               ]),
               const SizedBox(height: 10),
             ],

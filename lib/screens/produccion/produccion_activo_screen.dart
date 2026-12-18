@@ -45,6 +45,8 @@ String nombreActividad(String actividad) {
       return 'Avicultura';
     case 'piscicultura':
       return 'Piscicultura';
+    case 'apicultura':
+      return 'Apicultura';
     default:
       return actividad.isEmpty
           ? 'Producción'
@@ -187,9 +189,17 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     // QA (18/11/2026): un total negativo es un error de carga: se muestra
     // "Revisar" en vez del número.
     final totalNegativo = totalCabezas < 0;
+    // Concepto 25.64 (18/12/2026): con abejas se dice "colmenas".
+    final soloApicultura =
+        rodeos.isNotEmpty && rodeos.every((r) => r.grupo.esApicola);
+    // 18/12/2026: también en la vista general, si todo lo cargado son
+    // colmenas, se habla de colmenas.
+    final esApicultura = widget.actividad == 'apicultura' || soloApicultura;
     final palabraTotal = soloGanaderia
-        ? (totalCabezas == 1 ? 'cabeza' : 'cabezas')
-        : (totalCabezas == 1 ? 'animal' : 'animales');
+        ? palabraCantidad('ganaderia', totalCabezas)
+        : soloApicultura
+            ? palabraCantidad('apicultura', totalCabezas)
+            : palabraCantidad('otra', totalCabezas);
     // Ficha por actividades: qué partes se muestran.
     final verAnimales = widget.actividad != 'agricultura';
     final verCultivos =
@@ -255,7 +265,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                         (
                           totalNegativo ? 'Revisar' : '$totalCabezas',
                           palabraTotal,
-                          Icons.pets,
+                          esApicultura ? Icons.hive : Icons.pets,
                           EstiloProduccion.terracota,
                         ),
                         if (verCultivos)
@@ -274,22 +284,33 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                       ]),
                       const SizedBox(height: 20),
                       if (verAnimales) ...[
-                      TituloSeccion(soloGanaderia ? 'Rodeos' : 'Animales',
-                          icono: Icons.pets),
+                      TituloSeccion(
+                          esApicultura
+                              ? 'Colmenas'
+                              : soloGanaderia
+                                  ? 'Rodeos'
+                                  : 'Animales',
+                          icono: esApicultura ? Icons.hive : Icons.pets),
                       // Carga fácil (16/12/2026): botón directo.
                       BotonGrande(
-                        texto: '+ Cargar animales',
-                        icono: Icons.pets,
+                        texto: esApicultura
+                            ? '+ Cargar colmenas'
+                            : '+ Cargar animales',
+                        icono: esApicultura ? Icons.hive : Icons.pets,
                         flecha: true,
                         onPressed: cargando ? null : () => _nuevosAnimales(),
                       ),
                       const SizedBox(height: 12),
                       if (rodeos.isEmpty)
-                        const EstadoVacio(
-                          icono: Icons.pets,
-                          texto: 'Todavía no hay animales. Tocá "+ Cargar '
-                              'animales" o "¿Qué animales hay acá?" en un '
-                              'potrero.',
+                        EstadoVacio(
+                          icono: esApicultura ? Icons.hive : Icons.pets,
+                          texto: esApicultura
+                              ? 'Todavía no hay colmenas. Cargá tu apiario '
+                                  'abajo y después tocá "¿Cuántas colmenas '
+                                  'hay acá?".'
+                              : 'Todavía no hay animales. Tocá "+ Cargar '
+                                  'animales" o "¿Qué animales hay acá?" en '
+                                  'un potrero.',
                         ),
                       ...rodeos.map(_tarjetaRodeo),
                       // AF-126: carga animal por potrero (solo ganadería).
@@ -326,7 +347,11 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                       const SizedBox(height: 24),
                       ],
                       TituloSeccion(
-                          esAgricultura ? 'Lotes' : 'Lotes, potreros y corrales',
+                          esAgricultura
+                              ? 'Lotes'
+                              : widget.actividad == 'apicultura'
+                                  ? 'Apiarios'
+                                  : 'Lotes, potreros y corrales',
                           icono: Icons.crop_square),
                       if (lugaresVisibles.isEmpty)
                         EstadoVacio(
@@ -338,7 +363,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                               : 'Empezá por acá: tocá '
                                   '$_ayudaBotonLugar'
                                   ' y cargá tus potreros, lotes, corrales, '
-                                  'galpones o estanques.',
+                                  'galpones, estanques o apiarios.',
                         )
                       else
                         TarjetaBlanca(
@@ -419,11 +444,15 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         'ganaderia',
       TipoUnidadProductiva.galpon => 'avicultura',
       TipoUnidadProductiva.estanque => 'piscicultura',
+      // Concepto 25.64 (18/12/2026).
+      TipoUnidadProductiva.apiario => 'apicultura',
       _ => null,
     };
     if (verAnimales && actividad != null && !tieneAnimales) {
       return BotonGrande(
-        texto: '¿Qué animales hay acá?',
+        texto: actividad == 'apicultura'
+            ? '¿Cuántas colmenas hay acá?'
+            : '¿Qué animales hay acá?',
         onPressed: () =>
             _nuevosAnimales(unidadId: u.unidadId, actividad: actividad),
       );
@@ -456,6 +485,10 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             ? null
             : () => abrir(NuevoPotreroScreen(
                   activoAgroId: widget.activoAgroId,
+                  // Concepto 25.64: en Apicultura ya viene elegido "Apiario".
+                  tipoInicial: widget.actividad == 'apicultura'
+                      ? TipoUnidadProductiva.apiario
+                      : null,
                 )),
       );
     }
@@ -478,6 +511,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         return '+ Cargar galpón';
       case 'piscicultura':
         return '+ Cargar estanque';
+      case 'apicultura':
+        return '+ Cargar apiario';
       default:
         return '+ Cargar potrero o corral';
     }
@@ -537,7 +572,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   Icons.crop_square,
                   AgroTema.azul,
                   'Lugar',
-                  'Potrero, lote, corral, galpón o estanque',
+                  'Potrero, lote, corral, galpón, estanque o apiario',
                 ),
               // Ficha por actividades: en Agricultura no se ofrecen animales.
               if (widget.actividad != 'agricultura')
@@ -547,7 +582,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                 Icons.pets,
                 EstiloProduccion.terracota,
                 'Animales',
-                'Rodeo o lote de animales',
+                'Rodeo, lote de animales o colmenas',
               ),
               // Ficha por actividades: en una actividad con animales no se
               // ofrece cultivo.
@@ -643,6 +678,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         return Icons.egg_outlined;
       case 'piscicultura':
         return Icons.set_meal;
+      case 'apicultura':
+        return Icons.hive;
       default:
         return Icons.pets;
     }
@@ -685,7 +722,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${existencias.totalCabezas < 0 ? 'Revisar las cuentas' : '${existencias.totalCabezas} ${rodeo.grupo.esGanadero ? 'cabezas' : 'animales'}'}'
+                      '${existencias.totalCabezas < 0 ? 'Revisar las cuentas' : '${existencias.totalCabezas} ${palabraCantidad(rodeo.grupo.actividad, existencias.totalCabezas)}'}'
                       '${lugares.isEmpty ? '' : ' · $lugares'}',
                       style: const TextStyle(
                         fontSize: 14,

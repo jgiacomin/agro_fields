@@ -57,6 +57,8 @@ const List<String> actividadesAnimales = [
   'ganaderia',
   'avicultura',
   'piscicultura',
+  // Concepto 25.64 (18/12/2026): abejas, contadas en colmenas.
+  'apicultura',
 ];
 
 /// GAP-PROD-02: categorías base de avicultura (sugerencias, no lista fija).
@@ -75,6 +77,29 @@ const List<String> categoriasPiscicolasBase = [
   'reproductores',
 ];
 
+/// Concepto 25.64 (18/12/2026): categorías base de apicultura
+/// (sugerencias, no lista fija).
+const List<String> categoriasApicolasBase = [
+  'colmenas',
+  'núcleos',
+];
+
+/// Concepto 25.64 (18/12/2026): cómo se nombra lo que se cuenta en cada
+/// actividad: "cabezas" en ganadería, "colmenas" en apicultura y
+/// "animales" en las demás.
+String palabraCantidad(String actividad, int cantidad) {
+  final uno = cantidad == 1;
+  switch (actividad) {
+    case 'apicultura':
+      return uno ? 'colmena' : 'colmenas';
+    case 'ganaderia':
+    case '':
+      return uno ? 'cabeza' : 'cabezas';
+    default:
+      return uno ? 'animal' : 'animales';
+  }
+}
+
 /// GAP-PROD-02: categorías sugeridas según la actividad del lote.
 /// Cualquier otra actividad usa las de ganadería (como hasta ahora).
 List<String> categoriasBasePara(String actividad) {
@@ -83,6 +108,8 @@ List<String> categoriasBasePara(String actividad) {
       return categoriasAvicolasBase;
     case 'piscicultura':
       return categoriasPiscicolasBase;
+    case 'apicultura':
+      return categoriasApicolasBase;
     default:
       return categoriasGanaderasBase;
   }
@@ -160,6 +187,9 @@ class GrupoProductivo {
   /// GAP-PROD-02: true si es un rodeo de ganadería (o un grupo viejo sin
   /// actividad). Aves y peces se muestran como "lote" y "animales".
   bool get esGanadero => actividad == 'ganaderia' || actividad.isEmpty;
+
+  /// Concepto 25.64 (18/12/2026): lote de colmenas.
+  bool get esApicola => actividad == 'apicultura';
 
   factory GrupoProductivo.fromMap(Map<String, dynamic> map, String id) {
     return GrupoProductivo(

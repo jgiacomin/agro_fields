@@ -115,7 +115,7 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
       existencias.totalCabezas < 0
           ? 'cuentas para revisar'
           : '${existencias.totalCabezas} '
-              '${grupo.esGanadero ? 'cabezas' : 'animales'}',
+              '${palabraCantidad(grupo.actividad, existencias.totalCabezas)}',
     ].join(' · ');
 
     return PopScope<bool>(
@@ -148,7 +148,10 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                         const TituloSeccion('Cuántos hay', icono: Icons.numbers),
                         _cuantosHay(),
                         const SizedBox(height: 22),
-                        const TituloSeccion('Indicadores', icono: Icons.monitor_weight_outlined),
+                        TituloSeccion('Indicadores',
+                            icono: widget.grupo.esApicola
+                                ? Icons.insights
+                                : Icons.monitor_weight_outlined),
                         _indicadores(),
                         const SizedBox(height: 22),
                         const TituloSeccion('Dónde están', icono: Icons.place_outlined),
@@ -232,9 +235,12 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
   Widget _cuantosHay() {
     final categorias = existencias.porCategoria;
     if (categorias.isEmpty) {
-      return const Text(
-        'Todavía no hay animales. Tocá "+ Anotar lo que hiciste" (abajo) '
-        '→ Entraron para cargarlos.',
+      return Text(
+        widget.grupo.esApicola
+            ? 'Todavía no hay colmenas. Tocá "+ Anotar lo que hiciste" '
+                '(abajo) → Entraron para cargarlas.'
+            : 'Todavía no hay animales. Tocá "+ Anotar lo que hiciste" '
+                '(abajo) → Entraron para cargarlos.',
         style: TextStyle(color: EstiloProduccion.textoSuave),
       );
     }
@@ -331,10 +337,17 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
       );
     }
 
+    // Concepto 25.64 (18/12/2026): las colmenas no se pesan; la mortandad
+    // se dice "colmenas perdidas".
+    final api = widget.grupo.esApicola;
+    final tituloPerdidas =
+        api ? 'Colmenas perdidas (últimos 12 meses)' : 'Mortandad (últimos 12 meses)';
+
     return Wrap(
       spacing: 10,
       runSpacing: 10,
       children: [
+        if (!api)
         g == null
             ? tarjeta('Sin información', 'Ganancia diaria de peso',
                 'Hacen falta dos pesajes de la misma categoría, en días distintos.')
@@ -346,17 +359,29 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                     '${g.categoria == null ? '' : ' (${nombreCategoria(g.categoria!).toLowerCase()})'}.',
               ),
         m == null
-            ? tarjeta('Sin información', 'Mortandad (últimos 12 meses)',
-                'Todavía no hay animales cargados en este período.')
+            ? tarjeta('Sin información', tituloPerdidas,
+                api
+                    ? 'Todavía no hay colmenas cargadas en este período.'
+                    : 'Todavía no hay animales cargados en este período.')
             : m.paraRevisar
-            ? tarjeta('Para revisar', 'Mortandad (últimos 12 meses)',
-                'Hay ${m.muertes} muertes cargadas y solo ${m.animalesBase} '
-                    'animales. Falta cargar una entrada o hay un error.')
+            ? tarjeta('Para revisar', tituloPerdidas,
+                api
+                    ? 'Hay ${m.muertes} colmenas perdidas cargadas y solo '
+                        '${m.animalesBase}. Falta cargar una entrada o hay un '
+                        'error.'
+                    : 'Hay ${m.muertes} muertes cargadas y solo '
+                        '${m.animalesBase} animales. Falta cargar una entrada '
+                        'o hay un error.')
             : tarjeta(
                 '${_decimal(m.porcentaje, 1)} %',
-                'Mortandad (últimos 12 meses)',
-                '${m.muertes} ${m.muertes == 1 ? 'muerte' : 'muertes'} sobre '
-                    '${m.animalesBase} animales (los que había más los que entraron).',
+                tituloPerdidas,
+                api
+                    ? '${m.muertes} ${m.muertes == 1 ? 'perdida' : 'perdidas'} '
+                        'sobre ${m.animalesBase} colmenas (las que había más '
+                        'las que entraron).'
+                    : '${m.muertes} ${m.muertes == 1 ? 'muerte' : 'muertes'} '
+                        'sobre ${m.animalesBase} animales (los que había más '
+                        'los que entraron).',
               ),
       ],
     );
@@ -480,7 +505,9 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
 
   /// Una linea que cuenta el evento, por ejemplo "Salida · 12 novillos · Venta".
   String _resumen(EventoProductivo e) {
-    final partes = <String>[nombreTipoEvento(e.tipo)];
+    // Concepto 25.64 (18/12/2026): con colmenas, palabras del apicultor.
+    final act = widget.grupo.actividad;
+    final partes = <String>[nombreTipoEventoPara(act, e.tipo)];
     final cantidad = e.cantidad;
     final categoria = e.categoria;
 
@@ -491,8 +518,8 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
           partes.add(
               '$cantidad ${nombreCategoria(categoria, cantidad: cantidad).toLowerCase()}');
         }
-        if (e.origen != null) partes.add(nombreOrigen(e.origen!));
-        if (e.motivo != null) partes.add(nombreMotivo(e.motivo!));
+        if (e.origen != null) partes.add(nombreOrigenPara(act, e.origen!));
+        if (e.motivo != null) partes.add(nombreMotivoPara(act, e.motivo!));
         break;
       case TipoEventoProductivo.movimiento:
         if (cantidad != null && categoria != null) {
@@ -513,7 +540,7 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
         break;
       case TipoEventoProductivo.sanidad:
         if (e.tratamiento != null) partes.add(e.tratamiento!);
-        if (cantidad != null) partes.add('$cantidad animales');
+        if (cantidad != null) partes.add('$cantidad ${palabraCantidad(act, cantidad)}');
         break;
       case TipoEventoProductivo.pesaje:
         if (e.pesoPromedioKg != null) {

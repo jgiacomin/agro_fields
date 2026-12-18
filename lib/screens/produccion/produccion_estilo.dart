@@ -642,6 +642,70 @@ String nombreTipoEvento(TipoEventoProductivo tipo) {
   }
 }
 
+// ---------------------------------------------------------------------
+// Concepto 25.64 (18/12/2026): con abejas, las palabras del apicultor.
+// Para las demás actividades devuelven lo mismo que antes.
+// ---------------------------------------------------------------------
+
+bool _esApicola(String actividad) => actividad == 'apicultura';
+
+String nombreTipoEventoPara(String actividad, TipoEventoProductivo tipo) {
+  if (_esApicola(actividad)) {
+    switch (tipo) {
+      case TipoEventoProductivo.alta:
+        return 'Entrada de colmenas';
+      case TipoEventoProductivo.baja:
+        return 'Salida de colmenas';
+      case TipoEventoProductivo.movimiento:
+        return 'Mudanza';
+      case TipoEventoProductivo.cambioCategoria:
+        return 'Núcleo a colmena';
+      case TipoEventoProductivo.sanidad:
+        return 'Tratamiento';
+      default:
+        break;
+    }
+  }
+  return nombreTipoEvento(tipo);
+}
+
+/// De dónde vienen: en apicultura no hay capitalización ni hotelería.
+List<OrigenAlta> origenesPara(String actividad) => _esApicola(actividad)
+    ? const [OrigenAlta.compra, OrigenAlta.nacimiento, OrigenAlta.otro]
+    : OrigenAlta.values;
+
+String nombreOrigenPara(String actividad, OrigenAlta origen) {
+  if (_esApicola(actividad)) {
+    switch (origen) {
+      case OrigenAlta.compra:
+        return 'Las compré';
+      case OrigenAlta.nacimiento:
+        return 'Las armé yo (divisiones)';
+      case OrigenAlta.otro:
+        return 'Otro (por ejemplo, un enjambre)';
+      default:
+        break;
+    }
+  }
+  return nombreOrigen(origen);
+}
+
+/// Motivo de salida: la mudanza de colmenas va por "Mudanza".
+List<MotivoBaja> motivosPara(String actividad) => _esApicola(actividad)
+    ? const [MotivoBaja.venta, MotivoBaja.muerte, MotivoBaja.otro]
+    : MotivoBaja.values;
+
+String nombreMotivoPara(String actividad, MotivoBaja motivo) {
+  if (_esApicola(actividad) && motivo == MotivoBaja.muerte) {
+    return 'Se murió o quedó vacía';
+  }
+  return nombreMotivo(motivo);
+}
+
+/// "potrero" o "apiario", para las preguntas de dónde.
+String palabraLugar(String actividad) =>
+    _esApicola(actividad) ? 'apiario' : 'potrero';
+
 String nombreEstadoDato(EstadoDatoEvento estado) {
   switch (estado) {
     case EstadoDatoEvento.declarado:

@@ -83,6 +83,33 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
 
   Map<String, int> get existentes => widget.existencias.porCategoria;
 
+  /// Concepto 25.64 (18/12/2026): con colmenas se habla como el apicultor.
+  String get _actividad => widget.grupo.actividad;
+  bool get _esColmena => widget.grupo.esApicola;
+  String get _lugar => palabraLugar(_actividad);
+
+  /// Con colmenas, solo los apiarios (y "otro"); si no hay, todos.
+  List<UnidadProductiva> get _unidades {
+    if (!_esColmena) return widget.unidades;
+    final apiarios = widget.unidades
+        .where((u) =>
+            u.tipo == TipoUnidadProductiva.apiario ||
+            u.tipo == TipoUnidadProductiva.otro)
+        .toList();
+    return apiarios.isEmpty ? widget.unidades : apiarios;
+  }
+
+  /// Paso 1: con colmenas no hay pesaje.
+  List<(TipoEventoProductivo, String)> get _opcionesTipo => _esColmena
+      ? const [
+          (TipoEventoProductivo.alta, 'Compradas, divisiones o enjambre'),
+          (TipoEventoProductivo.baja, 'Venta o colmenas perdidas'),
+          (TipoEventoProductivo.movimiento, 'Llevar colmenas a otro apiario'),
+          (TipoEventoProductivo.cambioCategoria, 'Un núcleo que ya es colmena'),
+          (TipoEventoProductivo.sanidad, 'Por ejemplo, contra la varroa'),
+        ]
+      : opciones;
+
   /// GAP-PROD-02 (18/11/2026): categorias sugeridas segun la especie
   /// del lote (vacas, aves o peces).
   List<String> get _categoriasBase => categoriasBasePara(widget.grupo.actividad);
@@ -99,7 +126,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
   void initState() {
     super.initState();
     unidadId = widget.grupo.unidadInicialId ??
-        (widget.unidades.isNotEmpty ? widget.unidades.first.unidadId : null);
+        (_unidades.isNotEmpty ? _unidades.first.unidadId : null);
     tipo = widget.tipoInicial;
     origen = widget.origenInicial;
     motivo = widget.motivoInicial;
@@ -292,7 +319,9 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
             }
           },
         ),
-        title: Text(elegido == null ? '¿Qué pasó?' : nombreTipoEvento(elegido)),
+        title: Text(elegido == null
+            ? '¿Qué pasó?'
+            : nombreTipoEventoPara(_actividad, elegido)),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(30),
           child: Padding(
@@ -320,7 +349,8 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                 child: BotonGrande(
-                  texto: 'Guardar ${nombreTipoEvento(elegido).toLowerCase()}',
+                  texto: 'Guardar '
+                      '${nombreTipoEventoPara(_actividad, elegido).toLowerCase()}',
                   ocupado: guardando,
                   onPressed: guardar,
                 ),
@@ -333,7 +363,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        for (final (opcion, explicacion) in opciones)
+        for (final (opcion, explicacion) in _opcionesTipo)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: TarjetaBlanca(
@@ -352,7 +382,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            nombreTipoEvento(opcion),
+                            nombreTipoEventoPara(_actividad, opcion),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -399,18 +429,25 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
           ),
         ],
         if (esSanidad) ...[
-          const EtiquetaCampo('Vacuna o tratamiento'),
+          EtiquetaCampo(_esColmena ? 'Tratamiento' : 'Vacuna o tratamiento'),
           TextField(
             controller: _tratamiento,
             textCapitalization: TextCapitalization.sentences,
-            decoration: decoracionCampo(ayuda: 'Ej.: Aftosa'),
+            decoration: decoracionCampo(
+                ayuda: _esColmena
+                    ? 'Ej.: tratamiento para varroa'
+                    : 'Ej.: Aftosa'),
           ),
         ],
-        EtiquetaCampo(esSanidad
-            ? '¿A cuántos animales? (opcional)'
-            : esPesaje
-                ? '¿Cuántos se pesaron? (opcional)'
-                : 'Cantidad de animales'),
+        EtiquetaCampo(_esColmena
+            ? (esSanidad
+                ? '¿A cuántas colmenas? (opcional)'
+                : 'Cantidad de colmenas (cajones)')
+            : esSanidad
+                ? '¿A cuántos animales? (opcional)'
+                : esPesaje
+                    ? '¿Cuántos se pesaron? (opcional)'
+                    : 'Cantidad de animales'),
         TextField(
           controller: _cantidad,
           keyboardType: TextInputType.number,
@@ -419,7 +456,9 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         ),
         if (!esSanidad) ...[
           EtiquetaCampo(esCambio
-              ? 'Categoría de antes'
+              ? (_esColmena ? '¿Qué eran antes?' : 'Categoría de antes')
+              : _esColmena
+                  ? '¿Colmenas o núcleos?'
               : esPesaje
                   ? 'Categoría (opcional, para comparar pesajes)'
                   : 'Categoría'),
@@ -434,7 +473,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
           ),
         ],
         if (esCambio) ...[
-          const EtiquetaCampo('Categoría nueva'),
+          EtiquetaCampo(_esColmena ? '¿Qué son ahora?' : 'Categoría nueva'),
           OpcionesTocar<String>(
             opciones: {..._categoriasBase, ...existentes.keys}
                 .where((c) => c != categoria)
@@ -447,55 +486,60 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         if (elegido == TipoEventoProductivo.alta) ...[
           const EtiquetaCampo('¿De dónde vienen?'),
           OpcionesTocar<OrigenAlta>(
-            opciones: OrigenAlta.values,
+            opciones: origenesPara(_actividad),
             elegida: origen,
-            etiqueta: nombreOrigen,
+            etiqueta: (o) => nombreOrigenPara(_actividad, o),
             alElegir: (o) => setState(() => origen = o),
           ),
         ],
         if (elegido == TipoEventoProductivo.baja) ...[
           const EtiquetaCampo('Motivo'),
           OpcionesTocar<MotivoBaja>(
-            opciones: MotivoBaja.values,
+            opciones: motivosPara(_actividad),
             elegida: motivo,
-            etiqueta: nombreMotivo,
+            etiqueta: (m) => nombreMotivoPara(_actividad, m),
             alElegir: (m) => setState(() => motivo = m),
           ),
         ],
-        if (widget.unidades.isNotEmpty) ...[
+        if (_unidades.isNotEmpty) ...[
           EtiquetaCampo(esMovimiento
-              ? '¿Desde qué potrero?'
+              ? '¿Desde qué $_lugar?'
               : elegido == TipoEventoProductivo.alta
-                  ? '¿A qué potrero entran?'
-                  : '¿En qué potrero?'),
+                  ? '¿A qué $_lugar entran?'
+                  : '¿En qué $_lugar?'),
           _elegirUnidad(unidadId, (id) => setState(() => unidadId = id)),
         ],
         // QA T4-03 (20/11/2026): sin potreros cargados, la entrada queda
         // "Sin ubicación". Se avisa, sin frenar la carga.
-        if (widget.unidades.isEmpty &&
+        if (_unidades.isEmpty &&
             elegido == TipoEventoProductivo.alta)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: Aviso(
-              'Este campo todavía no tiene potreros cargados: los animales '
-              'quedan "Sin ubicación". Podés cargar los potreros después en '
-              'Producción → "+ Cargar" → Lugar.',
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Aviso(_esColmena
+                ? 'Este campo todavía no tiene apiarios cargados: las '
+                    'colmenas quedan "Sin ubicación". Podés cargar el apiario '
+                    'después en Apicultura → "+ Cargar apiario".'
+                : 'Este campo todavía no tiene potreros cargados: los '
+                    'animales quedan "Sin ubicación". Podés cargar los '
+                    'potreros después en Producción → "+ Cargar" → Lugar.'),
           ),
-        if (esMovimiento && widget.unidades.isNotEmpty) ...[
-          const EtiquetaCampo('¿Hacia qué potrero?'),
+        if (esMovimiento && _unidades.isNotEmpty) ...[
+          EtiquetaCampo('¿Hacia qué $_lugar?'),
           _elegirUnidad(
             unidadDestinoId,
             (id) => setState(() => unidadDestinoId = id),
             excepto: unidadId,
           ),
         ],
-        if (esMovimiento && widget.unidades.length < 2)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
+        if (esMovimiento && _unidades.length < 2)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
             child: Text(
-              'Para mover animales hacen falta al menos dos potreros '
-              'cargados.',
+              _esColmena
+                  ? 'Para la mudanza hacen falta al menos dos apiarios '
+                      'cargados.'
+                  : 'Para mover animales hacen falta al menos dos potreros '
+                      'cargados.',
               style: TextStyle(color: EstiloProduccion.rojo),
             ),
           ),
@@ -551,7 +595,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     String? excepto,
   }) {
     final posibles =
-        widget.unidades.where((u) => u.unidadId != excepto).toList();
+        _unidades.where((u) => u.unidadId != excepto).toList();
     return OpcionesTocar<String>(
       opciones: posibles.map((u) => u.unidadId).toList(),
       elegida: elegida,
@@ -565,7 +609,12 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
       const EtiquetaCampo('Dosis (opcional)'),
       TextField(
         controller: _dosis,
-        decoration: decoracionCampo(ayuda: 'Ej.: 2 ml por animal'),
+        // 18/12/2026: con colmenas, el ejemplo es por colmena. Lo que va
+        // es lo que dice el prospecto o el técnico: la app no lo sugiere.
+        decoration: decoracionCampo(
+            ayuda: _esColmena
+                ? 'Lo que dice el prospecto. Ej.: 2 tiras por colmena'
+                : 'Ej.: 2 ml por animal'),
       ),
       const SizedBox(height: 12),
       SwitchListTile(

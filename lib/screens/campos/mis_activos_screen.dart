@@ -114,7 +114,13 @@ class _MisActivosScreenState extends State<MisActivosScreen> {
   Future<Map<String, List<String>>> _leerActividades(
       List<ActivoAgroV2> campos) async {
     final produccion = ProduccionService();
-    const orden = ['ganaderia', 'agricultura', 'avicultura', 'piscicultura'];
+    const orden = [
+      'ganaderia',
+      'agricultura',
+      'avicultura',
+      'piscicultura',
+      'apicultura',
+    ];
     final resultado = <String, List<String>>{};
     await Future.wait(campos.map((c) async {
       try {

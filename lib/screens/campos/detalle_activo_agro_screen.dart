@@ -1169,6 +1169,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
       'agricultura' => (Icons.grass, AgroTema.verde, 'cultivo', 'cultivos'),
       'avicultura' => (Icons.egg_outlined, AgroTema.terracota, 'lote', 'lotes'),
       'piscicultura' => (Icons.set_meal, AgroTema.azul, 'lote', 'lotes'),
+      'apicultura' => (Icons.hive, AgroTema.terracota, 'apiario', 'apiarios'),
       'ganaderia' => (Icons.pets, AgroTema.terracota, 'rodeo', 'rodeos'),
       _ => (Icons.pets, AgroTema.pizarra, 'lote', 'lotes'),
     };
@@ -1213,7 +1214,13 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
   /// AF-135: actividades declaradas al crear el campo + las que tienen
   /// algo cargado en Producción, en un orden fijo.
   List<String> get _actividadesPresentes {
-    const orden = ['ganaderia', 'agricultura', 'avicultura', 'piscicultura'];
+    const orden = [
+      'ganaderia',
+      'agricultura',
+      'avicultura',
+      'piscicultura',
+      'apicultura',
+    ];
     final todas = {
       ...actividadesDeclaradas(activo),
       ...?_porActividad?.keys,
