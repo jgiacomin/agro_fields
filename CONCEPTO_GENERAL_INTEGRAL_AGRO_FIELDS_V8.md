@@ -1143,6 +1143,9 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Actualización del caso ApiDatos (sección 25.65) con lo que dice su página. Matriz AF-203 "Recordatorios y qué llevar al apiario" 🟡, después de probar la numeración, las etiquetas y el escaneo.
 - Revisión de la colmena con el QR (sección 25.69). Sin AF nuevo: amplía AF-190, porque la ficha de la colmena y su anotador ya existen en la rama apicultura.
 - Ficha de la reina (sección 25.70). Matriz AF-204: 🟡 enero si llega; prueba de higiene y comparar reinas 🟢 marzo en Pro Apícola. Ligada a AF-130 (genética).
+- Cuadros y cera (sección 25.71). Matriz AF-205: 🟢 después, sin fecha. Ligada a AF-199 (sala de extracción) y AF-200 (costo del kilo de miel).
+- Servicios para apicultores (sección 25.71). Matriz AF-206: 🟢 después, sin fecha.
+- Campo mixto con abejas y flores del campo (sección 25.72). Propuesta sin AF: falta que el usuario la confirme.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
@@ -2427,3 +2430,50 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 **Criterio:** la línea figura como "declarada por el productor", salvo que haya un papel de la cabaña. La publicación de CAMPOBELO es también publicidad y atribuye al INTA un porcentaje que no se verificó: no se usa sin la fuente. Los resultados de las reinas son del apicultor y solo se comparten con una cabaña si él lo autoriza.
 
 **Para validar:** visita tentativa a Reinas Malka el 22/01/2027, cuando el número de colmena y el QR anden en el teléfono. Preguntas: qué datos anotan de cada reina, qué les preguntan los clientes después de comprar y si les serviría que cada reina vendida salga con su QR.
+
+### 25.71. Cuadros, cera y servicios para apicultores (aviso de Recuperadora Chivilcoy, 21/12/2026)
+
+**Fuente:** aviso publicitario de Recuperadora Chivilcoy (Chivilcoy, Buenos Aires) que pasó el usuario el 21/12/2026: lavado e higiene de cuadros y fundido de cera para apicultores. Es publicidad; no se verificó el servicio. **Estado:** aprobado por el usuario el 21/12/2026 ("si agregalo pq nos va a servir"); no es especificación técnica.
+
+**Síntesis:** el apicultor manda cuadros a lavar y cera a fundir. Hoy ese trabajo queda en la memoria o en un papel: cuánto llevó, cuánto le devolvieron y cuánto le cobraron. Además, tiene que averiguar solo quién hace cada trabajo cerca.
+
+| Idea | Ya existe en Agro Fields | Falta | Etapa |
+|---|---|---|---|
+| Cuadros y cera | Gastos de Apicultura (18/12/2026, falta probar); kilos de cera previstos en la sala de extracción (AF-199) | Anotar en una sola pantalla: qué llevé (cuadros o kilos de cera), a quién, qué me devolvieron y cuánto me cobró. Si se vende la cera, anotar el ingreso | 🟢 después (AF-205) |
+| Servicios para apicultores | Listado de salas de extracción previsto (AF-199) | Lista por zona de quién lava cuadros, funde cera, extrae miel o vende reinas, con fuente y fecha | 🟢 después (AF-206) |
+
+**Criterio:** primero los testers y lo que ya está hecho de apicultura. Un servicio entra en la lista solo si acepta figurar; Agro Fields no lo recomienda ni garantiza su trabajo. Si más adelante alguno paga por aparecer, se marca como publicidad.
+
+### 25.72. Campo mixto con abejas: ganadería, agricultura y flores (consulta del usuario, 21/12/2026)
+
+**Fuente:** búsqueda web del 21/12/2026 pedida por el usuario; las fuentes están al final. **Estado:** PROPUESTA para que el usuario la confirme; no es especificación técnica y todavía no tiene AF.
+
+**Síntesis:** las abejas viven de las flores, y muchas de esas flores ya están cargadas en la app: son las pasturas del ganadero (alfalfa, tréboles, lotus) y los cultivos del agricultor (girasol, colza). Por eso el campo mixto es lo que mejor distingue a Agro Fields (25.67): el dato se carga una vez y le sirve a las dos actividades.
+
+| Qué se encontró | Para qué sirve en la app |
+|---|---|
+| Alfalfa, tréboles, lotus, girasol y colza están entre los cultivos que usan las abejas; también árboles como eucalipto y acacia, y flores silvestres como cardo y flor amarilla | Saber qué lotes dan flores sin preguntarle nada nuevo al productor |
+| En el sur de Buenos Aires: en noviembre suele haber pocas flores y puede hacer falta alimentar; la entrada fuerte de néctar empieza en la primera quincena de diciembre; la flor amarilla puede dar otra en marzo y abril, según las lluvias | Las fechas cambian por zona: que el productor marque cuándo florece, no que la app lo adivine |
+| Ganadería con monte: un modelo de 193 ha con 40 vientres y 100 colmenas sacaba el 62% del ingreso neto de la ganadería y el 38% de las abejas | Mostrar cada actividad por separado y el total del campo |
+| Carinata (INTA Rafaela): 2.427,9 kg/ha con polinizadores contra 1.538,8 kg/ha con autopolinización | Ejemplo de que al agricultor también le conviene tener colmenas cerca. Un solo ensayo: no prometer ese aumento |
+| Soja (INTA Marcos Juárez): las colmenas aumentaron las visitas a las flores dentro de unos 150 metros | La distancia entre el apiario y el lote importa: usar el mapa |
+
+**Propuesta, de lo más simple a lo más completo:**
+
+| Paso | Cómo lo ve el productor | Se apoya en |
+|---|---|---|
+| 1. "¿Está en flor?" | Un botón en el lote o potrero: Sí / No. Sin fechas ni nombres difíciles | Lotes y cultivos ya cargados |
+| 2. Flores para tus abejas | En el apiario aparece solo: "En flor en tu campo: girasol, Lote 3" | Paso 1 y AF-190 |
+| 3. Cuidado con la fumigación | Al cargar una aplicación en un campo que tiene colmenas propias: "Tenés colmenas en este campo. ¿Le avisaste al que las cuida?" | GAP-APLI-01; es la versión simple de AF-191, sin datos de vecinos |
+| 4. Flores fuera de los lotes | Anotar monte, eucaliptos o cardos cerca del apiario | AF-190 (floración de la zona) |
+
+**Criterio de sencillez:** el que no tiene abejas no ve nada de esto, y el que tiene solo abejas no ve lotes ni rodeos si no los usa. Una sola pregunta por vez, con palabras del campo. La app muestra lo que el productor marcó; no dice cuánta miel va a sacar ni cuántas colmenas poner.
+
+**Para preguntarle a un apicultor antes de programar:** qué flores mira primero para mover las colmenas, a qué distancia del apiario le interesan, cómo separa las colmenas de los animales y quién le avisa hoy cuando van a fumigar.
+
+**Fuentes consultadas (21/12/2026):**
+- Producción Apícola en el Sur de la Provincia de Buenos Aires, guía en argentina.gob.ar: https://www.argentina.gob.ar/sites/default/files/guia_apicultura.pdf
+- Instalación del apiario, Unidad Integrada Balcarce (UNMdP-INTA), 2025 (solo extracto): https://agrarias.campus.mdp.edu.ar/pluginfile.php/122/course/section/260/instalacion%20del%20apiario%20%202025.pdf
+- Apicultura integrada a la ganadería bovina bajo monte, Voces y Ecos Nº 42 (solo extracto; los montos son de otra época, usar solo los porcentajes): https://core.ac.uk/download/427482527.pdf
+- Ensayo de carinata del INTA Rafaela, Infocampo: https://www.infocampo.com.ar/?p=598549
+- Informe de polinización en soja, INTA Marcos Juárez, campaña 2023-2024 (solo extracto): https://agrarias.campus.mdp.edu.ar/pluginfile.php/122/course/section/261/InformeTecnico_POLINIZACIONSOJA_Cavigliasso2023-24%5B1%5D.pdf
