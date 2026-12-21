@@ -1145,7 +1145,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Ficha de la reina (sección 25.70). Matriz AF-204: 🟡 enero si llega; prueba de higiene y comparar reinas 🟢 marzo en Pro Apícola. Ligada a AF-130 (genética).
 - Cuadros y cera (sección 25.71). Matriz AF-205: 🟢 después, sin fecha. Ligada a AF-199 (sala de extracción) y AF-200 (costo del kilo de miel).
 - Servicios para apicultores (sección 25.71). Matriz AF-206: 🟢 después, sin fecha.
-- Campo mixto con abejas y flores del campo (sección 25.72). Propuesta sin AF: falta que el usuario la confirme.
+- Campo mixto con abejas y flores del campo (sección 25.72). Matriz AF-207: 🟡 los tres primeros pasos, después de probar apicultura; 🟢 flores fuera de los lotes.
+- Señales de colmena sin reina, "obreras ponedoras" (sección 25.73). Sin AF nuevo: amplía AF-190 y AF-204.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
@@ -2446,7 +2447,7 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 
 ### 25.72. Campo mixto con abejas: ganadería, agricultura y flores (consulta del usuario, 21/12/2026)
 
-**Fuente:** búsqueda web del 21/12/2026 pedida por el usuario; las fuentes están al final. **Estado:** PROPUESTA para que el usuario la confirme; no es especificación técnica y todavía no tiene AF.
+**Fuente:** búsqueda web del 21/12/2026 pedida por el usuario; las fuentes están al final. **Estado:** aprobado por el usuario el 21/12/2026 ("si es eficiente hacelo"); no es especificación técnica. Matriz AF-207.
 
 **Síntesis:** las abejas viven de las flores, y muchas de esas flores ya están cargadas en la app: son las pasturas del ganadero (alfalfa, tréboles, lotus) y los cultivos del agricultor (girasol, colza). Por eso el campo mixto es lo que mejor distingue a Agro Fields (25.67): el dato se carga una vez y le sirve a las dos actividades.
 
@@ -2458,7 +2459,7 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Carinata (INTA Rafaela): 2.427,9 kg/ha con polinizadores contra 1.538,8 kg/ha con autopolinización | Ejemplo de que al agricultor también le conviene tener colmenas cerca. Un solo ensayo: no prometer ese aumento |
 | Soja (INTA Marcos Juárez): las colmenas aumentaron las visitas a las flores dentro de unos 150 metros | La distancia entre el apiario y el lote importa: usar el mapa |
 
-**Propuesta, de lo más simple a lo más completo:**
+**Pasos, de lo más simple a lo más completo (1 a 3: 🟡 después de probar apicultura; 4: 🟢 después):**
 
 | Paso | Cómo lo ve el productor | Se apoya en |
 |---|---|---|
@@ -2477,3 +2478,17 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 - Apicultura integrada a la ganadería bovina bajo monte, Voces y Ecos Nº 42 (solo extracto; los montos son de otra época, usar solo los porcentajes): https://core.ac.uk/download/427482527.pdf
 - Ensayo de carinata del INTA Rafaela, Infocampo: https://www.infocampo.com.ar/?p=598549
 - Informe de polinización en soja, INTA Marcos Juárez, campaña 2023-2024 (solo extracto): https://agrarias.campus.mdp.edu.ar/pluginfile.php/122/course/section/261/InformeTecnico_POLINIZACIONSOJA_Cavigliasso2023-24%5B1%5D.pdf
+
+### 25.73. Colmena sin reina: obreras ponedoras (publicación de CAMPOBELO, 21/12/2026)
+
+**Fuente:** publicación de CAMPOBELO sobre los zánganos de obreras ponedoras, que pasó el usuario el 21/12/2026. También es publicidad de sus libros. No se comprobaron los libros que cita, y los autores de dos de ellos parecen mal puestos: no citarlos. **Estado:** aprobado por el usuario el 21/12/2026 ("si es eficiente hacelo"); no es especificación técnica.
+
+**Síntesis:** cuando una colmena pasa un tiempo sin reina, algunas obreras empiezan a poner huevos. De esos huevos, sin fecundar, nacen zánganos y no obreras, y la colmena se va apagando. Esos zánganos pueden servir para fecundar, pero para la app lo importante es otra cosa: que el apicultor anote a tiempo lo que ve.
+
+| Dato | Ya existe en Agro Fields (rama apicultura) | Falta | Matriz |
+|---|---|---|---|
+| Señales de colmena sin reina | Botones "Reina vista" y "Sin reina" | Al tocar "Sin reina", una sola pregunta optativa, "¿Viste algo de esto?": varios huevos por celda, puesta desordenada, zánganos en celdas chicas | AF-190 |
+| Volver a tiempo | — | Ofrecer el recordatorio para volver a esa colmena | AF-203 |
+| De dónde vienen los zánganos | — | Solo para quien cría reinas: anotar la línea de las colmenas que dan zánganos | AF-204, 🟢 marzo, Pro Apícola |
+
+**Criterio:** la app anota lo que vio el apicultor; no afirma que la colmena esté huérfana ni dice qué hacer con ella.
