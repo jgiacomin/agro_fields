@@ -184,7 +184,7 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
                 ),
             ],
           ),
-          const EtiquetaCampo('Algo más (opcional)'),
+          const EtiquetaCampo('¿Querés anotar algo más?'),
           TextField(
             controller: _texto,
             maxLength: 500,

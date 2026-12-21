@@ -247,17 +247,9 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
             onChanged: (v) => setState(() => yaSalio = v),
           ),
           // 21/12/2026 (testers): lo opcional, plegado.
-          Theme(
-            data: Theme.of(context)
-                .copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              title: const Text(
-                'Más datos (opcional): transportista, patente, guía',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              children: [
+          MasDatos(
+            ayuda: 'Transportista, patente, guía y notas.',
+            children: [
               const EtiquetaCampo('Transportista (opcional)'),
               TextField(
                 controller: _transportista,
@@ -278,9 +270,8 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
                 maxLines: 2,
                 decoration: decoracionCampo(),
               ),
-                const SizedBox(height: 8),
-              ],
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
           const SizedBox(height: 18),
           const Text(

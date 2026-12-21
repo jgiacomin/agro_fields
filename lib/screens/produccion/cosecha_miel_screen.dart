@@ -222,17 +222,9 @@ class _CosechaMielScreenState extends State<CosechaMielScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Theme(
-            data: Theme.of(context)
-                .copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: const Text(
-                'Más datos (opcional)',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              subtitle: const Text('Alzas, cera, sala, tambores y DT-e'),
-              children: [
+          MasDatos(
+            ayuda: 'Alzas, cera, sala, tambores y DT-e.',
+            children: [
                 const EtiquetaCampo('¿Cuántas alzas llevaste a la sala?'),
                 TextField(
                   controller: _alzas,
@@ -278,9 +270,8 @@ class _CosechaMielScreenState extends State<CosechaMielScreen> {
                   style: TextStyle(
                       fontSize: 13, color: EstiloProduccion.textoSuave),
                 ),
-                const SizedBox(height: 8),
-              ],
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
           const SizedBox(height: 18),
           const TituloSeccion('Cosechas de estas colmenas', icono: Icons.history),

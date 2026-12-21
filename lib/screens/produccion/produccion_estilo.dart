@@ -485,6 +485,86 @@ class EtiquetaCampo extends StatelessWidget {
   }
 }
 
+/// 21/12/2026: lo que no hace falta completar, plegado detrás de un botón
+/// que se nota. Antes decía "Más datos (opcional)" con una flechita y no
+/// se entendía que se podía tocar. Igual en todas las pantallas.
+class MasDatos extends StatefulWidget {
+  /// Qué hay adentro. Ej.: "Alzas, cera, sala y tambores."
+  final String ayuda;
+  final List<Widget> children;
+
+  const MasDatos({super.key, required this.ayuda, required this.children});
+
+  @override
+  State<MasDatos> createState() => _MasDatosState();
+}
+
+class _MasDatosState extends State<MasDatos> {
+  bool abierto = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: () => setState(() => abierto = !abierto),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: EstiloProduccion.terracota,
+            minimumSize: const Size.fromHeight(54),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            side: const BorderSide(
+              color: EstiloProduccion.terracota,
+              width: 1.5,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(abierto ? Icons.close : Icons.add_circle_outline, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      abierto ? 'Cerrar' : 'Agregar más datos',
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
+                    if (!abierto) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        '${widget.ayuda} Si no los tenés, seguí de largo.',
+                        style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.3,
+                            fontWeight: FontWeight.w400,
+                            color: EstiloProduccion.textoSuave),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (abierto)
+          // A la izquierda, como las demás preguntas de la app.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: widget.children,
+          ),
+        const SizedBox(height: 10),
+      ],
+    );
+  }
+}
+
 InputDecoration decoracionCampo({String? ayuda}) {
   return InputDecoration(
     hintText: ayuda,

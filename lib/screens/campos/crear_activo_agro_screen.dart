@@ -85,8 +85,6 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
   /// cliente? Y, si es para un cliente, el nombre del dueño (declarado).
   late bool _paraCliente = widget.paraCliente;
 
-  /// MERC-3D: los datos opcionales quedan plegados (menos para leer).
-  bool _masDatos = false;
   final duenoController = TextEditingController();
 
   bool loading = false;
@@ -691,53 +689,30 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
               ),
             ]),
             // MERC-3D: lo opcional, plegado.
-            // Botón blanco y grande para que se lea sobre el fondo.
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: OutlinedButton.icon(
-                onPressed: () => setState(() => _masDatos = !_masDatos),
-                icon: Icon(_masDatos ? Icons.expand_less : Icons.expand_more,
-                    size: 26),
-                label: Text(
-                  _masDatos
-                      ? 'Ocultar más datos'
-                      : 'Más datos (opcional): descripción, partido, '
-                          'código postal',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AgroTema.pizarra,
-                  minimumSize: const Size.fromHeight(54),
-                  alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  side: const BorderSide(color: AgroTema.borde),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
+            MasDatos(
+              ayuda: 'Descripción, partido y código postal.',
+              children: [
+                _grupo(Icons.notes, AgroTema.pizarraSuave,
+                    'Más datos', [
+                  TextFormField(
+                    controller: descripcionController,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _decoracion('Descripción',
+                        ayuda: 'Qué se hace en el campo, cómo es...'),
+                  ),
+                  TextFormField(
+                    controller: departamentoController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: _decoracion('Partido / Distrito'),
+                  ),
+                  TextFormField(
+                    controller: codigoPostalController,
+                    decoration: _decoracion('Código postal'),
+                  ),
+                ]),
+              ],
             ),
-            if (_masDatos)
-              _grupo(Icons.notes, AgroTema.pizarraSuave,
-                  'Más datos (opcional)', [
-                TextFormField(
-                  controller: descripcionController,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _decoracion('Descripción',
-                      ayuda: 'Qué se hace en el campo, cómo es...'),
-                ),
-                TextFormField(
-                  controller: departamentoController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: _decoracion('Partido / Distrito'),
-                ),
-                TextFormField(
-                  controller: codigoPostalController,
-                  decoration: _decoracion('Código postal'),
-                ),
-              ]),
             const SizedBox(height: 8),
             BotonGrande(
               texto: _paraCliente ? 'Seguir al aviso' : 'Crear campo',

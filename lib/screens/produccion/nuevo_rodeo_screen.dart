@@ -436,22 +436,17 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
             child: Text(
               _nombre.text.trim().isEmpty
                   ? 'Se va a llamar "$_nombreAutomatico". Si querés otro '
-                      'nombre, ponelo en "Más datos".'
+                      'nombre, tocá "Agregar más datos".'
                   : 'Se va a llamar "${_nombre.text.trim()}".',
               style: const TextStyle(fontSize: 16, height: 1.4),
             ),
           ),
           const SizedBox(height: 8),
-          Theme(
-            data: Theme.of(context)
-                .copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: const Text(
-                'Más datos (opcional)',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              children: [
+          MasDatos(
+            ayuda: _esGanaderia
+                ? 'Nombre, etapa y de quién son.'
+                : 'Por ejemplo, un nombre.',
+            children: [
                 const EtiquetaCampo('Nombre'),
                 TextField(
                   controller: _nombre,
@@ -476,9 +471,8 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
                     alElegir: (t) => setState(() => tenencia = t),
                   ),
                 ],
-                const SizedBox(height: 8),
-              ],
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
           const SizedBox(height: 8),
           Text(

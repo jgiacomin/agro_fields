@@ -1149,6 +1149,10 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Señales de colmena sin reina, "obreras ponedoras" (sección 25.73). Sin AF nuevo: amplía AF-190 y AF-204.
 - Celdas reales en la revisión de la colmena (sección 25.74). Sin AF nuevo: amplía AF-190 y AF-203.
 - Mercado mundial de la apicultura (sección 25.75). Decisión del usuario: apuntar a todos los mercados. Ligada a AF-048 y AF-049 (idiomas) y a 25.61 y 25.64.
+- Revisar la colmena tocando el dibujo (sección 25.76). Matriz AF-208: 🟢 después de la prueba con los testers, sin fecha.
+- Larvas en la entrada, "¿es normal?" (sección 25.77). Sin AF nuevo: amplía AF-190 y AF-208.
+- Papeles del apicultor (sección 25.78). Matriz AF-209: 🟢 después de la prueba con los testers, sin fecha.
+- "Encontré un enjambre" (sección 25.79). Matriz AF-210: 🟢 después de la prueba con los testers, sin fecha.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
@@ -2536,3 +2540,69 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | 4 | Estados Unidos, Europa, Nueva Zelanda y otros | Inglés, reglas de datos personales de cada lugar, estaciones del hemisferio norte y app de iPhone (AF-058) |
 
 **Criterio para no cerrarse puertas desde ahora:** textos listos para traducir, moneda por campo, medidas y fechas según el país, y estaciones según el hemisferio. RENAPA, SENASA y DT-e son de Argentina: que aparezcan solo en campos de Argentina.
+
+### 25.76. Revisar la colmena tocando el dibujo (21/12/2026)
+
+**Fuente:** publicidad de unas fichas visuales para apicultores, que pasó el usuario el 21/12/2026. No se compraron ni se leyeron las fichas. **Estado:** aprobado por el usuario el 21/12/2026 ("dalee"); no es especificación técnica. Matriz AF-208.
+
+**Síntesis:** para quien no usa mucho la tecnología, tocar un dibujo es más fácil que llenar un formulario. En la ficha de la colmena aparece un dibujo simple de la caja; se toca la parte que se revisó y se contesta una sola pregunta.
+
+| Parte | Pregunta | Respuestas |
+|---|---|---|
+| Piquera (la entrada) | ¿Entran y salen abejas? | Mucho / Poco / Nada |
+| Cámara de cría (caja de abajo) | ¿Viste la reina o huevos? | Sí / No / No sé |
+| Reservas | ¿Tienen comida? | Bien / Poca / Nada |
+| Alza melaria (caja de arriba) | ¿Cómo está de miel? | Llena / A medias / Vacía |
+
+**Se apoya en lo que ya está:** ficha de la colmena y sus botones (AF-190), colmena sin reina (25.73), celdas reales (25.74) y recordatorio para volver (AF-203).
+
+**Criterio:** el dibujo se hace propio; no se copia el de la publicidad. No reemplaza los botones actuales hasta comprobar con apicultores que se entiende mejor. Antes de programarlo, que un apicultor mire las cuatro preguntas.
+
+### 25.77. Larvas en la entrada: ¿es normal? (publicación de CAMPOBELO, 21/12/2026)
+
+**Fuente:** publicación de CAMPOBELO que pasó el usuario el 21/12/2026; también es publicidad de sus libros. No se verificó con otra fuente. **Estado:** aprobado por el usuario el 21/12/2026 ("dalee"); no es especificación técnica. Sin AF nuevo: amplía AF-190 y AF-208.
+
+**Síntesis:** según la publicación, que las abejas saquen algunas larvas puede ser limpieza normal; si son muchas o pasa varios días seguidos, hay que abrir la colmena y revisar. Esos signos orientan, pero no alcanzan para confirmar una enfermedad.
+
+| "¿Viste larvas o abejas muertas en la entrada?" | Qué muestra la app (a revisar por un veterinario o técnico apícola) |
+|---|---|
+| Ninguna | "Bien." |
+| Algunas | "Puede ser limpieza normal. Volvé a mirar en unos días." Ofrece recordatorio (AF-203) |
+| Muchas, o varios días seguidos | "Abrí la colmena y revisá la cría. No pases cuadros a otras colmenas hasta saber qué es." Foto con fecha y opción de avisar al veterinario o técnico invitado (AF-188) |
+
+**Criterio:** la app avisa; no diagnostica, no nombra una enfermedad y no recomienda remedios. **No programar estos textos sin que los revise un veterinario o técnico apícola.**
+
+### 25.78. Papeles del apicultor (afiche de Alapucha Apícola, 21/12/2026)
+
+**Fuente:** afiche que pasó el usuario el 21/12/2026. Se comprobó en páginas oficiales que existen la Ley nacional 20.876, la Ley 8.314 y el Decreto 4.248/91 de la Provincia de Buenos Aires. Del decreto se leyó un resumen automático, no el texto completo. **Estado:** aprobado por el usuario el 21/12/2026 ("dalee"); no es especificación técnica. Matriz AF-209.
+
+**Síntesis:** que el apicultor tenga a mano su número de registro y un recordatorio corto de las reglas de su provincia.
+
+| Qué dice el Decreto 4.248/91 (Buenos Aires), a confirmar con el texto completo | Artículo |
+|---|---|
+| Inscripción en un registro provincial, que da un número; ese número y la marca identifican el material | 3 |
+| Declaración jurada con marca, cantidad de colmenas y ubicación | 4 |
+| Apicultura migratoria: no a menos de 3 km de un centro apícola permanente (la autoridad puede cambiar esa distancia) | 1 e |
+| No instalar colmenas en zonas urbanas o muy pobladas si pueden molestar a terceros | 1 g |
+| Traslado: carnet que acredita la posesión, y colmenas tapadas con malla | 11 y 13 |
+
+**Criterio:** las reglas cambian según la provincia y el país: mostrar solo las del lugar del campo, con fuente y fecha. La app recuerda; no dice que alguien está en regla ni reemplaza el trámite. Lo revisa un abogado o técnico antes de publicarlo. El número de RENAPA ya está previsto en AF-190: no pedirlo dos veces.
+
+**Fuentes consultadas (21/12/2026):**
+- Ley 20.876: https://www.argentina.gob.ar/normativa/nacional/norma-196956/texto
+- Ley 8.314: https://normas.gba.gob.ar/documentos/7NZYKhk7.html
+- Decreto 4.248/91: https://normas.gba.gob.ar/documentos/6G4Zpmf5.html
+
+### 25.79. "Encontré un enjambre" (afiche de Alapucha Apícola, 21/12/2026)
+
+**Fuente:** el mismo afiche de la sección 25.78, de un servicio de rescate y reubicación de abejas. **Estado:** aprobado por el usuario el 21/12/2026 ("dalee"); no es especificación técnica. Matriz AF-210.
+
+**Síntesis:** quien encuentra abejas en su casa, galpón o campo avisa desde la app, y un apicultor de la zona que hace rescates le contesta. El que avisa resuelve un problema y las abejas no se matan.
+
+| Paso | Cómo se ve |
+|---|---|
+| 1. Avisar | Foto desde lejos, zona aproximada y desde cuándo están |
+| 2. Contestar | Los apicultores que marcaron "Hago rescates" lo ven y responden por el chat |
+| 3. Cerrar | El que avisó marca "Resuelto" |
+
+**Criterio:** la dirección exacta se comparte solo cuando el dueño elige a quién. La app conecta; no hace el rescate ni garantiza a quien lo hace. Siempre muestra: "No te acerques ni las rocíes. Si picaron a alguien y se siente mal, llamá a emergencias." Se puede unir a los servicios para apicultores (AF-206).

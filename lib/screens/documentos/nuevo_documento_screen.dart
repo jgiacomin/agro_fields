@@ -239,17 +239,9 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
               child: const Text('Quitar vencimiento'),
             ),
           const SizedBox(height: 12),
-          Theme(
-            data: Theme.of(context)
-                .copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              title: const Text(
-                'Más datos (opcional)',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-              ),
-              children: [
+          MasDatos(
+            ayuda: 'Quién lo emitió, número, fecha y notas.',
+            children: [
               const EtiquetaCampo('Descripción (opcional)'),
               TextField(
                 controller: _descripcion,
@@ -304,9 +296,8 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
                 maxLines: 2,
                 decoration: decoracionCampo(),
               ),
-                const SizedBox(height: 8),
-              ],
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
           const SizedBox(height: 18),
           const Text(
