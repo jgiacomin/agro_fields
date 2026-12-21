@@ -37,11 +37,15 @@ class CargaPotrero {
   /// Categorías que no estaban en la tabla (se contaron como 1 EV).
   final Set<String> categoriasSinTabla;
 
+  /// 21/12/2026: true si en el potrero hay solo vacas (cabezas = EV).
+  final bool soloVacas;
+
   const CargaPotrero({
     required this.unidad,
     required this.cabezas,
     required this.ev,
     this.categoriasSinTabla = const {},
+    this.soloVacas = false,
   });
 
   double? get hectareas =>
@@ -109,11 +113,13 @@ ResultadoCarga calcularCarga({
     var cabezas = 0;
     var ev = 0.0;
     final sinTabla = <String>{};
+    var soloVacas = true;
     categorias.forEach((categoria, cantidad) {
       if (cantidad <= 0) return;
       cabezas += cantidad;
       ev += cantidad * evDeCategoria(categoria);
       if (!categoriaEnTabla(categoria)) sinTabla.add(categoria);
+      if (categoria.trim().toLowerCase() != 'vaca') soloVacas = false;
     });
     if (cabezas == 0) return;
     final unidad = porId[unidadId];
@@ -122,7 +128,11 @@ ResultadoCarga calcularCarga({
       return;
     }
     potreros.add(CargaPotrero(
-        unidad: unidad, cabezas: cabezas, ev: ev, categoriasSinTabla: sinTabla));
+        unidad: unidad,
+        cabezas: cabezas,
+        ev: ev,
+        categoriasSinTabla: sinTabla,
+        soloVacas: soloVacas));
   });
 
   potreros.sort((a, b) =>
@@ -141,4 +151,62 @@ Map<String, Map<String, int>> sumarExistencias(
     });
   }
   return total;
+}
+
+// -----------------------------------------------------------------
+// 21/12/2026: la carga dicha en vacas (decidido por el usuario el
+// 16/12/2026). Muestra la cuenta; no dice qué hacer con los animales.
+// -----------------------------------------------------------------
+
+/// Pone los puntos de los miles a un número ya escrito: "1200,5" -> "1.200,5".
+String conPuntosDeMiles(String numero) {
+  final partes = numero.split(',');
+  final entero = partes.first
+      .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}.');
+  return [entero, ...partes.skip(1)].join(',');
+}
+
+String _vacas(int n) =>
+    n == 1 ? '1 vaca' : '${conPuntosDeMiles('$n')} vacas';
+
+/// Lo que se lee en grande de cada potrero.
+///
+/// [cuenta]: cuánto hay y para cuánto da. [remate]: cuántas entran, cuántas
+/// hay de más o qué dato falta.
+({String cuenta, String remate}) textoCargaEnVacas(CargaPotrero p) {
+  // Se redondea para no prometer lugar que no hay: lo que hay, para
+  // arriba; lo que aguanta, para abajo.
+  final hay = (p.ev - 0.000001).ceil();
+  final cabezas = p.cabezas == 1
+      ? '1 cabeza'
+      : '${conPuntosDeMiles('${p.cabezas}')} cabezas';
+  final tenes = p.soloVacas
+      ? 'Tenés ${_vacas(p.cabezas)}.'
+      : 'Tenés $cabezas, el equivalente a ${_vacas(hay)}.';
+
+  if (p.hectareas == null) {
+    return (
+      cuenta: tenes,
+      remate: 'Faltan las hectáreas. Tocá acá para cargarlas.'
+    );
+  }
+  final aguanta = p.evQueAguanta;
+  if (aguanta == null) {
+    return (
+      cuenta: tenes,
+      remate: 'Falta cuántas vacas por hectárea da. Tocá acá para cargarlo.'
+    );
+  }
+  final daPara = (aguanta + 0.000001).floor();
+  final diferencia = daPara - hay;
+  final remate = diferencia == 0
+      ? 'Está justo.'
+      : diferencia > 0
+          ? (diferencia == 1
+              ? 'Entra 1 vaca más.'
+              : 'Entran ${_vacas(diferencia)} más.')
+          : (diferencia == -1
+              ? 'Hay 1 vaca de más.'
+              : 'Hay ${_vacas(-diferencia)} de más.');
+  return (cuenta: '$tenes Da para ${_vacas(daPara)}.', remate: remate);
 }

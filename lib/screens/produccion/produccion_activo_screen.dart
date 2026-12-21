@@ -21,6 +21,8 @@ import 'nuevo_rodeo_screen.dart';
 import '../../core/theme/agro_tema.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// QA Grupo B (18/11/2026): desde dónde se entra a Producción.
 /// QA 20/11/2026: abajo hay un solo botón. Desde el paso "lugares" es
@@ -320,7 +322,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar la producción: $e';
+        error = mensajeDeError('No se pudo cargar la producción', e);
         cargando = false;
       });
     }
@@ -1100,6 +1102,25 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   if (guardo) await cargar();
                 },
               ),
+              // 21/12/2026: la cosecha de miel, a la vista.
+              if (rodeo.grupo.esApicola && existencias.totalCabezas > 0) ...[
+                const SizedBox(height: 8),
+                BotonGrande(
+                  texto: 'Cosecha de miel',
+                  icono: Icons.water_drop_outlined,
+                  contorno: true,
+                  onPressed: () async {
+                    if (await abrirCosechaMiel(
+                      context,
+                      grupo: rodeo.grupo,
+                      unidades: unidades,
+                      existencias: existencias,
+                    )) {
+                      await cargar();
+                    }
+                  },
+                ),
+              ],
               // AF-190 (18/12/2026): las colmenas numeradas, a un toque.
               if (rodeo.grupo.esApicola) ...[
                 const SizedBox(height: 8),
@@ -1200,6 +1221,27 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                   }
                 },
               ),
+              // 21/12/2026: la cosecha, a la vista mientras quede algo
+              // sembrado sin cosechar (así no se carga dos veces).
+              if (r.haSembradas > r.haCosechadas) ...[
+                const SizedBox(height: 8),
+                BotonGrande(
+                  texto: 'Cosecha',
+                  icono: Icons.agriculture,
+                  contorno: true,
+                  onPressed: () async {
+                    final guardo = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => RegistrarEventoCultivoScreen(
+                          grupo: c.grupo,
+                          tipo: TipoEventoProductivo.cosecha,
+                        ),
+                      ),
+                    );
+                    if (guardo == true) await cargar();
+                  },
+                ),
+              ],
             ],
           ),
         ),
@@ -1247,8 +1289,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Tocá un potrero para cargar sus hectáreas y cuántos EV por '
-              'hectárea aguanta.',
+              'Tocá un potrero para cargar sus hectáreas y cuántas vacas por '
+              'hectárea da.',
               style: TextStyle(fontSize: 14, color: EstiloProduccion.textoSuave),
             ),
             const SizedBox(height: 8),
@@ -1281,8 +1323,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
               ),
             const SizedBox(height: 8),
             const Text(
-              'EV orientativos: vaca 1 · toro 1,3 · novillo 0,9 · vaquillona '
-              '0,8 · novillito 0,7 · ternero/a 0,5. Agro Fields no recomienda '
+              'EV es "equivalente vaca", y es orientativo: vaca 1 · toro 1,3 · '
+              'novillo 0,9 · vaquillona 0,8 · novillito 0,7 · ternero/a 0,5. '
+              'Agro Fields no recomienda '
               'cuántos animales tener: hacé la cuenta con tu ingeniero.',
               // 16/12/2026: letra más grande (antes 12, costaba leer).
               style: TextStyle(
@@ -1312,28 +1355,23 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
           'Pasado'
         ),
       _ => (
-          EstiloProduccion.textoSuave,
-          const Color(0xFFF1EFEA),
-          'Sin información'
+          EstiloProduccion.terracota,
+          AgroTema.terracotaClaro,
+          'Falta un dato'
         ),
     };
-    // 16/12/2026: en dos renglones y sin cortar "EV/ha" al medio
-    // (\u00A0 y \u2060 son espacios que no dejan partir la línea).
+    // 21/12/2026: primero en vacas, que es como lo piensa el productor;
+    // la cuenta en EV por hectárea queda abajo, en letra chica.
+    // (\u00A0 y \u2060 no dejan partir la línea en "EV/ha").
     const evHa = '\u00A0EV/\u2060ha';
-    final renglon1 = <String>[
-      '${p.cabezas} cab. = ${_dec(p.ev)}\u00A0EV',
-      if (p.hectareas != null) 'en ${_dec(p.hectareas!)}\u00A0ha',
-    ].join(' · ');
-    final renglon2 = <String>[
+    final enVacas = textoCargaEnVacas(p);
+    final detalle = <String>[
+      if (p.hectareas != null)
+        '${conPuntosDeMiles(_dec(p.hectareas!))}\u00A0ha',
       if (p.evPorHa != null) 'hay ${_dec(p.evPorHa!, decimales: 2)}$evHa',
       if (p.receptividad != null)
-        'aguanta ${_dec(p.receptividad!, decimales: 2)}$evHa'
-      else if (p.hectareas != null)
-        'falta cuánto aguanta'
-      else
-        'faltan las hectáreas',
+        'aguanta ${_dec(p.receptividad!, decimales: 2)}$evHa',
     ].join(' · ');
-    final detalle = '$renglon1\n$renglon2';
     return InkWell(
       onTap: () => _editarCarga(p.unidad),
       borderRadius: BorderRadius.circular(10),
@@ -1343,39 +1381,54 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       mouseCursor: SystemMouseCursors.click,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(p.unidad.nombre,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(p.unidad.nombre,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(detalle,
-                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.edit_outlined,
+                    size: 20, color: EstiloProduccion.terracota),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: fondo,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color),
+                  ),
+                  child: Text(texto,
+                      style: TextStyle(
                           fontSize: 14,
-                          height: 1.4,
-                          color: EstiloProduccion.textoSuave)),
-                ],
-              ),
+                          fontWeight: FontWeight.w700,
+                          color: color)),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            const Icon(Icons.edit_outlined,
-                size: 20, color: EstiloProduccion.terracota),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: fondo,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color),
-              ),
-              child: Text(texto,
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: color)),
-            ),
+            const SizedBox(height: 4),
+            Text(enVacas.cuenta,
+                style: const TextStyle(
+                    fontSize: 16, height: 1.4, color: EstiloProduccion.texto)),
+            Text(enVacas.remate,
+                style: TextStyle(
+                    fontSize: 17,
+                    height: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: color)),
+            if (detalle.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(detalle,
+                  style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.4,
+                      color: EstiloProduccion.textoSuave)),
+            ],
           ],
         ),
       ),
@@ -1390,10 +1443,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         text: u.receptividadEvHa == null
             ? ''
             : _dec(u.receptividadEvHa!, decimales: 2));
-    double? leer(TextEditingController c) {
-      final t = c.text.trim().replaceAll(',', '.');
-      return t.isEmpty ? null : double.tryParse(t);
-    }
+    double? leer(TextEditingController c) => leerNumeroCampo(c.text);
 
     final guardar = await showDialog<bool>(
       context: context,
@@ -1411,7 +1461,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: decoracionCampo(ayuda: 'Ej.: 50'),
               ),
-              const EtiquetaCampo('¿Cuántos EV por hectárea aguanta?'),
+              const EtiquetaCampo('¿Cuántas vacas por hectárea da?'),
               TextField(
                 controller: rec,
                 keyboardType:
@@ -1454,7 +1504,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             (nuevaRec == null || nuevaRec <= 0 || nuevaRec > 10))) {
       mensajero.showSnackBar(const SnackBar(
           content: Text('Revisá los números: hectáreas más que 0 y '
-              'receptividad entre 0 y 10 EV/ha.')));
+              'vacas por hectárea entre 0 y 10.')));
       return;
     }
     try {
@@ -1464,21 +1514,21 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       avisarGuardado(mensajero, resultado);
       await cargar();
     } catch (e) {
-      mensajero.showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+      mensajero.showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))));
     }
   }
 
   Widget _filaUnidad(UnidadProductiva unidad,
       {required bool ultima, Widget? accion}) {
     final ha = unidad.superficieHa != null
-        ? '${unidad.superficieHa!.toStringAsFixed(unidad.superficieHa! % 1 == 0 ? 0 : 1)} ha'
+        ? '${conPuntosDeMiles(_dec(unidad.superficieHa!))} ha'
         : null;
     // QA T1-07 (18/11/2026): se muestra la capacidad si está cargada.
     final cap =
         unidad.capacidad != null ? 'capacidad ${unidad.capacidad}' : null;
     // AF-126: la receptividad, si está cargada.
     final rec = unidad.receptividadEvHa != null
-        ? 'aguanta ${_dec(unidad.receptividadEvHa!, decimales: 2)} EV/ha'
+        ? 'da ${_dec(unidad.receptividadEvHa!, decimales: 2)} vacas por ha'
         : null;
     final partes = [
       if (ha != null) ha,

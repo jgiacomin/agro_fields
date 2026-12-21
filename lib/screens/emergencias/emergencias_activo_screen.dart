@@ -13,6 +13,7 @@ import 'emergencias_textos.dart';
 import 'registrar_emergencia_screen.dart';
 import '../../widgets/barra_campo.dart';
 import '../../widgets/guia_clima.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-092: emergencias del campo ("de la alerta a la acción").
 /// Arriba, la marca voluntaria "Mi campo puede recibir en una emergencia";
@@ -45,6 +46,9 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
   String? pais;
 
   bool disponible = false;
+
+  /// 21/12/2026: "Guardar" aparece solo si cambió algo de la marca.
+  bool marcaCambio = false;
   Set<String> recursos = {};
 
   /// AF-139: plan de emergencia del campo y nombres de sus lugares.
@@ -96,7 +100,7 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar las emergencias: $e';
+        error = mensajeDeError('No se pudieron cargar las emergencias', e);
         cargando = false;
       });
     }
@@ -120,13 +124,14 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
         ),
       );
       if (!mounted) return;
+      setState(() => marcaCambio = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Guardado.')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: $e')),
+        SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))),
       );
     } finally {
       if (mounted) setState(() => guardandoMarca = false);
@@ -381,7 +386,10 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
               subtitle: const Text(
                   'Es voluntario. Por ahora solo lo ves vos.'),
               value: disponible,
-              onChanged: (v) => setState(() => disponible = v),
+              onChanged: (v) => setState(() {
+                disponible = v;
+                marcaCambio = true;
+              }),
             ),
             if (disponible) ...[
               const EtiquetaCampo('¿Qué puede recibir?'),
@@ -394,6 +402,7 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
                       label: Text(nombreRecurso(r)),
                       selected: recursos.contains(r),
                       onSelected: (s) => setState(() {
+                        marcaCambio = true;
                         s ? recursos.add(r) : recursos.remove(r);
                       }),
                     ),
@@ -402,18 +411,21 @@ class _EmergenciasActivoScreenState extends State<EmergenciasActivoScreen> {
               const EtiquetaCampo('Capacidad (opcional)'),
               TextField(
                 controller: _capacidad,
+                onChanged: (_) => setState(() => marcaCambio = true),
                 textCapitalization: TextCapitalization.sentences,
                 decoration: decoracionCampo(
                     ayuda: 'Ej.: 300 cabezas, 2 potreros con agua'),
               ),
             ],
-            const SizedBox(height: 12),
-            BotonGrande(
-              texto: 'Guardar',
-              contorno: true,
-              ocupado: guardandoMarca,
-              onPressed: _guardarMarca,
-            ),
+            if (marcaCambio) ...[
+              const SizedBox(height: 12),
+              BotonGrande(
+                texto: 'Guardar',
+                contorno: true,
+                ocupado: guardandoMarca,
+                onPressed: _guardarMarca,
+              ),
+            ],
           ],
         ),
       ),

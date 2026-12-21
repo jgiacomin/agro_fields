@@ -30,6 +30,7 @@ import 'ubicacion_activo_screen.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/actividades_campo.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-135 (24/11/2026): actividades marcadas al crear el campo.
 /// Solo cuentan las del formulario nuevo (datos['declarada'] == true): los
@@ -118,7 +119,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error evaluando activo: $e')));
+      ).showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo hacer la evaluación', e))));
     } finally {
       if (mounted) {
         setState(() {
@@ -328,7 +329,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo quitar al broker: $e')));
+          SnackBar(content: Text(mensajeDeError('No se pudo quitar al broker', e))));
       return;
     }
     await _recargar();
@@ -346,7 +347,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo generar el código: $e')));
+          SnackBar(content: Text(mensajeDeError('No se pudo generar el código', e))));
       return;
     }
     if (!mounted) return;
@@ -402,7 +403,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo generar el código: $e')));
+          SnackBar(content: Text(mensajeDeError('No se pudo generar el código', e))));
       return;
     }
     if (!mounted) return;
@@ -805,18 +806,22 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
     for (var i = 0; i < grupos.length; i += columnas) {
       final fila = grupos.skip(i).take(columnas).toList();
       if (i > 0) hijos.add(const SizedBox(height: 10));
-      hijos.add(SizedBox(
-        height: 92,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var c = 0; c < fila.length; c++) ...[
-              if (c > 0) const SizedBox(width: 10),
-              Expanded(
-                child: _botonGrupo(fila[c].$1, fila[c].$2, fila[c].$3),
-              ),
+      // 21/12/2026: alto mínimo, no fijo: con varias actividades (o la
+      // letra agrandada) el texto no entraba y se cortaba.
+      hijos.add(ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 92),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var c = 0; c < fila.length; c++) ...[
+                if (c > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: _botonGrupo(fila[c].$1, fila[c].$2, fila[c].$3),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ));
       for (final g in fila) {
@@ -874,7 +879,7 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
                                 : AgroTema.verde)),
                     const SizedBox(height: 2),
                     Text(ayuda,
-                        maxLines: 2,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: 15,

@@ -9,6 +9,8 @@ import '../../services/colmena_service.dart';
 import 'cultivos_textos.dart' show numeroAgro;
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// AF-199 (Concepto 25.66, 18/12/2026): "Cosecha de miel".
 /// Del apiario a la sala de extracción: kilos de miel (lo único que se
@@ -84,13 +86,11 @@ class _CosechaMielScreenState extends State<CosechaMielScreen> {
   }
 
   double? _decimal(TextEditingController c) {
-    final t = c.text.trim().replaceAll('.', '').replaceAll(',', '.');
-    return t.isEmpty ? null : double.tryParse(t);
+    return leerNumeroCampo(c.text);
   }
 
   int? _entero(TextEditingController c) {
-    final t = c.text.trim().replaceAll('.', '');
-    return t.isEmpty ? null : int.tryParse(t);
+    return leerEnteroCampo(c.text);
   }
 
   String? _texto(TextEditingController c) {
@@ -170,7 +170,7 @@ class _CosechaMielScreenState extends State<CosechaMielScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -283,11 +283,11 @@ class _CosechaMielScreenState extends State<CosechaMielScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const TituloSeccion('Cosechas de este lote', icono: Icons.history),
+          const TituloSeccion('Cosechas de estas colmenas', icono: Icons.history),
           if (anteriores.isEmpty)
             const EstadoVacio(
               icono: Icons.history,
-              texto: 'Todavía no hay cosechas cargadas en este lote.',
+              texto: 'Todavía no hay cosechas cargadas de estas colmenas.',
             )
           else ...[
             Text(

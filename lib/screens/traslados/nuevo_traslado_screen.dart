@@ -7,6 +7,8 @@ import '../../services/movimiento_service.dart';
 import '../produccion/produccion_estilo.dart';
 import 'traslados_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// AF-089: cargar un traslado simple. Una pantalla, preguntas simples.
 class NuevoTrasladoScreen extends StatefulWidget {
@@ -78,8 +80,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
   Future<void> _guardar() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
-    final cantidad =
-        double.tryParse(_cantidad.text.trim().replaceAll(',', '.')) ?? 0;
+    final cantidad = leerNumeroCampo(_cantidad.text) ?? 0;
     final m = Movimiento(
       movimientoId: movimientoId,
       activoAgroId: widget.activoAgroId,
@@ -112,7 +113,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -129,7 +130,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          const EtiquetaCampo('¿Qué se traslada?'),
+          const EtiquetaCampo('¿De qué actividad?'),
           OpcionesTocar<String>(
             opciones: Movimiento.actividades,
             elegida: actividad,
@@ -139,7 +140,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
               unidad = Movimiento.unidadesPorActividad[a]!.first;
             }),
           ),
-          const EtiquetaCampo('Detalle de la carga'),
+          const EtiquetaCampo('¿Qué llevás?'),
           TextField(
             controller: _carga,
             textCapitalization: TextCapitalization.sentences,
@@ -148,7 +149,7 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
                     ? 'Ej.: Novillos, vacas, terneros'
                     : 'Ej.: Soja, maíz, colmenas'),
           ),
-          const EtiquetaCampo('Cantidad'),
+          const EtiquetaCampo('¿Cuánto?'),
           TextField(
             controller: _cantidad,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -245,31 +246,48 @@ class _NuevoTrasladoScreenState extends State<NuevoTrasladoScreen> {
             value: yaSalio,
             onChanged: (v) => setState(() => yaSalio = v),
           ),
-          const EtiquetaCampo('Transportista (opcional)'),
-          TextField(
-            controller: _transportista,
-            textCapitalization: TextCapitalization.words,
-            decoration: decoracionCampo(ayuda: 'Nombre o empresa'),
-          ),
-          const EtiquetaCampo('Patente (opcional)'),
-          TextField(
-            controller: _patente,
-            textCapitalization: TextCapitalization.characters,
-            decoration: decoracionCampo(ayuda: 'Ej.: AB123CD'),
-          ),
-          const EtiquetaCampo('Número de guía o DTe (opcional)'),
-          TextField(controller: _guia, decoration: decoracionCampo()),
-          const EtiquetaCampo('Notas (opcional)'),
-          TextField(
-            controller: _observaciones,
-            maxLines: 2,
-            decoration: decoracionCampo(),
+          // 21/12/2026 (testers): lo opcional, plegado.
+          Theme(
+            data: Theme.of(context)
+                .copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              title: const Text(
+                'Más datos (opcional): transportista, patente, guía',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+              children: [
+              const EtiquetaCampo('Transportista (opcional)'),
+              TextField(
+                controller: _transportista,
+                textCapitalization: TextCapitalization.words,
+                decoration: decoracionCampo(ayuda: 'Nombre o empresa'),
+              ),
+              const EtiquetaCampo('Patente (opcional)'),
+              TextField(
+                controller: _patente,
+                textCapitalization: TextCapitalization.characters,
+                decoration: decoracionCampo(ayuda: 'Ej.: AB123CD'),
+              ),
+              const EtiquetaCampo('Número de guía o DTe (opcional)'),
+              TextField(controller: _guia, decoration: decoracionCampo()),
+              const EtiquetaCampo('Notas (opcional)'),
+              TextField(
+                controller: _observaciones,
+                maxLines: 2,
+                decoration: decoracionCampo(),
+              ),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
           const Text(
             'Queda como declarado. Al llegar, anotás cuánto se recibió y el '
-            'sistema avisa si no coincide. Recordá registrar la baja o el alta '
-            'en Producción si corresponde. No reemplaza la guía oficial.',
+            'sistema avisa si no coincide. El traslado no descuenta los animales: '
+            'si se fueron del campo, anotá "Salieron" en Producción. No '
+            'reemplaza la guía oficial.',
             style: TextStyle(
                 fontSize: 14, height: 1.5, color: EstiloProduccion.textoSuave),
           ),

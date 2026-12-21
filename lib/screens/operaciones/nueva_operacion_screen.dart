@@ -7,6 +7,7 @@ import '../../services/operacion_service.dart';
 import '../produccion/produccion_estilo.dart';
 import 'operaciones_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 2 (paso 7a-3, GAP-OPER-01): cargar una operacion protegida.
 /// Lo indispensable: que se vende, a quien, cuanto y como se paga.
@@ -136,7 +137,7 @@ class _NuevaOperacionScreenState extends State<NuevaOperacionScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

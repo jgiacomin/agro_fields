@@ -283,8 +283,8 @@ debugPrint(
       SnackBar(
         content: Text(
           usuarioActual == null
-              ? 'SESIÓN CERRADA'
-              : 'SIGUE LOGUEADO: ${usuarioActual.email}',
+              ? 'Cerraste la sesión.'
+              : 'La sesión sigue abierta. Probá de nuevo.',
         ),
       ),
     );

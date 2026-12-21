@@ -5,6 +5,7 @@ import '../../services/activo_agro_service_v2.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 import 'suelo_textos.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-SUELO-01 (13/11/2026): cargar o corregir el suelo del campo.
 /// Todo es opcional: lo que no se sabe queda "Sin información".
@@ -101,7 +102,7 @@ class _SueloActivoScreenState extends State<SueloActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

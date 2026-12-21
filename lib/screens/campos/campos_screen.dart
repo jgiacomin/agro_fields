@@ -12,6 +12,7 @@ import 'detalle_activo_agro_screen.dart' show emojiActividad;
 import 'crear_activo_agro_screen.dart';
 import 'detalle_campo_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Mercado de campos (lista de campos aprobados).
 /// GAP-MERC-01 Parte D (24/11/2026): diseño nuevo con foto, precio sobre
@@ -143,7 +144,8 @@ class _CamposScreenState extends State<CamposScreen> {
               padding: const EdgeInsets.all(20),
               child: EstadoVacio(
                 icono: Icons.wifi_off,
-                texto: "No se pudo cargar el Mercado: ${snapshot.error}",
+                texto: mensajeDeError(
+                    'No se pudo cargar el Mercado', snapshot.error!),
               ),
             );
           }
@@ -173,9 +175,13 @@ class _CamposScreenState extends State<CamposScreen> {
                   icono: Icons.add_business_outlined,
                   contorno: true,
                   onPressed: () async {
+                    // 21/12/2026 (testers): antes arrancaba siempre "para un
+                    // cliente" y un dueño podía quedar como broker.
+                    final paraCliente = await _preguntarDeQuien();
+                    if (paraCliente == null || !context.mounted) return;
                     await Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) =>
-                            const CrearActivoAgroScreen(paraCliente: true)));
+                            CrearActivoAgroScreen(paraCliente: paraCliente)));
                     if (mounted) _recargar();
                   },
                 ),
@@ -195,6 +201,35 @@ class _CamposScreenState extends State<CamposScreen> {
       ),
     );
   }
+
+  /// 21/12/2026: ¿el campo es suyo o de un cliente? null = cerró sin elegir.
+  Future<bool?> _preguntarDeQuien() => showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('¿De quién es el campo?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BotonGrande(
+                texto: 'Es mío',
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+              const SizedBox(height: 10),
+              BotonGrande(
+                texto: 'Es de un cliente',
+                contorno: true,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                '¿Ya lo tenés cargado? No lo cargues de nuevo: andá a '
+                '"Mis campos" y tocá el lápiz.',
+                style: TextStyle(fontSize: 15, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+      );
 
   Widget _filtros() {
     const opciones = [

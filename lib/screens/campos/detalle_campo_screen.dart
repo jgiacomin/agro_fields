@@ -22,6 +22,7 @@ import '../produccion/produccion_estilo.dart';
 import 'campos_screen.dart' show hectareasTexto;
 import 'detalle_activo_agro_screen.dart' show emojiActividad;
 import 'publicar_campo_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Detalle de un campo del Mercado (lo ve el comprador o arrendatario).
 /// GAP-MERC-01 Parte D (24/11/2026): diseño nuevo: fotos arriba con
@@ -132,7 +133,7 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
               'Te avisamos en la campanita cuando respondan.')));
       await _cargarMisPedidos();
     } catch (e) {
-      mensajero.showSnackBar(SnackBar(content: Text('No se pudo pedir: $e')));
+      mensajero.showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo pedir', e))));
     } finally {
       if (mounted) setState(() => _pidiendo = null);
     }
@@ -211,7 +212,7 @@ class _DetalleCampoScreenState extends State<DetalleCampoScreen> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("No se pudo enviar: $e")),
+        SnackBar(content: Text(mensajeDeError('No se pudo enviar', e))),
       );
     }
   }

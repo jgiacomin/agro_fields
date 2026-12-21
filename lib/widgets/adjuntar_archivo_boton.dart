@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../services/documento_archivo_service.dart';
+import '../core/utils/mensaje_error.dart';
 
 /// Funcion que recibe el archivo elegido, lo sube y devuelve su ruta en
 /// Storage. Cada pantalla decide a que carpeta va (documentos del campo,
@@ -108,7 +109,7 @@ class _AdjuntarArchivoBotonState extends State<AdjuntarArchivoBoton> {
     } catch (e) {
       if (!mounted) return;
       setState(() => subiendo = false);
-      _avisar('No se pudo subir el archivo: $e');
+      _avisar(mensajeDeError('No se pudo subir el archivo', e));
     }
   }
 

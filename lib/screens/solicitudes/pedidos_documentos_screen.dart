@@ -10,6 +10,7 @@ import '../../widgets/barra_campo.dart';
 import '../../widgets/ver_archivo_boton.dart';
 import '../../widgets/ver_punto_boton.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// MERC-3C (01/12/2026), parte K: pedidos de documentos del Mercado.
 ///
@@ -55,7 +56,7 @@ class _PedidosDocumentosScreenState extends State<PedidosDocumentosScreen> {
       mensajero.showSnackBar(SnackBar(content: Text(listo)));
     } catch (e) {
       mensajero.showSnackBar(
-          SnackBar(content: Text('No se pudo guardar: $e')));
+          SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))));
     }
     if (mounted) _recargar();
   }

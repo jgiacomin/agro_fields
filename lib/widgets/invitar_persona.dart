@@ -7,6 +7,7 @@ import '../models/activos/invitacion_model.dart';
 import '../models/activos/permisos_encargado.dart';
 import '../screens/produccion/produccion_estilo.dart';
 import '../services/invitacion_service.dart';
+import '../core/utils/mensaje_error.dart';
 
 /// AF-171 (02/12/2026): el dueño invita a un encargado o profesional.
 /// Escribe el Gmail (o lo deja vacío para usar solo código), elige qué puede
@@ -129,7 +130,7 @@ Future<bool> invitarPersona(
   } catch (e) {
     if (!context.mounted) return false;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('No se pudo crear la invitación: $e')),
+      SnackBar(content: Text(mensajeDeError('No se pudo crear la invitación', e))),
     );
     return false;
   }
@@ -267,7 +268,7 @@ class _InvitacionesPendientesState extends State<InvitacionesPendientes> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo cancelar: $e')));
+          SnackBar(content: Text(mensajeDeError('No se pudo cancelar', e))));
     }
   }
 

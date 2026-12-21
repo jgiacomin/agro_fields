@@ -11,6 +11,7 @@ import '../../widgets/adjuntar_archivo_boton.dart';
 import '../produccion/produccion_estilo.dart';
 import 'operaciones_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 4 (paso 7a-3, GAP-OPER-01): registrar lo que paso.
 /// Paso 1: ¿que paso? (seis botones grandes).
@@ -223,7 +224,7 @@ class _RegistrarEventoOperacionScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

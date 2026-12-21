@@ -10,7 +10,10 @@ import '../produccion/produccion_estilo.dart';
 /// tarjeta muestra 5 pasos que se tildan solos con datos que ya existen,
 /// y cada renglón lleva directo a su pantalla. Desaparece cuando están
 /// los 5. No guarda nada nuevo.
-enum PasoInicial { mapa, documento, suelo, lugares, animalesOCultivos }
+///
+/// 21/12/2026 (testers): primero lo del campo (lugares y animales o
+/// cultivos), después el mapa, y al final papeles y suelo.
+enum PasoInicial { lugares, animalesOCultivos, mapa, documento, suelo }
 
 class EstadoPrimerosPasos {
   final Set<PasoInicial> hechos;
@@ -94,7 +97,7 @@ String textoPaso(PasoInicial paso, {List<String> actividades = const []}) {
     case PasoInicial.documento:
       return 'Cargá un documento';
     case PasoInicial.suelo:
-      return 'Cargá el suelo';
+      return 'Cargá los datos del suelo';
     case PasoInicial.lugares:
       return 'Cargá tus potreros, lotes o galpones';
     case PasoInicial.animalesOCultivos:
@@ -115,13 +118,13 @@ String ayudaPaso(PasoInicial paso, {List<String> actividades = const []}) {
     case PasoInicial.mapa:
       return 'Buscá el pueblo o pegá las coordenadas';
     case PasoInicial.documento:
-      return 'Escritura, permiso, certificación...';
+      return 'Cuando quieras: escritura, permiso...';
     case PasoInicial.suelo:
-      return 'Textura, pH, materia orgánica';
+      return 'Si tenés un análisis. Si no, dejalo para después';
     case PasoInicial.lugares:
-      return 'En Producción → "+ Lote o potrero"';
+      return 'Tocá acá para empezar';
     case PasoInicial.animalesOCultivos:
-      return 'En Producción → "+ Cargar"';
+      return 'Primero cargá el lugar donde están';
   }
 }
 
@@ -198,7 +201,7 @@ class TarjetaPrimerosPasos extends StatelessWidget {
                   Text(
                     textoPaso(paso, actividades: actividades),
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: hecho ? FontWeight.w400 : FontWeight.w600,
                       color: hecho ? AgroTema.pizarraSuave : AgroTema.pizarra,
                       decoration: hecho ? TextDecoration.lineThrough : null,
@@ -208,7 +211,7 @@ class TarjetaPrimerosPasos extends StatelessWidget {
                     Text(
                       ayudaPaso(paso, actividades: actividades),
                       style: const TextStyle(
-                          fontSize: 12, color: AgroTema.pizarraSuave),
+                          fontSize: 14, color: AgroTema.pizarraSuave),
                     ),
                 ],
               ),

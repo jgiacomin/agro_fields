@@ -112,8 +112,9 @@ void main() {
       expect(con('piscicultura').esGanadero, isFalse);
     });
 
-    test('la app ofrece las tres actividades con animales', () {
-      expect(actividadesAnimales, ['ganaderia', 'avicultura', 'piscicultura']);
+    test('la app ofrece las cuatro actividades con animales', () {
+      expect(actividadesAnimales,
+          ['ganaderia', 'avicultura', 'piscicultura', 'apicultura']);
     });
   });
 }

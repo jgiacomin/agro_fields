@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// Textos del stock (GAP-STOCK-01).
 
@@ -53,9 +55,7 @@ String numeroStock(double v) {
 
 /// Toma el número aunque venga con la unidad ("200 l", "2,5").
 double? leerNumero(String texto) {
-  final m = RegExp(r'\d+([.,]\d+)?').firstMatch(texto);
-  if (m == null) return null;
-  return double.tryParse(m.group(0)!.replaceAll(',', '.'));
+  return leerPrimerNumero(texto);
 }
 
 /// Mensaje claro para los errores del servicio de stock.
@@ -67,7 +67,7 @@ String mensajeErrorStock(Object e) {
   if (t.contains('permission-denied')) {
     return 'No tenés permiso para cargar stock en este campo.';
   }
-  return 'No se pudo guardar: $t';
+  return mensajeDeError('No se pudo guardar', e);
 }
 
 /// Ícono de cada tipo de producto (diseño V8 campo).

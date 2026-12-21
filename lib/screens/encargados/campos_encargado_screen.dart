@@ -10,6 +10,7 @@ import '../produccion/produccion_estilo.dart';
 import '../stock/stock_activo_screen.dart';
 import '../territorio/historia_territorio_screen.dart';
 import '../traslados/traslados_activo_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-ENC-01: campos donde el usuario es encargado. El nombre del campo
 /// viene en la invitación (el encargado no lee el expediente privado).
@@ -48,7 +49,7 @@ class _CamposEncargadoScreenState extends State<CamposEncargadoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar los campos: $e';
+        error = mensajeDeError('No se pudieron cargar los campos', e);
         cargando = false;
       });
     }

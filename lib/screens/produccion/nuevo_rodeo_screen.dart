@@ -8,6 +8,8 @@ import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/produccion_service.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// Pantalla 2 (paso 6a, GAP-PROD-01): cargar un rodeo.
 /// 14/12/2026 (Concepto 25.55): si ya hay animales, se pone cuántos en esta
@@ -105,7 +107,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
   /// Carga fácil (16/12/2026): botones − y + para la cantidad.
   void _sumar(int cuanto) {
-    final actual = int.tryParse(_cantidad.text.trim()) ?? 0;
+    final actual = leerEnteroCampo(_cantidad.text) ?? 0;
     final nuevo = actual + cuanto;
     setState(() => _cantidad.text = nuevo <= 0 ? '' : '$nuevo');
   }
@@ -143,7 +145,8 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   /// Al cambiar de animal, el lugar elegido tiene que ser de los nuevos.
   void _elegirPrimerLugar() {
     final lugares = _lugaresDelAnimal;
-    unidadInicialId = lugares.isEmpty ? null : lugares.first.unidadId;
+    // 16/12/2026: con uno solo ya viene marcado; con varios, se elige.
+    unidadInicialId = lugares.length == 1 ? lugares.first.unidadId : null;
   }
 
   String get _textoSinLugares {
@@ -184,9 +187,23 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
     // 14/12/2026: si puso cuántos animales hay, se arma la Entrada y se
     // revisa ANTES de guardar nada, así no queda un rodeo a medias.
     final textoCantidad = _cantidad.text.trim();
+    // 16/12/2026: la cantidad y el lugar son obligatorios (sin lugar solo
+    // si el campo todavía no tiene ninguno).
+    if (textoCantidad.isEmpty) {
+      _avisar(_esApicultura
+          ? 'Poné cuántas colmenas tenés.'
+          : 'Poné cuántos animales hay.');
+      return;
+    }
+    if (_lugaresDelAnimal.isNotEmpty && unidadInicialId == null) {
+      _avisar(_esGanaderia
+          ? 'Elegí en qué potrero están.'
+          : 'Elegí en qué lugar están.');
+      return;
+    }
     EventoProductivo? entrada;
     if (textoCantidad.isNotEmpty) {
-      final cantidad = int.tryParse(textoCantidad);
+      final cantidad = leerEnteroCampo(textoCantidad);
       if (cantidad == null || cantidad <= 0) {
         _avisar('La cantidad de animales tiene que ser un número entero, '
             'por ejemplo 60.');
@@ -253,7 +270,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

@@ -8,6 +8,7 @@ import 'detalle_operacion_screen.dart';
 import 'nueva_operacion_screen.dart';
 import 'operaciones_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 1 (paso 7a-3, GAP-OPER-01): las operaciones protegidas de un
 /// campo. Arriba, lo que necesita atencion (cheques por vencer, vencidos o
@@ -66,7 +67,7 @@ class _OperacionesActivoScreenState extends State<OperacionesActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar las operaciones: $e';
+        error = mensajeDeError('No se pudieron cargar las operaciones', e);
         cargando = false;
       });
     }

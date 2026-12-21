@@ -6,6 +6,7 @@ import '../../models/activos/colmena_model.dart';
 import '../../services/colmena_service.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-190 (2c, 18/12/2026): la ficha de una colmena con su anotador.
 /// Botones rápidos (reina, fuerza, reserva, alimento) + un renglón, y la
@@ -130,7 +131,7 @@ class _FichaColmenaScreenState extends State<FichaColmenaScreen> {
       if (!mounted) return;
       setState(() => guardando = false);
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+          .showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))));
     }
   }
 

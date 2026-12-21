@@ -9,6 +9,8 @@ import '../produccion/produccion_estilo.dart';
 import 'nuevo_traslado_screen.dart';
 import 'traslados_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// AF-089: traslados del campo, con su estado y el control de coherencia
 /// (declarado / recibido).
@@ -53,7 +55,7 @@ class _TrasladosActivoScreenState extends State<TrasladosActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar los traslados: $e';
+        error = mensajeDeError('No se pudieron cargar los traslados', e);
         cargando = false;
       });
     }
@@ -104,7 +106,7 @@ class _TrasladosActivoScreenState extends State<TrasladosActivoScreen> {
       );
       control.dispose();
       if (texto == null) return;
-      recibida = double.tryParse(texto.trim().replaceAll(',', '.'));
+      recibida = leerNumeroCampo(texto);
       if (recibida == null || recibida < 0) {
         _avisar('La cantidad recibida tiene que ser un número.');
         return;
@@ -145,7 +147,7 @@ class _TrasladosActivoScreenState extends State<TrasladosActivoScreen> {
       avisarGuardado(mensajero, resultado);
       await cargar();
     } catch (e) {
-      _avisar('No se pudo actualizar: $e');
+      _avisar(mensajeDeError('No se pudo actualizar', e));
     }
   }
 

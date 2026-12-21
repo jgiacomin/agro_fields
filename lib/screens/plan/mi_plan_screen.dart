@@ -7,8 +7,8 @@ import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 
 /// GAP-PLAN-01: pantalla "Mi plan". Muestra el plan, qué incluye y, si es
-/// Fundador, hasta cuándo es gratis y cuánto pagaría después. Sin cobros:
-/// en 2027 nada se corta.
+/// Fundador, hasta cuándo es gratis y cuánto pagaría después. Durante la
+/// prueba no se cobra (21/12/2026: después sí, con los precios decididos).
 class MiPlanScreen extends StatefulWidget {
   const MiPlanScreen({super.key});
 
@@ -154,7 +154,7 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
         ],
         const SizedBox(height: 16),
         const Text(
-          'En 2027 los límites solo son informativos: no se corta nada.',
+          'Durante la prueba no se cobra nada. Antes de cobrar, te avisamos.',
           style: TextStyle(fontSize: 13, color: EstiloProduccion.textoSuave),
         ),
       ],

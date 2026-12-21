@@ -6,6 +6,7 @@ import '../../services/profesional_service.dart';
 import '../produccion/produccion_estilo.dart';
 import 'intervenciones_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-093: campos donde el usuario fue invitado como profesional.
 /// El nombre del campo viene en la invitación (el profesional no lee el
@@ -46,7 +47,7 @@ class _CamposProfesionalScreenState extends State<CamposProfesionalScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar los campos: $e';
+        error = mensajeDeError('No se pudieron cargar los campos', e);
         cargando = false;
       });
     }

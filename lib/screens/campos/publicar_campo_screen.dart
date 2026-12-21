@@ -19,6 +19,8 @@ import 'detalle_activo_agro_screen.dart' show actividadesDeclaradas;
 import 'ubicacion_activo_screen.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// GAP-EDITAR-01 (26/11/2026): esta pantalla pasa a ser "Editar campo":
 /// arriba los datos del campo y abajo el aviso y las fotos. Se llega desde
@@ -247,7 +249,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(e is ArgumentError
             ? '${e.message}'
-            : 'No se pudo subir la foto: $e'),
+            : mensajeDeError('No se pudo subir la foto', e)),
       ));
     } finally {
       if (mounted) setState(() => _subiendoFoto = false);
@@ -397,7 +399,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+          .showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))));
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
@@ -418,8 +420,7 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
   }
 
   /// "6.000.000" o "250,5" -> número (miles con punto, decimales con coma).
-  double? _leerPrecio(String texto) => double.tryParse(
-      texto.trim().replaceAll('.', '').replaceAll(',', '.'));
+  double? _leerPrecio(String texto) => leerNumeroCampo(texto);
 
   /// Las ofertas tal como están en pantalla (operación, precio, moneda).
   List<OfertaMercado> _armarOfertas() => [
@@ -954,21 +955,40 @@ class _PublicarCampoScreenState extends State<PublicarCampoScreen> {
                 decoration: _decoracion('Hectáreas', ayuda: '2.300'),
               ),
               // AF-146 (27/11/2026): cómo están las hectáreas (declarado).
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text('¿Cómo están las hectáreas?',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AgroTema.pizarra)),
-              ),
-              // 03/12/2026: uno por fila, así no se cortan los nombres.
-              _campoHa(_haLimpias, 'Limpias'),
-              _campoHa(_haAgricolas, 'Agrícolas / directa'),
-              _campoHa(_haGanaderas, 'Ganaderas / pasturas'),
-              _campoHa(_haMonte, 'Monte'),
-              const Text(
-                'Dato declarado. Dejá vacío lo que no sepas.',
-                style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
+              // 21/12/2026 (testers): plegado, porque es opcional.
+              Theme(
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  initiallyExpanded: [
+                    _haLimpias,
+                    _haAgricolas,
+                    _haGanaderas,
+                    _haMonte,
+                  ].any((c) => c.text.trim().isNotEmpty),
+                  title: const Text('¿Cómo están las hectáreas? (opcional)',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AgroTema.pizarra)),
+                  children: [
+                    // 03/12/2026: uno por fila, así no se cortan los nombres.
+                    const SizedBox(height: 6),
+                    _campoHa(_haLimpias, 'Limpias'),
+                    const SizedBox(height: 12),
+                    _campoHa(_haAgricolas, 'Agrícolas / directa'),
+                    const SizedBox(height: 12),
+                    _campoHa(_haGanaderas, 'Ganaderas / pasturas'),
+                    const SizedBox(height: 12),
+                    _campoHa(_haMonte, 'Monte'),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Dejá vacío lo que no sepas.',
+                      style: TextStyle(
+                          fontSize: 14, color: AgroTema.pizarraSuave),
+                    ),
+                  ],
+                ),
               ),
               if (widget.activo.sinDueno)
                 TextFormField(

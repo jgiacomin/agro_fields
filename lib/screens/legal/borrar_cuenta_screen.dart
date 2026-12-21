@@ -5,6 +5,7 @@ import '../../models/aceptacion_legal_model.dart';
 import '../../services/legal_service.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-LEGAL-01, opción A: pedir la baja de la cuenta.
 ///
@@ -81,7 +82,7 @@ class _BorrarCuentaScreenState extends State<BorrarCuentaScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => enviando = false);
-      _avisar('No se pudo enviar el pedido (¿hay señal?): $e');
+      _avisar(mensajeDeError('No se pudo enviar el pedido (¿hay señal?)', e));
     }
   }
 

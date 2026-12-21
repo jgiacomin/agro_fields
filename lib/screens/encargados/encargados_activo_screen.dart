@@ -9,6 +9,7 @@ import '../../widgets/barra_campo.dart';
 import '../../widgets/invitar_persona.dart';
 import '../produccion/produccion_estilo.dart';
 import '../profesionales/profesionales_textos.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-ENC-01: el dueño invita encargados a su campo, elige qué puede hacer
 /// cada uno, cambia esas tareas o le quita el acceso.
@@ -56,7 +57,7 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar: $e';
+        error = mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }
@@ -161,7 +162,7 @@ class _EncargadosActivoScreenState extends State<EncargadosActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: $e')),
+        SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))),
       );
     }
   }

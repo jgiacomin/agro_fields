@@ -10,6 +10,7 @@ import '../emergencias/emergencias_textos.dart';
 import '../produccion/produccion_estilo.dart';
 import 'nuevo_cambio_territorio_screen.dart';
 import 'territorio_textos.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-109: Historia del territorio del campo.
 ///
@@ -80,7 +81,7 @@ class _HistoriaTerritorioScreenState extends State<HistoriaTerritorioScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar la historia del territorio: $e';
+        error = mensajeDeError('No se pudo cargar la historia del territorio', e);
         cargando = false;
       });
     }

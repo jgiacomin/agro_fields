@@ -5,7 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// Colección `planes_usuarios`, un documento por usuario (ID = usuario).
 /// Solo el administrador la escribe (desde la consola de Firebase); cada
 /// usuario lee la suya. Si no hay documento, el usuario es Esencial.
-/// En 2027 no se cobra ni se corta nada: los límites solo se informan.
+/// Durante la prueba no se cobra y los límites solo se informan. En 2027
+/// se cobra con los precios de abajo (decidido 21/12/2026).
 /// Pro Apícola (18/12/2026, Concepto 25.64): plan para el apicultor.
 /// Va al final para no cambiar el orden de los que ya existían.
 enum TipoPlan {
@@ -51,11 +52,11 @@ class PlanUsuario {
     TipoPlan.proApicola: 49,
   };
 
-  /// Colmenas que entran gratis en Esencial (18/12/2026). En 2027 solo
-  /// se informa: no se corta nada.
+  /// Colmenas que entran gratis en Esencial (18/12/2026). Durante la
+  /// prueba solo se informa.
   static const int colmenasEsencial = 30;
 
-  /// Límites (null = sin límite). En 2027 solo se informan.
+  /// Límites (null = sin límite). Durante la prueba solo se informan.
   static const Map<TipoPlan, int?> personasInvitadas = {
     TipoPlan.esencial: 2,
     TipoPlan.proProductor: 10,

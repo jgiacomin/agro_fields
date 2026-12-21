@@ -9,6 +9,7 @@ import '../../widgets/adjuntar_archivo_boton.dart';
 import '../produccion/produccion_estilo.dart';
 import 'documentos_activo_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 2 (paso 4b, pantalla pendiente): cargar un documento del campo.
 ///
@@ -152,7 +153,7 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -206,28 +207,19 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
                   decoracionCampo(ayuda: 'Ej.: Rodeo de engorde, corrales 1 a 4'),
             ),
           ],
-          const EtiquetaCampo('Descripción (opcional)'),
-          TextField(
-            controller: _descripcion,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: decoracionCampo(ayuda: 'Ej.: Escritura del lote norte'),
-          ),
-          const EtiquetaCampo('¿Quién lo emitió? (opcional)'),
-          TextField(
-            controller: _emisor,
-            textCapitalization: TextCapitalization.words,
-            decoration:
-                decoracionCampo(ayuda: 'Escribanía, registro, organismo...'),
-          ),
-          const EtiquetaCampo('Número, matrícula o expediente (opcional)'),
-          TextField(controller: _numero, decoration: decoracionCampo()),
-          const EtiquetaCampo('Fecha de emisión (opcional)'),
-          _botonFecha(
-            fechaEmision == null ? 'Elegir fecha' : fechaCorta(fechaEmision!),
-            () async {
-              final f = await elegirFecha(fechaEmision, '¿Cuándo se emitió?');
-              if (f != null) setState(() => fechaEmision = f);
-            },
+          // 21/12/2026 (testers): a la vista solo lo importante.
+          const EtiquetaCampo('Foto o PDF (opcional)'),
+          AdjuntarArchivoBoton(
+            texto: 'Adjuntar PDF o foto del documento',
+            rutaActual: archivoRuta,
+            subir: (nombre, bytes, tipoArchivo) => _archivos.subirArchivo(
+              activoId: widget.activo.activoId,
+              documentoId: documentoId,
+              nombreArchivo: nombre,
+              bytes: bytes,
+              contentType: tipoArchivo,
+            ),
+            alSubir: (ruta) => setState(() => archivoRuta = ruta),
           ),
           const EtiquetaCampo('¿Vence? (vacío = no vence)'),
           _botonFecha(
@@ -246,49 +238,75 @@ class _NuevoDocumentoScreenState extends State<NuevoDocumentoScreen> {
               onPressed: () => setState(() => fechaVencimiento = null),
               child: const Text('Quitar vencimiento'),
             ),
-          const EtiquetaCampo('Provincia o departamento (opcional)'),
-          TextField(
-            controller: _provincia,
-            textCapitalization: TextCapitalization.words,
-            decoration: decoracionCampo(ayuda: 'Ej.: Córdoba'),
-          ),
-          const EtiquetaCampo('Si se vende el campo, ¿pasa al nuevo dueño?'),
-          OpcionesTocar<TransferibilidadDocumento>(
-            opciones: TransferibilidadDocumento.values,
-            elegida: transferibilidad,
-            etiqueta: nombreTransferibilidad,
-            alElegir: (t) => setState(() => transferibilidad = t),
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Tiene datos personales',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          const SizedBox(height: 12),
+          Theme(
+            data: Theme.of(context)
+                .copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              title: const Text(
+                'Más datos (opcional)',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+              children: [
+              const EtiquetaCampo('Descripción (opcional)'),
+              TextField(
+                controller: _descripcion,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: decoracionCampo(ayuda: 'Ej.: Escritura del lote norte'),
+              ),
+              const EtiquetaCampo('¿Quién lo emitió? (opcional)'),
+              TextField(
+                controller: _emisor,
+                textCapitalization: TextCapitalization.words,
+                decoration:
+                    decoracionCampo(ayuda: 'Escribanía, registro, organismo...'),
+              ),
+              const EtiquetaCampo('Número, matrícula o expediente (opcional)'),
+              TextField(controller: _numero, decoration: decoracionCampo()),
+              const EtiquetaCampo('Fecha de emisión (opcional)'),
+              _botonFecha(
+                fechaEmision == null ? 'Elegir fecha' : fechaCorta(fechaEmision!),
+                () async {
+                  final f = await elegirFecha(fechaEmision, '¿Cuándo se emitió?');
+                  if (f != null) setState(() => fechaEmision = f);
+                },
+              ),
+              const EtiquetaCampo('Provincia o departamento (opcional)'),
+              TextField(
+                controller: _provincia,
+                textCapitalization: TextCapitalization.words,
+                decoration: decoracionCampo(ayuda: 'Ej.: Córdoba'),
+              ),
+              const EtiquetaCampo('Si se vende el campo, ¿pasa al nuevo dueño?'),
+              OpcionesTocar<TransferibilidadDocumento>(
+                opciones: TransferibilidadDocumento.values,
+                elegida: transferibilidad,
+                etiqueta: nombreTransferibilidad,
+                alElegir: (t) => setState(() => transferibilidad = t),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Tiene datos personales',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                    'DNI, domicilio, etc. Se ocultan al compartir con terceros.'),
+                value: contieneDatosPersonales,
+                onChanged: (v) => setState(() => contieneDatosPersonales = v),
+              ),
+              const EtiquetaCampo('Notas (opcional)'),
+              TextField(
+                controller: _observaciones,
+                maxLines: 2,
+                decoration: decoracionCampo(),
+              ),
+                const SizedBox(height: 8),
+              ],
             ),
-            subtitle: const Text(
-                'DNI, domicilio, etc. Se ocultan al compartir con terceros.'),
-            value: contieneDatosPersonales,
-            onChanged: (v) => setState(() => contieneDatosPersonales = v),
-          ),
-          const EtiquetaCampo('Archivo (opcional)'),
-          AdjuntarArchivoBoton(
-            texto: 'Adjuntar PDF o foto del documento',
-            rutaActual: archivoRuta,
-            subir: (nombre, bytes, tipoArchivo) => _archivos.subirArchivo(
-              activoId: widget.activo.activoId,
-              documentoId: documentoId,
-              nombreArchivo: nombre,
-              bytes: bytes,
-              contentType: tipoArchivo,
-            ),
-            alSubir: (ruta) => setState(() => archivoRuta = ruta),
-          ),
-          const EtiquetaCampo('Notas (opcional)'),
-          TextField(
-            controller: _observaciones,
-            maxLines: 2,
-            decoration: decoracionCampo(),
           ),
           const SizedBox(height: 18),
           const Text(

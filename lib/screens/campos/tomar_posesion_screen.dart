@@ -11,6 +11,7 @@ import '../../services/posesion_service.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 import 'detalle_activo_agro_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-038 F (27/11/2026): el dueño pega el código que le mandó el broker,
 /// ve de qué campo es y confirma que es suyo.
@@ -59,7 +60,7 @@ class _TomarPosesionScreenState extends State<TomarPosesionScreen> {
     } on CodigoPosesionNoValido catch (e) {
       if (mounted) setState(() => _error = e.mensaje);
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se pudo buscar el código: $e');
+      if (mounted) setState(() => _error = mensajeDeError('No se pudo buscar el código', e));
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }

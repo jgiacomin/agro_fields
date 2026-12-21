@@ -9,6 +9,11 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+# Copia vieja de un diseño: no es parte de la app, no se analiza.
+analyzer:
+  exclude:
+    - diseno_v8_parte3/**
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

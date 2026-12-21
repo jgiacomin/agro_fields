@@ -11,6 +11,7 @@ import '../../services/chat_service.dart';
 import '../../enums/solicitud_estado.dart';
 import '../../widgets/barra_campo.dart';
 import '../chat/chat_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 
 
@@ -577,7 +578,7 @@ class SolicitudesRecibidasScreen extends StatelessWidget {
                                   } catch (e) {
                                     mensajero.showSnackBar(SnackBar(
                                       content: Text(
-                                          'No se pudo aceptar el contacto: $e'),
+                                          mensajeDeError('No se pudo aceptar el contacto', e)),
                                     ));
                                   }
                                 }
@@ -638,7 +639,7 @@ class SolicitudesRecibidasScreen extends StatelessWidget {
                                   } catch (e) {
                                     mensajero.showSnackBar(SnackBar(
                                       content:
-                                          Text('No se pudo rechazar: $e'),
+                                          Text(mensajeDeError('No se pudo rechazar', e)),
                                     ));
                                   }
                                 }
@@ -742,7 +743,7 @@ class SolicitudesRecibidasScreen extends StatelessWidget {
           );
         } catch (e) {
           mensajero.showSnackBar(SnackBar(
-            content: Text('No se pudo abrir el chat: $e'),
+            content: Text(mensajeDeError('No se pudo abrir el chat', e)),
           ));
         }
       },

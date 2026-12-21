@@ -6,6 +6,7 @@ import '../../services/activo_agro_service_v2.dart';
 import '../../services/produccion_service.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-139 (03/12/2026): armar el plan de emergencia del campo ANTES de
 /// que pase algo: lugares seguros, caminos que se cortan, contactos y
@@ -130,7 +131,7 @@ class _PlanEmergenciaScreenState extends State<PlanEmergenciaScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      mensajero.showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+      mensajero.showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))));
     }
   }
 

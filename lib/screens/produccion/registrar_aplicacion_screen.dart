@@ -12,6 +12,8 @@ import '../stock/stock_textos.dart';
 import 'cultivos_textos.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// GAP-APLI-01 (13/11/2026): registrar una aplicación terrestre.
 /// Hectáreas, producto, dosis, quién aplicó, receta y condiciones.
@@ -92,9 +94,7 @@ class _RegistrarAplicacionScreenState extends State<RegistrarAplicacionScreen> {
 
   /// Toma el número aunque venga con la unidad ("22 km/h", "65%", "2,5").
   double? _num(TextEditingController c) {
-    final m = RegExp(r'-?\d+([.,]\d+)?').firstMatch(c.text);
-    if (m == null) return null;
-    return double.tryParse(m.group(0)!.replaceAll(',', '.'));
+    return leerPrimerNumero(c.text);
   }
 
   /// Escribió algo, pero no hay ningún número.
@@ -220,7 +220,7 @@ class _RegistrarAplicacionScreenState extends State<RegistrarAplicacionScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

@@ -12,6 +12,7 @@ import '../../widgets/adjuntar_archivo_boton.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 import 'economia_textos.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-ECO-01 (13/11/2026): cargar un gasto (o corregir uno).
 /// Se completa tocando: monto, moneda, categoría, actividad y, si
@@ -23,7 +24,18 @@ class NuevoGastoScreen extends StatefulWidget {
   /// dice a cuál corrige. El original no se borra.
   final Gasto? corrige;
 
-  const NuevoGastoScreen({super.key, required this.activoAgroId, this.corrige});
+  /// 21/12/2026: cuando se entra desde "+ Anotar lo que hiciste", la
+  /// actividad y el rodeo, cultivo o colmenas ya vienen elegidos.
+  final String? actividadInicial;
+  final String? grupoInicialId;
+
+  const NuevoGastoScreen({
+    super.key,
+    required this.activoAgroId,
+    this.corrige,
+    this.actividadInicial,
+    this.grupoInicialId,
+  });
 
   @override
   State<NuevoGastoScreen> createState() => _NuevoGastoScreenState();
@@ -61,6 +73,9 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
       _proveedor.text = c.proveedor ?? '';
       _descripcion.text = c.descripcion ?? '';
       comprobanteRuta = c.comprobanteRuta;
+    } else if (actividadesGasto.contains(widget.actividadInicial)) {
+      actividad = widget.actividadInicial!;
+      grupoId = widget.grupoInicialId;
     }
     _cargarGrupos();
   }
@@ -149,7 +164,7 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

@@ -90,4 +90,49 @@ void main() {
     }).potreros.single;
     expect(p.evQueAguanta, closeTo(40, 0.001));
   });
+
+  // 21/12/2026: la carga dicha en vacas.
+  test('en vacas: entran, justo y de más', () {
+    ({String cuenta, String remate}) con(int vacas, {double ha = 1200}) =>
+        textoCargaEnVacas(calcularCarga(
+          unidades: [potrero('1', ha: ha, rec: 0.8)],
+          existenciasPorUnidad: {'1': {'vaca': vacas}},
+        ).potreros.single);
+    expect(con(50).cuenta, 'Tenés 50 vacas. Da para 960 vacas.');
+    expect(con(50).remate, 'Entran 910 vacas más.');
+    expect(con(959).remate, 'Entra 1 vaca más.');
+    expect(con(960).remate, 'Está justo.');
+    expect(con(963).remate, 'Hay 3 vacas de más.');
+    expect(con(1, ha: 12500).cuenta, 'Tenés 1 vaca. Da para 10.000 vacas.');
+  });
+
+  test('en vacas: con otras categorías dice el equivalente', () {
+    final t = textoCargaEnVacas(calcularCarga(
+      unidades: [potrero('1', ha: 17, rec: 1)],
+      existenciasPorUnidad: {
+        '1': {'vaca': 10, 'ternero': 20},
+      },
+    ).potreros.single);
+    expect(t.cuenta,
+        'Tenés 30 cabezas, el equivalente a 20 vacas. Da para 17 vacas.');
+    expect(t.remate, 'Hay 3 vacas de más.');
+  });
+
+  test('en vacas: dice qué dato falta', () {
+    final r = calcularCarga(
+      unidades: [potrero('1', ha: 50), potrero('2', rec: 1)],
+      existenciasPorUnidad: {
+        '1': {'vaca': 10},
+        '2': {'vaca': 10},
+      },
+    );
+    expect(textoCargaEnVacas(r.potreros[0]).remate, contains('vacas por hectárea'));
+    expect(textoCargaEnVacas(r.potreros[1]).remate, contains('hectáreas'));
+  });
+
+  test('puntos de miles', () {
+    expect(conPuntosDeMiles('50'), '50');
+    expect(conPuntosDeMiles('1200'), '1.200');
+    expect(conPuntosDeMiles('1234567,5'), '1.234.567,5');
+  });
 }

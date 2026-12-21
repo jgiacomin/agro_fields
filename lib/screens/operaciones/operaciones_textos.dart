@@ -4,6 +4,7 @@ import '../../models/activos/evento_operacion_model.dart';
 import '../../models/activos/operacion_protegida_model.dart';
 import '../../services/control_operacion.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// Textos en castellano y piezas chicas de las pantallas de Operaciones
 /// Protegidas (paso 7a-3, GAP-OPER-01). Los colores, botones y tarjetas
@@ -145,10 +146,7 @@ String formatoImporte(double valor, String moneda) {
 /// Lee un numero escrito a la argentina: "15.000.000" o "1500,5".
 /// Devuelve null si no es un numero.
 double? leerNumero(String texto) {
-  final limpio =
-      texto.trim().replaceAll(' ', '').replaceAll('.', '').replaceAll(',', '.');
-  if (limpio.isEmpty) return null;
-  return double.tryParse(limpio);
+  return leerNumeroCampo(texto);
 }
 
 String numeroSimple(double valor) =>

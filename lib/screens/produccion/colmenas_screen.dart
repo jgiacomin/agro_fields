@@ -14,6 +14,7 @@ import 'escanear_colmena_screen.dart';
 import 'ficha_colmena_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Concepto 25.64 y AF-190 (18/12/2026): "Colmenas una por una".
 /// Cada colmena del lote con su número de Agro Fields (por ejemplo
@@ -226,7 +227,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
       avisarGuardado(mensajero, r);
       await cargar();
     } catch (e) {
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -306,7 +307,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
       huboCambios = true;
       await cargar();
     } catch (e) {
-      _avisar('No se pudo archivar: $e');
+      _avisar(mensajeDeError('No se pudo archivar', e));
     }
   }
 
@@ -372,7 +373,7 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
         onLayout: (_) async => bytes,
       );
     } catch (e) {
-      _avisar('No se pudieron armar las etiquetas: $e');
+      _avisar(mensajeDeError('No se pudieron armar las etiquetas', e));
     }
   }
 
@@ -509,8 +510,8 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
                       ],
                       const SizedBox(height: 18),
                       const Text(
-                        'Numerar cada colmena es parte de Pro Apícola. En '
-                        '2027 se puede usar sin pagar: no se corta nada.',
+                        'Gratis hasta 30 colmenas. Durante la prueba no se '
+                        'cobra nada.',
                         style: TextStyle(
                             fontSize: 14, color: EstiloProduccion.textoSuave),
                       ),

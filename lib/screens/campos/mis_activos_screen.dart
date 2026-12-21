@@ -13,6 +13,7 @@ import '../produccion/produccion_estilo.dart';
 import 'detalle_activo_agro_screen.dart';
 import 'publicar_campo_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 class MisActivosScreen extends StatefulWidget {
   const MisActivosScreen({super.key});
@@ -106,7 +107,7 @@ class _MisActivosScreenState extends State<MisActivosScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Error cargando activos: $e")));
+      ).showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudieron cargar los campos', e))));
     }
   }
 
@@ -208,7 +209,7 @@ class _MisActivosScreenState extends State<MisActivosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            "Enviado a revisión: se verá en el marketplace cuando se apruebe 🚜",
+            "Enviado a revisión: se verá en el Mercado cuando se apruebe 🚜",
           ),
         ),
       );
@@ -221,7 +222,7 @@ class _MisActivosScreenState extends State<MisActivosScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      ).showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo publicar', e))));
     }
   }
 

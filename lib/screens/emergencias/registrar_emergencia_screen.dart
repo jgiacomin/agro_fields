@@ -7,6 +7,8 @@ import '../../services/activo_agro_service_v2.dart';
 import '../produccion/produccion_estilo.dart';
 import 'emergencias_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// AF-092: registrar una emergencia del campo.
 /// Reutiliza EventoAfectacion y ActivoAgroServiceV2.registrarEventoAfectacion
@@ -47,8 +49,8 @@ class _RegistrarEmergenciaScreenState extends State<RegistrarEmergenciaScreen> {
       _avisar('Elegí qué pasó.');
       return;
     }
-    final textoHa = _hectareas.text.trim().replaceAll(',', '.');
-    final hectareas = textoHa.isEmpty ? null : double.tryParse(textoHa);
+    final textoHa = _hectareas.text.trim();
+    final hectareas = textoHa.isEmpty ? null : leerNumeroCampo(textoHa);
     if (textoHa.isNotEmpty && (hectareas == null || hectareas < 0)) {
       _avisar('Las hectáreas tienen que ser un número.');
       return;
@@ -98,7 +100,7 @@ class _RegistrarEmergenciaScreenState extends State<RegistrarEmergenciaScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

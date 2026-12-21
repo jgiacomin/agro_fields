@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/activos/evento_productivo_model.dart';
 import '../../models/activos/grupo_productivo_model.dart';
+import '../economia/nuevo_gasto_screen.dart';
 import 'detalle_cultivo_screen.dart';
 import 'produccion_estilo.dart';
 import 'registrar_aplicacion_screen.dart';
@@ -10,7 +11,7 @@ import 'registrar_monitoreo_screen.dart';
 /// Carga fácil (16/12/2026): "+ Anotar lo que hiciste" en un cultivo.
 /// Muestra botones grandes con lo que se hace en el campo y abre la
 /// pantalla que ya existía para cada cosa. Devuelve true si se guardó algo.
-enum _QueHiciste { siembra, aplicacion, recorrida, cosecha }
+enum _QueHiciste { siembra, aplicacion, recorrida, cosecha, gasto }
 
 Future<bool> anotarLoQueHiciste(
     BuildContext context, GrupoProductivo cultivo) async {
@@ -58,6 +59,14 @@ Future<bool> anotarLoQueHiciste(
               _boton(ctx, _QueHiciste.cosecha, Icons.agriculture, 'Cosecha',
                   'toneladas'),
             ]),
+            const SizedBox(height: 10),
+            // 21/12/2026: el gasto también se anota desde acá.
+            Row(children: [
+              _boton(ctx, _QueHiciste.gasto, Icons.payments_outlined, 'Gasto',
+                  'lo que pagaste'),
+              const SizedBox(width: 10),
+              const Expanded(child: SizedBox()),
+            ]),
           ],
         ),
       ),
@@ -72,6 +81,10 @@ Future<bool> anotarLoQueHiciste(
         grupo: cultivo, tipo: TipoEventoProductivo.cosecha),
     _QueHiciste.aplicacion => RegistrarAplicacionScreen(grupo: cultivo),
     _QueHiciste.recorrida => RegistrarMonitoreoScreen(grupo: cultivo),
+    _QueHiciste.gasto => NuevoGastoScreen(
+        activoAgroId: cultivo.activoAgroId,
+        actividadInicial: 'agricultura',
+        grupoInicialId: cultivo.grupoId),
   };
   final guardo = await Navigator.of(context)
       .push<bool>(MaterialPageRoute(builder: (_) => pantalla));

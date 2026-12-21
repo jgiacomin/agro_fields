@@ -5,6 +5,7 @@ import '../../core/legal/textos_legales.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../services/legal_service.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-LEGAL-01: Términos de uso y Política de privacidad.
 ///
@@ -42,7 +43,7 @@ class _TerminosScreenState extends State<TerminosScreen> {
       if (!mounted) return;
       setState(() => guardando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: $e')),
+        SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))),
       );
     }
   }

@@ -7,6 +7,7 @@ import '../produccion/produccion_estilo.dart';
 import 'profesionales_textos.dart';
 import '../../widgets/barra_campo.dart';
 import '../territorio/historia_territorio_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-093: intervenciones de un campo.
 /// - Profesional ([soyProfesional] = true): ve las suyas y puede registrar.
@@ -57,7 +58,7 @@ class _IntervencionesScreenState extends State<IntervencionesScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar las intervenciones: $e';
+        error = mensajeDeError('No se pudieron cargar las intervenciones', e);
         cargando = false;
       });
     }
@@ -262,7 +263,7 @@ class _RegistrarIntervencionScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

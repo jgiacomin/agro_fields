@@ -7,6 +7,7 @@ import '../../models/activos/activo_agro_model_v2.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../services/busqueda_lugar.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-090 (12/11/2026): marcar la ubicación del campo en el mapa.
 /// Una pantalla, una pregunta: "¿Dónde está tu campo?".
@@ -117,7 +118,7 @@ class _UbicacionActivoScreenState extends State<UbicacionActivoScreen> {
       if (!mounted) return;
       setState(() => guardando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: $e')),
+        SnackBar(content: Text(mensajeDeError('No se pudo guardar', e))),
       );
     }
   }

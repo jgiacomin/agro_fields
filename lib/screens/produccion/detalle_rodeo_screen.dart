@@ -11,6 +11,7 @@ import 'anotar_rodeo.dart';
 import 'colmenas_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 3 (paso 6a, GAP-PROD-01): el detalle de un rodeo.
 /// Arriba las cuentas para revisar; despues cuantos hay, donde estan y la
@@ -84,7 +85,7 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar los eventos: $e';
+        error = mensajeDeError('No se pudieron cargar los eventos', e);
         cargando = false;
       });
     }
@@ -480,7 +481,7 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
   Widget _historia() {
     if (eventos.isEmpty) {
       return const Text(
-        'Sin eventos todavía.',
+        'Todavía no anotaste nada.',
         style: TextStyle(color: EstiloProduccion.textoSuave),
       );
     }

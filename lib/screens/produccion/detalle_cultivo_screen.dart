@@ -13,6 +13,8 @@ import 'produccion_estilo.dart';
 import 'registrar_aplicacion_screen.dart';
 import 'registrar_monitoreo_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// GAP-AGRO-01: un cultivo de la campaña. Resumen calculado (hectáreas,
 /// toneladas, rendimiento) y sus siembras y cosechas (solo agregar).
@@ -75,7 +77,7 @@ class _DetalleCultivoScreenState extends State<DetalleCultivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar: $e';
+        error = mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }
@@ -624,8 +626,7 @@ class _RegistrarEventoCultivoScreenState
   }
 
   double? _num(TextEditingController c) {
-    final t = c.text.trim().replaceAll(',', '.');
-    return t.isEmpty ? null : double.tryParse(t);
+    return leerNumeroCampo(c.text);
   }
 
   String? _txt(TextEditingController c) =>
@@ -667,7 +668,7 @@ class _RegistrarEventoCultivoScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

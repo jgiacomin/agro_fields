@@ -8,6 +8,7 @@ import '../../services/recurso_service.dart';
 import '../produccion/produccion_estilo.dart';
 import 'stock_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-STOCK-01 (13/11/2026): un producto del stock.
 /// Saldo arriba, botones Entrada / Consumo / Ajuste y la historia de
@@ -56,7 +57,7 @@ class _DetalleRecursoScreenState extends State<DetalleRecursoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar: $e';
+        error = mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }

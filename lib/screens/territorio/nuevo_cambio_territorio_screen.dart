@@ -10,6 +10,7 @@ import '../../widgets/adjuntar_archivo_boton.dart';
 import '../../widgets/barra_campo.dart';
 import '../produccion/produccion_estilo.dart';
 import 'territorio_textos.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-109: cargar un cambio del territorio (o corregir uno anterior).
 /// Una pantalla, una pregunta por bloque; todo se elige tocando salvo la
@@ -137,7 +138,7 @@ class _NuevoCambioTerritorioScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 

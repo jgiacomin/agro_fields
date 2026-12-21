@@ -7,6 +7,7 @@ import 'detalle_recurso_screen.dart';
 import 'nuevo_recurso_screen.dart';
 import 'stock_textos.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-STOCK-01 (13/11/2026): el stock del campo.
 /// Lista de productos con su saldo; los que están en el mínimo o debajo
@@ -57,7 +58,7 @@ class _StockActivoScreenState extends State<StockActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar: $e';
+        error = mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }

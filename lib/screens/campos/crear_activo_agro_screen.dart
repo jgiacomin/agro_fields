@@ -22,6 +22,8 @@ import '../../widgets/barra_campo.dart';
 import 'detalle_activo_agro_screen.dart';
 import 'publicar_campo_screen.dart';
 import '../produccion/produccion_estilo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// Diseño "Nuevo campo" (24/11/2026): países de la lista, con su moneda y
 /// zona horaria. "Otro" deja escribir el país y usa los valores de antes.
@@ -45,19 +47,7 @@ const List<(String, String, IconData, TipoActivo)> _actividadesCampo = [
 
 /// Superficie escrita como en la región: "2.390", "2.390,5", "150 ha".
 /// La misma cuenta sirve para revisar y para guardar.
-double? _leerSuperficie(String texto) {
-  var t = texto.toLowerCase().trim();
-  t = t
-      .replaceAll("hectáreas", "")
-      .replaceAll("hectareas", "")
-      .replaceAll("hectárea", "")
-      .replaceAll("hectarea", "")
-      .replaceAll("has", "")
-      .replaceAll("ha", "")
-      .trim();
-  t = t.replaceAll(".", "").replaceAll(",", ".");
-  return double.tryParse(t);
-}
+double? _leerSuperficie(String texto) => leerNumeroCampo(texto);
 
 class CrearActivoAgroScreen extends StatefulWidget {
   /// MERC-3D (01/12/2026): desde el Mercado ("Publicar un campo") arranca
@@ -407,7 +397,7 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error creando el campo: $e')));
+      ).showSnackBar(SnackBar(content: Text(mensajeDeError('No se pudo crear el campo', e))));
     } finally {
       if (mounted) {
         setState(() {

@@ -9,6 +9,7 @@ import 'profesionales_textos.dart';
 import '../../widgets/barra_campo.dart';
 import '../../models/activos/invitacion_model.dart';
 import '../../widgets/invitar_persona.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// AF-093: el dueño invita profesionales a su campo, les quita el acceso
 /// y ve todo lo que registraron.
@@ -60,7 +61,7 @@ class _ProfesionalesActivoScreenState extends State<ProfesionalesActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar: $e';
+        error = mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }
@@ -114,7 +115,7 @@ class _ProfesionalesActivoScreenState extends State<ProfesionalesActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo quitar el acceso: $e')),
+        SnackBar(content: Text(mensajeDeError('No se pudo quitar el acceso', e))),
       );
     }
   }

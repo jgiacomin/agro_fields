@@ -11,11 +11,11 @@ void main() {
     expect(esAdminPorUid(null), isFalse);
   });
 
-  test('ADMIN-T2. Plan Fundador según el grupo, 12 meses', () {
+  test('ADMIN-T2. Plan Fundador según el grupo, 5 años', () {
     final inicio = DateTime(2026, 12, 15);
     final g = AdminService.planFundador('u1', GrupoFundador.gestion, inicio);
     expect(g.plan, TipoPlan.proProductor);
-    expect(g.fechaFin, DateTime(2027, 12, 15));
+    expect(g.fechaFin, DateTime(2031, 12, 15));
     final i = AdminService.planFundador('u2', GrupoFundador.inmobiliaria, inicio);
     expect(i.plan, TipoPlan.proBroker);
     expect(i.esFundador, isTrue);

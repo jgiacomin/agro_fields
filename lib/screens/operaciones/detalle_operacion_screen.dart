@@ -13,6 +13,7 @@ import '../produccion/produccion_estilo.dart';
 import 'operaciones_textos.dart';
 import 'registrar_evento_operacion_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 3 (paso 7a-3, GAP-OPER-01): el detalle de una operacion.
 /// Arriba, la lista de control antes de entregar ("X de 7").
@@ -61,7 +62,7 @@ class _DetalleOperacionScreenState extends State<DetalleOperacionScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudo cargar la operación: $e';
+        error = mensajeDeError('No se pudo cargar la operación', e);
         cargando = false;
       });
     }
@@ -96,7 +97,7 @@ class _DetalleOperacionScreenState extends State<DetalleOperacionScreen> {
         resultado = calcularOperacion(op, eventos);
       });
     } catch (e) {
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -173,7 +174,7 @@ class _DetalleOperacionScreenState extends State<DetalleOperacionScreen> {
         );
       });
     } catch (e) {
-      _avisar('No se pudo cerrar: $e');
+      _avisar(mensajeDeError('No se pudo cerrar', e));
     }
   }
 

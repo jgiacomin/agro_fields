@@ -12,6 +12,8 @@ import '../../services/recurso_service.dart';
 import 'produccion_estilo.dart';
 import '../operaciones/operaciones_textos.dart' show Aviso;
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/mensaje_error.dart';
+import '../../core/utils/leer_numero.dart';
 
 /// Pantallas 4a y 4b (paso 6a, GAP-PROD-01): registrar un evento.
 /// Paso 1: ¿que paso? (cinco botones grandes).
@@ -81,6 +83,10 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     (TipoEventoProductivo.pesaje, 'Peso promedio de los animales'),
   ];
 
+  /// 21/12/2026 (testers): entró desde un botón ("Nacieron", "Vacuna"...):
+  /// ya se sabe qué pasó y no se pregunta de nuevo.
+  bool get _yaElegido => widget.tipoInicial != null;
+
   Map<String, int> get existentes => widget.existencias.porCategoria;
 
   /// Concepto 25.64 (18/12/2026): con colmenas se habla como el apicultor.
@@ -116,6 +122,11 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
 
   /// Para una entrada se ofrecen todas; para lo demas, las que hay.
   List<String> get categoriasPosibles {
+    // 21/12/2026: "Nacieron" ofrece solo terneros y terneras.
+    if (widget.grupo.esGanadero &&
+        widget.origenInicial == OrigenAlta.nacimiento) {
+      return const ['ternero', 'ternera'];
+    }
     if (tipo == TipoEventoProductivo.alta || existentes.isEmpty) {
       return {..._categoriasBase, ...existentes.keys}.toList();
     }
@@ -167,7 +178,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         cargandoRecursos = false;
         usaStock = false;
       });
-      _avisar('No se pudo leer el stock: $e');
+      _avisar(mensajeDeError('No se pudo leer el stock', e));
     }
   }
 
@@ -196,7 +207,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     }
 
     final textoCantidad = _cantidad.text.trim();
-    final cantidad = textoCantidad.isEmpty ? null : int.tryParse(textoCantidad);
+    final cantidad = textoCantidad.isEmpty ? null : leerEnteroCampo(textoCantidad);
     if (textoCantidad.isNotEmpty && cantidad == null) {
       _avisar('La cantidad tiene que ser un número entero.');
       return;
@@ -207,7 +218,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     final esPesaje = tipo == TipoEventoProductivo.pesaje;
     double? peso;
     if (esPesaje) {
-      peso = double.tryParse(_peso.text.trim().replaceAll(',', '.'));
+      peso = leerNumeroCampo(_peso.text);
       if (peso == null) {
         _avisar('Poné el peso promedio por animal, en kg.');
         return;
@@ -254,7 +265,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         return;
       }
       cantidadInsumo =
-          double.tryParse(_cantidadInsumo.text.trim().replaceAll(',', '.'));
+          leerNumeroCampo(_cantidadInsumo.text);
       if (cantidadInsumo == null || cantidadInsumo <= 0) {
         _avisar('Poné cuánto producto se usó (mayor a cero).');
         return;
@@ -294,7 +305,7 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
@@ -310,9 +321,9 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
       appBar: BarraCampo(confirmarAlSalir: true, 
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: elegido == null ? 'Volver' : 'Cambiar qué pasó',
+          tooltip: elegido == null || _yaElegido ? 'Volver' : 'Cambiar qué pasó',
           onPressed: () {
-            if (elegido == null) {
+            if (elegido == null || _yaElegido) {
               Navigator.of(context).pop(false);
             } else {
               setState(() => tipo = null);
@@ -322,7 +333,8 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
         title: Text(elegido == null
             ? '¿Qué pasó?'
             : nombreTipoEventoPara(_actividad, elegido)),
-        bottom: PreferredSize(
+        // 21/12/2026: si ya tocó qué pasó, no hay "paso 1".
+        bottom: _yaElegido ? null : PreferredSize(
           preferredSize: const Size.fromHeight(30),
           child: Padding(
             padding: const EdgeInsets.only(left: 72, bottom: 8),
@@ -483,7 +495,8 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
             alElegir: (c) => setState(() => categoriaNueva = c),
           ),
         ],
-        if (elegido == TipoEventoProductivo.alta) ...[
+        if (elegido == TipoEventoProductivo.alta &&
+            widget.origenInicial == null) ...[
           const EtiquetaCampo('¿De dónde vienen?'),
           OpcionesTocar<OrigenAlta>(
             opciones: origenesPara(_actividad),
@@ -492,7 +505,8 @@ class _RegistrarEventoScreenState extends State<RegistrarEventoScreen> {
             alElegir: (o) => setState(() => origen = o),
           ),
         ],
-        if (elegido == TipoEventoProductivo.baja) ...[
+        if (elegido == TipoEventoProductivo.baja &&
+            widget.motivoInicial == null) ...[
           const EtiquetaCampo('Motivo'),
           OpcionesTocar<MotivoBaja>(
             opciones: motivosPara(_actividad),

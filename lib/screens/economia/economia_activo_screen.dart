@@ -9,6 +9,7 @@ import '../../widgets/ver_archivo_boton.dart';
 import '../produccion/produccion_estilo.dart';
 import 'economia_textos.dart';
 import 'nuevo_gasto_screen.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// GAP-ECO-01 (13/11/2026): la economía del campo, mes a mes.
 /// Total del mes (separado por moneda), en qué se gastó, por actividad y
@@ -57,7 +58,7 @@ class _EconomiaActivoScreenState extends State<EconomiaActivoScreen> {
       setState(() {
         error = e.toString().contains('permission-denied')
             ? 'No tenés permiso para ver la economía de este campo.'
-            : 'No se pudo cargar: $e';
+            : mensajeDeError('No se pudo cargar', e);
         cargando = false;
       });
     }

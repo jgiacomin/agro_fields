@@ -9,6 +9,7 @@ import '../produccion/produccion_estilo.dart';
 import 'nuevo_documento_screen.dart';
 import '../../widgets/barra_campo.dart';
 import '../../widgets/ver_archivo_boton.dart';
+import '../../core/utils/mensaje_error.dart';
 
 /// Tipos de documento que se ofrecen para elegir tocando.
 const List<String> tiposDocumento = [
@@ -110,7 +111,7 @@ class _DocumentosActivoScreenState extends State<DocumentosActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        error = 'No se pudieron cargar los documentos: $e';
+        error = mensajeDeError('No se pudieron cargar los documentos', e);
         cargando = false;
       });
     }
@@ -218,7 +219,7 @@ class _DocumentosActivoScreenState extends State<DocumentosActivoScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => guardando = false);
-      _avisar('No se pudo guardar: $e');
+      _avisar(mensajeDeError('No se pudo guardar', e));
     }
   }
 
