@@ -1147,6 +1147,8 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Servicios para apicultores (sección 25.71). Matriz AF-206: 🟢 después, sin fecha.
 - Campo mixto con abejas y flores del campo (sección 25.72). Matriz AF-207: 🟡 los tres primeros pasos, después de probar apicultura; 🟢 flores fuera de los lotes.
 - Señales de colmena sin reina, "obreras ponedoras" (sección 25.73). Sin AF nuevo: amplía AF-190 y AF-204.
+- Celdas reales en la revisión de la colmena (sección 25.74). Sin AF nuevo: amplía AF-190 y AF-203.
+- Mercado mundial de la apicultura (sección 25.75). Decisión del usuario: apuntar a todos los mercados. Ligada a AF-048 y AF-049 (idiomas) y a 25.61 y 25.64.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
@@ -2492,3 +2494,45 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | De dónde vienen los zánganos | — | Solo para quien cría reinas: anotar la línea de las colmenas que dan zánganos | AF-204, 🟢 marzo, Pro Apícola |
 
 **Criterio:** la app anota lo que vio el apicultor; no afirma que la colmena esté huérfana ni dice qué hacer con ella.
+
+### 25.74. Celdas reales en la revisión de la colmena (21/12/2026)
+
+**Fuente:** título de una publicación apícola que pasó el usuario el 21/12/2026 (llegó sin el texto completo) y conocimiento general de apicultura, a confirmar con un apicultor. **Estado:** aprobado por el usuario el 21/12/2026 ("dale"); no es especificación técnica.
+
+**Síntesis:** las celdas reales son las celdas donde se crían reinas nuevas. Pueden aparecer porque la colmena se prepara para dividirse (enjambrazón), porque cambia una reina vieja o floja (reemplazo) o porque la perdió de golpe (emergencia). La cantidad y el lugar en el panal orientan, pero no siempre alcanza para distinguirlas.
+
+| Dato | Ya existe en Agro Fields (rama apicultura) | Falta | Matriz |
+|---|---|---|---|
+| Vi celdas reales | Ficha de la colmena con botones y renglón libre | Botón "Vi celdas reales", con foto optativa | AF-190 |
+| Volver a tiempo | — | Ofrecer el recordatorio para volver | AF-203 |
+
+**Criterio:** no se le pide al apicultor que diga de qué tipo son. La app no lo deduce de la foto ni dice qué hacer.
+
+### 25.75. Mercado mundial de la apicultura (21/12/2026)
+
+**Fuente:** texto con cifras que pasó el usuario el 21/12/2026; cita a la FAO, el RENAPA y asociaciones de apicultores. **Las cifras NO se verificaron: no usarlas en la web ni con inversores sin buscar antes la fuente original.** **Estado:** aprobado por el usuario el 21/12/2026; no es especificación técnica.
+
+**Decisión del usuario (21/12/2026):** apuntar a todos los mercados, "porque es grande".
+
+| País o región | Apicultores | Colmenas | Colmenas por apicultor (promedio) |
+|---|---|---|---|
+| Argentina | 22.330 | 4,2 millones | unas 188 |
+| Nueva Zelanda | 6.735 | 684.046 | unas 102 |
+| Turquía | 104.709 | más de 6 millones | unas 57 |
+| Unión Europea | unos 600.000 | 16 millones | unas 27 |
+| Alemania | 137.223 | 929.065 | unas 7 |
+| Estados Unidos | más de 125.000 | sin dato en el texto | — |
+| Mundo | sin censo único | 101,7 millones (2024) | — |
+
+**Qué nos dice:** donde el promedio supera las 30 colmenas gratis (25.64), hay más gente que podría pagar Pro Apícola. Donde predominan los aficionados, como Alemania, hay muchos usuarios posibles pero casi todos en la versión gratis. El promedio esconde diferencias: hay muchos chicos y pocos muy grandes.
+
+**Cómo llegar a todos, por etapas (propuesta):**
+
+| Etapa | Mercado | Qué hace falta |
+|---|---|---|
+| 1 | Argentina, Uruguay y Paraguay | Terminar la prueba cerrada y publicar en Google Play |
+| 2 | Resto de América de habla hispana | Revisar palabras apícolas, moneda y registros de cada país |
+| 3 | Brasil | Portugués (AF-048 y AF-049; 25.61) |
+| 4 | Estados Unidos, Europa, Nueva Zelanda y otros | Inglés, reglas de datos personales de cada lugar, estaciones del hemisferio norte y app de iPhone (AF-058) |
+
+**Criterio para no cerrarse puertas desde ahora:** textos listos para traducir, moneda por campo, medidas y fechas según el país, y estaciones según el hemisferio. RENAPA, SENASA y DT-e son de Argentina: que aparezcan solo en campos de Argentina.
