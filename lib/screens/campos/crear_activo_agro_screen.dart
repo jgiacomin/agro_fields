@@ -610,7 +610,8 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                 '¿Qué hacés en el campo?', [
               const Text(
                 'Marcá una o varias. "Mixto" marca Ganadería y '
-                'Agricultura juntas.',
+                'Agricultura juntas. Si además tenés colmenas, marcá '
+                'también Apicultura.',
                 style: TextStyle(fontSize: 14, color: AgroTema.pizarraSuave),
               ),
               Wrap(
@@ -670,7 +671,7 @@ class _CrearActivoAgroScreenState extends State<CrearActivoAgroScreen> {
                 ],
               ),
               const Text(
-                'Próximamente: Apicultura · Frutales',
+                'Próximamente: Frutales',
                 style: TextStyle(fontSize: 13, color: AgroTema.pizarraSuave),
               ),
               if (_faltaActividad)

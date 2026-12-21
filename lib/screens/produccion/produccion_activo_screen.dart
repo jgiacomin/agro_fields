@@ -8,6 +8,7 @@ import '../../services/calculo_agricola.dart';
 import '../../services/calculo_carga.dart';
 import '../../services/calculo_existencias.dart';
 import '../../services/produccion_service.dart';
+import 'actividades_campo.dart';
 import 'anotar_cultivo.dart';
 import 'anotar_rodeo.dart';
 import 'colmenas_screen.dart';
@@ -55,6 +56,125 @@ String nombreActividad(String actividad) {
   }
 }
 
+IconData iconoDeActividad(String actividad) => switch (actividad) {
+      'agricultura' => Icons.grass,
+      'avicultura' => Icons.egg_outlined,
+      'piscicultura' => Icons.set_meal,
+      'apicultura' => Icons.hive,
+      _ => Icons.pets,
+    };
+
+/// 18/12/2026: "Sumar actividad" pregunta cuál, y ofrece solo las que el
+/// campo todavía no tiene. Devuelve null si se cierra sin elegir.
+Future<String?> elegirActividadNueva(
+    BuildContext context, List<String> yaTiene) {
+  const ayudas = {
+    'ganaderia': 'Potreros y rodeos',
+    'agricultura': 'Lotes y cultivos',
+    'avicultura': 'Galpones y aves',
+    'piscicultura': 'Estanques y peces',
+    'apicultura': 'Apiarios y colmenas',
+  };
+  return showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: EstiloProduccion.fondo,
+    showDragHandle: true,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              '¿Qué más hacés en el campo?',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: EstiloProduccion.texto,
+              ),
+            ),
+            const SizedBox(height: 14),
+            for (final a in ordenActividades)
+              if (!yaTiene.contains(a))
+                TarjetaActividad(
+                  actividad: a,
+                  detalle: ayudas[a] ?? '',
+                  onTap: () => Navigator.of(ctx).pop(a),
+                ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// 18/12/2026: botón grande de una actividad, con letra fácil de leer.
+class TarjetaActividad extends StatelessWidget {
+  final String actividad;
+  final String detalle;
+  final VoidCallback onTap;
+
+  const TarjetaActividad({
+    super.key,
+    required this.actividad,
+    required this.detalle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TarjetaBlanca(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              IconoCirculo(
+                iconoDeActividad(actividad),
+                color: actividad == 'agricultura'
+                    ? EstiloProduccion.verde
+                    : EstiloProduccion.terracota,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nombreActividad(actividad),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      detalle,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: EstiloProduccion.textoSuave,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right,
+                  color: EstiloProduccion.textoSuave),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Pantalla 1 (paso 6a, GAP-PROD-01): la produccion de un campo.
 /// Muestra los rodeos con su total de cabezas y los potreros.
 class ProduccionActivoScreen extends StatefulWidget {
@@ -64,7 +184,7 @@ class ProduccionActivoScreen extends StatefulWidget {
 
   /// Ficha por actividades (24/11/2026): si viene, se muestra solo esa
   /// actividad ('ganaderia', 'agricultura', 'avicultura', 'piscicultura').
-  /// Los lugares se ven siempre porque son de todo el campo.
+  /// 18/12/2026: también los lugares son solo los de esa actividad.
   final String? actividad;
 
   /// 18/12/2026 ("cada uno ve lo suyo"): las actividades que el dueño
@@ -110,6 +230,17 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
   List<_RodeoConExistencias> rodeos = [];
   List<_CultivoConResumen> cultivos = [];
 
+  /// 18/12/2026: la actividad que se está mostrando. Arranca con la que
+  /// viene; si el campo resulta tener varias, pasa a null y se elige.
+  late String? _actividad = widget.actividad;
+
+  /// Las actividades del campo (marcadas o con algo cargado).
+  List<String> _presentes = [];
+
+  /// Campo con varias actividades: primero se elige con cuál trabajar, así
+  /// no se mezclan vacas con colmenas.
+  bool get _elegirActividad => _actividad == null && _presentes.length > 1;
+
   Map<String, UnidadProductiva> get unidadesPorId =>
       {for (final u in unidades) u.unidadId: u};
 
@@ -132,12 +263,24 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       ]);
 
       final todasLasUnidades = resultados[0] as List<UnidadProductiva>;
-      final grupos = (resultados[1] as List<GrupoProductivo>)
+      final activos = (resultados[1] as List<GrupoProductivo>)
           .where((g) => g.estado == EstadoGrupoProductivo.activo)
+          .toList();
+      final presentes = actividadesDelCampo(
+        declaradas: widget.actividadesCampo ?? const <String>[],
+        conCarga: activos.map(actividadDeGrupo),
+        lugares: todasLasUnidades,
+      );
+      // Si quien abre pasó las actividades del campo y hay más de una, se
+      // elige. Si entró a una en particular, se queda en esa.
+      final actividad =
+          widget.actividadesCampo != null && presentes.length > 1
+              ? null
+              : widget.actividad;
+      final grupos = activos
           // Ficha por actividades: solo la actividad elegida, si hay una.
           .where((g) =>
-              widget.actividad == null ||
-              actividadDeGrupo(g) == widget.actividad)
+              actividad == null || actividadDeGrupo(g) == actividad)
           .toList()
         ..sort((a, b) => a.nombre.compareTo(b.nombre));
 
@@ -164,6 +307,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       if (!mounted) return;
 
       setState(() {
+        _actividad = actividad;
+        _presentes = presentes;
         unidades = todasLasUnidades
             .where((u) => !u.estaArchivada)
             .toList()
@@ -179,6 +324,130 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         cargando = false;
       });
     }
+  }
+
+  /// Entra a una actividad. Al volver se actualizan los números.
+  Future<void> _abrirActividad(String actividad) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProduccionActivoScreen(
+          activoAgroId: widget.activoAgroId,
+          nombreActivo: widget.nombreActivo,
+          actividad: actividad,
+        ),
+      ),
+    );
+    if (mounted) await cargar();
+  }
+
+  Future<void> _sumarActividad() async {
+    final nueva = await elegirActividadNueva(context, _presentes);
+    if (nueva != null && mounted) await _abrirActividad(nueva);
+  }
+
+  /// "120 cabezas", "40 colmenas", "2 cultivos" o por dónde empezar.
+  String _resumenActividad(String actividad) {
+    if (actividad == 'agricultura') {
+      final n = cultivos.length;
+      if (n > 0) return '$n ${n == 1 ? 'cultivo' : 'cultivos'}';
+    } else {
+      final suyos =
+          rodeos.where((r) => actividadDeGrupo(r.grupo) == actividad);
+      final total =
+          suyos.fold<int>(0, (s, r) => s + r.existencias.totalCabezas);
+      if (total < 0) return 'Revisar las cuentas';
+      if (total > 0) return '$total ${palabraCantidad(actividad, total)}';
+    }
+    final lugares = unidades
+        .where((u) => tiposDeLugar(actividad).contains(u.tipo))
+        .length;
+    if (lugares > 0) {
+      return '$lugares ${_palabraLugar(actividad, lugares)}';
+    }
+    return 'Empezá cargando tu ${_palabraLugar(actividad, 1)}';
+  }
+
+  static String _palabraLugar(String actividad, int cantidad) {
+    final (uno, varios) = switch (actividad) {
+      'ganaderia' => ('potrero', 'potreros o corrales'),
+      'agricultura' => ('lote', 'lotes'),
+      'avicultura' => ('galpón', 'galpones'),
+      'piscicultura' => ('estanque', 'estanques'),
+      'apicultura' => ('apiario', 'apiarios'),
+      _ => ('lugar', 'lugares'),
+    };
+    return cantidad == 1 ? uno : varios;
+  }
+
+  /// Lugares que no se ven en ninguna actividad del campo (por ejemplo, un
+  /// galpón de herramientas): se muestran aparte para no perder ninguno.
+  List<UnidadProductiva> get _otrosLugares {
+    // Dentro de una actividad de un campo con varias, los demás lugares
+    // están en la pantalla anterior.
+    if (_actividad != null && widget.actividadesCampo == null) return [];
+    final visibles = _actividad != null ? [_actividad!] : _presentes;
+    Set<String> carga(String a) => {
+          for (final r in rodeos)
+            if (actividadDeGrupo(r.grupo) == a) ...[
+              ...r.existencias.porUnidad.keys,
+              if (r.grupo.unidadInicialId != null) r.grupo.unidadInicialId!,
+            ],
+        };
+    return unidades
+        .where((u) => !visibles.any(
+            (a) => esLugarDeActividad(u, a, lugaresConCarga: carga(a))))
+        .toList();
+  }
+
+  List<Widget> _seccionOtrosLugares() {
+    final otros = _otrosLugares;
+    if (otros.isEmpty) return const [];
+    return [
+      const SizedBox(height: 24),
+      const TituloSeccion('Otros lugares del campo', icono: Icons.crop_square),
+      TarjetaBlanca(
+        child: Column(
+          children: [
+            for (var i = 0; i < otros.length; i++)
+              _filaUnidad(otros[i], ultima: i == otros.length - 1),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  /// 18/12/2026: campo mixto, o mixto con apicultura. Un botón grande por
+  /// actividad, cada una con sus números.
+  Widget _pantallaElegir() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
+      children: [
+        Text(
+          widget.nombreActivo,
+          style: const TextStyle(
+            fontSize: 16,
+            color: EstiloProduccion.textoSuave,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          '¿Con qué vas a trabajar?',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: EstiloProduccion.texto,
+          ),
+        ),
+        const SizedBox(height: 16),
+        for (final a in _presentes)
+          TarjetaActividad(
+            actividad: a,
+            detalle: _resumenActividad(a),
+            onTap: () => _abrirActividad(a),
+          ),
+        ..._seccionOtrosLugares(),
+      ],
+    );
   }
 
   Future<void> abrir(Widget pantalla) async {
@@ -202,7 +471,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         rodeos.isNotEmpty && rodeos.every((r) => r.grupo.esApicola);
     // 18/12/2026: también en la vista general, si todo lo cargado son
     // colmenas, se habla de colmenas.
-    final esApicultura = widget.actividad == 'apicultura' || soloApicultura;
+    final esApicultura = _actividad == 'apicultura' || soloApicultura;
     final palabraTotal = soloGanaderia
         ? palabraCantidad('ganaderia', totalCabezas)
         : soloApicultura
@@ -218,24 +487,37 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     final declaraCultivos = declaradas == null ||
         declaradas.isEmpty ||
         declaradas.contains('agricultura');
-    final verAnimales = widget.actividad != null
-        ? widget.actividad != 'agricultura'
+    final verAnimales = _actividad != null
+        ? _actividad != 'agricultura'
         : declaraAnimales || rodeos.isNotEmpty;
-    final verCultivos = widget.actividad != null
-        ? widget.actividad == 'agricultura'
+    final verCultivos = _actividad != null
+        ? _actividad == 'agricultura'
         : declaraCultivos || cultivos.isNotEmpty;
     // 15/12/2026: en Agricultura se muestran y se suman solo los lotes
     // (y los invernaderos). Antes sumaba también los potreros de ganadería.
-    final esAgricultura = widget.actividad == 'agricultura';
-    final lugaresVisibles = esAgricultura
+    final esAgricultura = _actividad == 'agricultura';
+    final unaActividad = _actividad;
+    // Lugares que ya tienen animales (de esta actividad, si hay una).
+    final lugaresConAnimales = <String>{
+      for (final r in rodeos) ...r.existencias.porUnidad.keys,
+      for (final r in rodeos)
+        if (r.grupo.unidadInicialId != null) r.grupo.unidadInicialId!,
+    };
+    // 18/12/2026: cada actividad ve solo sus lugares (el apicultor, sus
+    // apiarios; el ganadero, sus potreros y corrales).
+    final lugaresVisibles = unaActividad == null
         ? unidades
-            .where((u) =>
-                u.tipo == TipoUnidadProductiva.lote ||
-                u.tipo == TipoUnidadProductiva.invernadero)
-            .toList()
-        : unidades;
+        : unidades
+            .where((u) => esLugarDeActividad(u, unaActividad,
+                lugaresConCarga: lugaresConAnimales))
+            .toList();
     final haVisibles =
         lugaresVisibles.fold<double>(0, (s, u) => s + (u.superficieHa ?? 0));
+    // En Apicultura, primero el apiario y después las colmenas: un solo
+    // camino, sin dos botones que compitan.
+    final faltaApiario = _actividad == 'apicultura' &&
+        lugaresVisibles.isEmpty &&
+        rodeos.isEmpty;
     // Carga fácil (16/12/2026): lotes donde se puede sembrar y los que ya
     // tienen un cultivo, para ofrecer "¿Qué sembraste acá?" en los vacíos.
     final lotesAgricolas = unidades
@@ -245,19 +527,12 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         .toList();
     final lotesConCultivo =
         cultivos.map((c) => c.grupo.unidadInicialId).whereType<String>().toSet();
-    // Carga fácil (16/12/2026): lugares que ya tienen animales, para
-    // ofrecer "¿Qué animales hay acá?" en los vacíos.
-    final lugaresConAnimales = <String>{
-      for (final r in rodeos) ...r.existencias.porUnidad.keys,
-      for (final r in rodeos)
-        if (r.grupo.unidadInicialId != null) r.grupo.unidadInicialId!,
-    };
 
     return Scaffold(
       appBar: BarraCampo(
-        title: Text(widget.actividad == null
+        title: Text(_actividad == null
             ? 'Producción'
-            : nombreActividad(widget.actividad!)),
+            : nombreActividad(_actividad!)),
       ),
       body: cargando
           ? const Center(child: CircularProgressIndicator())
@@ -265,7 +540,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
               ? _mensajeError()
               : RefreshIndicator(
                   onRefresh: cargar,
-                  child: ListView(
+                  child: _elegirActividad
+                      ? _pantallaElegir()
+                      : ListView(
                     // 16/12/2026: más espacio abajo, para que el botón no
                     // tape el último texto.
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
@@ -297,7 +574,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                         ),
                         // 18/12/2026: al apicultor las hectáreas no le dicen
                         // nada; en Apicultura no se muestran.
-                        if (widget.actividad != 'apicultura')
+                        if (_actividad != 'apicultura')
                         (
                           numeroAgro(haVisibles),
                           esAgricultura ? 'ha en lotes' : 'ha cargadas',
@@ -315,6 +592,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                                   : 'Animales',
                           icono: esApicultura ? Icons.hive : Icons.pets),
                       // Carga fácil (16/12/2026): botón directo.
+                      if (!faltaApiario) ...[
                       BotonGrande(
                         texto: esApicultura
                             ? '+ Cargar colmenas'
@@ -324,13 +602,17 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                         onPressed: cargando ? null : () => _nuevosAnimales(),
                       ),
                       const SizedBox(height: 12),
+                      ],
                       if (rodeos.isEmpty)
                         EstadoVacio(
                           icono: esApicultura ? Icons.hive : Icons.pets,
-                          texto: esApicultura
-                              ? 'Todavía no hay colmenas. Cargá tu apiario '
-                                  'abajo y después tocá "¿Cuántas colmenas '
-                                  'hay acá?".'
+                          texto: faltaApiario
+                              ? 'Primero cargá tu apiario con el botón de '
+                                  'abajo. Después te preguntamos cuántas '
+                                  'colmenas tiene.'
+                              : esApicultura
+                              ? 'Todavía no hay colmenas. Tocá "+ Cargar '
+                                  'colmenas" y poné cuántas tenés.'
                               : 'Todavía no hay animales. Tocá "+ Cargar '
                                   'animales" o "¿Qué animales hay acá?" en '
                                   'un potrero.',
@@ -360,8 +642,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                           icono: Icons.grass,
                           texto: lotesAgricolas.isEmpty
                               ? 'Para cargar un cultivo, primero cargá un '
-                                  'lote: tocá $_ayudaBotonLugar y elegí '
-                                  '"Lote".'
+                                  'lote: tocá $_ayudaBotonLugar'
+                                  '${esAgricultura ? '.' : ' y elegí "Lote".'}'
                               : 'Todavía no hay cultivos. Tocá "+ Cargar '
                                   'cultivo" o "¿Qué sembraste acá?" en un '
                                   'lote.',
@@ -370,19 +652,22 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                       const SizedBox(height: 24),
                       ],
                       TituloSeccion(
-                          esAgricultura
-                              ? 'Lotes'
-                              : widget.actividad == 'apicultura'
-                                  ? 'Apiarios'
-                                  : 'Lotes, potreros y corrales',
+                          switch (_actividad) {
+                            'ganaderia' => 'Potreros y corrales',
+                            'agricultura' => 'Lotes',
+                            'avicultura' => 'Galpones',
+                            'piscicultura' => 'Estanques',
+                            'apicultura' => 'Apiarios',
+                            _ => 'Lotes, potreros y corrales',
+                          },
                           icono: Icons.crop_square),
                       if (lugaresVisibles.isEmpty)
                         EstadoVacio(
                           icono: Icons.crop_square,
-                          texto: esAgricultura
-                              ? 'Todavía no hay lotes cargados. Tocá '
-                                  '$_ayudaBotonLugar'
-                                  ' y elegí "Lote".'
+                          texto: unaActividad != null
+                              ? 'Todavía no hay '
+                                  '${_palabraLugar(unaActividad, 2)}. '
+                                  'Tocá $_ayudaBotonLugar.'
                               : 'Empezá por acá: tocá '
                                   '$_ayudaBotonLugar'
                                   ' y cargá tus potreros, lotes, corrales, '
@@ -413,10 +698,14 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                             ],
                           ),
                         ),
+                      ..._seccionOtrosLugares(),
                     ],
                   ),
                 ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: _elegirActividad &&
+              ordenActividades.every(_presentes.contains)
+          ? null
+          : SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: _botonesAbajo(),
@@ -440,7 +729,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         activoAgroId: widget.activoAgroId,
         unidades: unidades,
         unidadInicialId: unidadId,
-        actividadInicial: actividad ?? widget.actividad,
+        actividadInicial: actividad ?? _actividad,
       ));
 
   /// Carga fácil (16/12/2026): el botón grande de un lugar vacío.
@@ -471,7 +760,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       TipoUnidadProductiva.apiario => 'apicultura',
       _ => null,
     };
-    if (verAnimales && actividad != null && !tieneAnimales) {
+    // 18/12/2026: dentro de una actividad se ofrece solo lo de ella.
+    final esDeAca = _actividad == null || _actividad == actividad;
+    if (verAnimales && actividad != null && esDeAca && !tieneAnimales) {
       return BotonGrande(
         texto: actividad == 'apicultura'
             ? '¿Cuántas colmenas hay acá?'
@@ -490,7 +781,15 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
   /// Mientras carga la pantalla el botón espera, para no abrir las
   /// pantallas sin la lista de lugares.
   Widget _botonesAbajo() {
-    if (widget.enfoque == EnfoqueProduccion.lugares) {
+    if (_elegirActividad) {
+      return BotonGrande(
+        texto: 'Sumar otra actividad',
+        icono: Icons.add,
+        contorno: true,
+        onPressed: cargando ? null : _sumarActividad,
+      );
+    }
+    if (widget.enfoque == EnfoqueProduccion.lugares && _actividad == null) {
       return BotonGrande(
         texto: '+ Lote o potrero',
         onPressed: () => abrir(NuevoPotreroScreen(
@@ -501,17 +800,16 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     // 16/12/2026: dentro de una actividad (Ganadería, Agricultura...) ya
     // hay botones grandes para animales y cultivos. Abajo queda solo el
     // de lugares, con su nombre, para no tener dos botones parecidos.
-    if (widget.actividad != null) {
+    if (_actividad != null) {
       return BotonGrande(
         texto: _textoBotonLugar,
         onPressed: cargando
             ? null
             : () => abrir(NuevoPotreroScreen(
                   activoAgroId: widget.activoAgroId,
-                  // Concepto 25.64: en Apicultura ya viene elegido "Apiario".
-                  tipoInicial: widget.actividad == 'apicultura'
-                      ? TipoUnidadProductiva.apiario
-                      : null,
+                  // 18/12/2026: solo los tipos de esta actividad (en
+                  // Apicultura, directo "Apiario").
+                  tiposOfrecidos: tiposDeLugar(_actividad!),
                 )),
       );
     }
@@ -527,7 +825,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
 
   /// 16/12/2026: texto del botón de abajo dentro de una actividad.
   String get _textoBotonLugar {
-    switch (widget.actividad) {
+    switch (_actividad) {
       case 'agricultura':
         return '+ Cargar lote';
       case 'avicultura':
@@ -543,10 +841,10 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
 
   /// 16/12/2026: cómo se nombra el botón de lugares en las ayudas.
   String get _ayudaBotonLugar {
-    if (widget.enfoque == EnfoqueProduccion.lugares) {
+    if (widget.enfoque == EnfoqueProduccion.lugares && _actividad == null) {
       return '"+ Lote o potrero"';
     }
-    if (widget.actividad != null) return '"$_textoBotonLugar"';
+    if (_actividad != null) return '"$_textoBotonLugar"';
     return '"+ Cargar" → Lugar';
   }
 
@@ -599,7 +897,7 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                 ),
               // Ficha por actividades: en Agricultura no se ofrecen animales.
               // 18/12/2026: tampoco en un campo que solo es agrícola.
-              if (widget.actividad != 'agricultura' && _ofrecerAnimales)
+              if (_actividad != 'agricultura' && _ofrecerAnimales)
               _opcionCargar(
                 ctx,
                 _QueCargar.animales,
@@ -610,8 +908,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
               ),
               // Ficha por actividades: en una actividad con animales no se
               // ofrece cultivo.
-              if ((widget.actividad == null && _ofrecerCultivos) ||
-                  widget.actividad == 'agricultura')
+              if ((_actividad == null && _ofrecerCultivos) ||
+                  _actividad == 'agricultura')
               _opcionCargar(
                 ctx,
                 _QueCargar.cultivo,

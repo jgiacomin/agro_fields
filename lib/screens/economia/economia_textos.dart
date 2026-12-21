@@ -48,6 +48,7 @@ Color colorCategoriaGasto(String c) => switch (c) {
 String nombreActividadGasto(String a) => switch (a) {
       'agricultura' => 'Agricultura',
       'ganaderia' => 'Ganadería',
+      'apicultura' => 'Apicultura',
       'general' => 'General del campo',
       _ => a,
     };

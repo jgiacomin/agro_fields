@@ -13,14 +13,18 @@ void main() {
     expect(PlanUsuario.precioUsd[p.planEfectivo(hoy)], 0);
   });
 
-  test('PLAN-T2. Precios decididos: 19, 39, 79, 89', () {
-    expect(PlanUsuario.precioUsd[TipoPlan.proProductor], 19);
-    expect(PlanUsuario.precioUsd[TipoPlan.proBroker], 39);
-    expect(PlanUsuario.precioUsd[TipoPlan.business], 79);
-    expect(PlanUsuario.precioUsd[TipoPlan.businessInmobiliaria], 89);
+  test('PLAN-T2. Precios decididos: 15, 29, 59, 79 y 4,99 apicola', () {
+    expect(PlanUsuario.precioUsd[TipoPlan.proProductor], 15);
+    expect(PlanUsuario.precioUsd[TipoPlan.proBroker], 29);
+    expect(PlanUsuario.precioUsd[TipoPlan.business], 59);
+    expect(PlanUsuario.precioUsd[TipoPlan.businessInmobiliaria], 79);
+    expect(PlanUsuario.precioUsd[TipoPlan.proApicola], 4.99);
+    expect(PlanUsuario.precioAnualUsd[TipoPlan.proApicola], 49);
+    expect(textoPrecioUsd(4.99), '4,99');
+    expect(textoPrecioUsd(15), '15');
   });
 
-  test('PLAN-T3. Fundador: 12 meses gratis y después 40% de descuento', () {
+  test('PLAN-T3. Fundador: 5 años gratis y después 30% de descuento', () {
     final inicio = DateTime(2027, 1, 15);
     final p = PlanUsuario(
       usuarioId: 'u1',
@@ -29,11 +33,14 @@ void main() {
       fechaInicio: inicio,
       fechaFin: PlanUsuario.finFundador(inicio),
     );
-    expect(p.fechaFin, DateTime(2028, 1, 15));
+    expect(p.fechaFin, DateTime(2032, 1, 15));
     expect(p.precioFundadorUsd(), 11);
     final broker = PlanUsuario(
         usuarioId: 'u2', plan: TipoPlan.proBroker, grupoFundador: GrupoFundador.inmobiliaria);
-    expect(broker.precioFundadorUsd(), 23);
+    expect(broker.precioFundadorUsd(), 20);
+    final apicultor = PlanUsuario(
+        usuarioId: 'u3', plan: TipoPlan.proApicola, grupoFundador: GrupoFundador.gestion);
+    expect(apicultor.precioFundadorUsd(), 3.49);
   });
 
   test('PLAN-T4. Al vencer el período, vuelve a Esencial', () {

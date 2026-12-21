@@ -71,7 +71,7 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
   Widget _contenido(PlanUsuario p) {
     final hoy = DateTime.now();
     final efectivo = p.planEfectivo(hoy);
-    final precio = PlanUsuario.precioUsd[efectivo] ?? 0;
+    final precio = textoPrecioUsd(PlanUsuario.precioUsd[efectivo] ?? 0);
     final fundadorPrecio = p.precioFundadorUsd();
 
     return ListView(
@@ -137,7 +137,7 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
                 'uses la app y nos cuentes qué mejorar. Es personal: no se '
                 'puede pasar a otro. Cuando terminen podés seguir en Esencial '
                 'sin pagar, o quedarte en ${nombrePlan(p.plan)} por '
-                'US\$ $fundadorPrecio por mes (30% menos, el precio de '
+                'US\$ ${textoPrecioUsd(fundadorPrecio)} por mes (30% menos, el precio de '
                 'lanzamiento). No se cobra nada sin avisarte.',
           ),
         ],
@@ -149,7 +149,7 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
                 'probar Pro gratis durante 1 mes. Los primeros 100 que se '
                 'pasen a Pro pagan 30% menos mientras sigan suscriptos. '
                 'Si sos apicultor, hasta 30 colmenas son gratis; con más, '
-                'está Pro Apícola: US\$ 10 por mes o US\$ 99 por año.',
+                'está Pro Apícola: US\$ 4,99 por mes o US\$ 49 por año.',
           ),
         ],
         const SizedBox(height: 16),

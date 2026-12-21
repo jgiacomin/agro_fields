@@ -33,7 +33,7 @@ class Gasto {
   /// Una de [categoriasGasto].
   final String categoria;
 
-  /// agricultura, ganaderia o general.
+  /// agricultura, ganaderia, apicultura o general.
   final String actividad;
 
   /// Cultivo o rodeo al que corresponde (opcional).
@@ -154,4 +154,11 @@ const List<String> categoriasGasto = [
   'otros',
 ];
 
-const List<String> actividadesGasto = ['agricultura', 'ganaderia', 'general'];
+// 18/12/2026 (Concepto 25.67): se suma apicultura. La misma lista está en
+// firestore.rules (gastoValido).
+const List<String> actividadesGasto = [
+  'agricultura',
+  'ganaderia',
+  'apicultura',
+  'general',
+];

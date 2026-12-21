@@ -259,6 +259,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
   bool get _esGanaderia => actividad == 'ganaderia';
 
+  bool get _actividadFija =>
+      actividadesAnimales.contains(widget.actividadInicial);
+
   /// Concepto 25.64 (18/12/2026): con abejas se habla como el apicultor.
   bool get _esApicultura => actividad == 'apicultura';
 
@@ -314,17 +317,21 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         children: [
-          const EtiquetaCampo('¿Qué animales son?'),
-          OpcionesTocar<String>(
-            opciones: actividadesAnimales,
-            elegida: actividad,
-            etiqueta: _nombreActividad,
-            alElegir: (a) => setState(() {
-              actividad = a;
-              categoria = null;
-              _elegirPrimerLugar();
-            }),
-          ),
+          // 18/12/2026: si se entró desde una actividad (por ejemplo,
+          // Apicultura), ya se sabe qué son: no se pregunta de nuevo.
+          if (!_actividadFija) ...[
+            const EtiquetaCampo('¿Qué animales son?'),
+            OpcionesTocar<String>(
+              opciones: actividadesAnimales,
+              elegida: actividad,
+              etiqueta: _nombreActividad,
+              alElegir: (a) => setState(() {
+                actividad = a;
+                categoria = null;
+                _elegirPrimerLugar();
+              }),
+            ),
+          ],
           EtiquetaCampo(_esGanaderia
               ? '¿Cuáles?'
               : _esApicultura

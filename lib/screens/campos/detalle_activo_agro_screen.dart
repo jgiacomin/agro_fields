@@ -7,6 +7,7 @@ import '../../core/auth/admin.dart';
 import '../../core/theme/agro_tema.dart';
 import '../../models/activos/activo_agro_model_v2.dart';
 import '../../models/activos/grupo_productivo_model.dart';
+import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/activo_agro_service_v2.dart';
 import '../../services/avisos_service.dart';
 import '../../services/posesion_service.dart';
@@ -27,6 +28,7 @@ import 'publicar_campo_screen.dart';
 import 'suelo_activo_screen.dart';
 import 'ubicacion_activo_screen.dart';
 import '../../widgets/barra_campo.dart';
+import '../produccion/actividades_campo.dart';
 import '../produccion/produccion_estilo.dart';
 
 /// AF-135 (24/11/2026): actividades marcadas al crear el campo.
@@ -503,6 +505,13 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
         final a = actividadDeGrupo(g);
         porActividad[a] = (porActividad[a] ?? 0) + 1;
       }
+      // 18/12/2026: en Apicultura se cuentan los apiarios (aunque todavía
+      // no tengan colmenas), porque el botón dice "apiarios".
+      final apiarios = unidades
+          .where((u) =>
+              !u.estaArchivada && u.tipo == TipoUnidadProductiva.apiario)
+          .length;
+      if (apiarios > 0) porActividad['apicultura'] = apiarios;
       if (!mounted) return;
       setState(() {
         _lugares = unidades.length;
@@ -1258,39 +1267,38 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
   /// AF-135: actividades declaradas al crear el campo + las que tienen
   /// algo cargado en Producción, en un orden fijo.
   List<String> get _actividadesPresentes {
-    const orden = [
-      'ganaderia',
-      'agricultura',
-      'avicultura',
-      'piscicultura',
-      'apicultura',
-    ];
-    final todas = {
-      ...actividadesDeclaradas(activo),
-      ...?_porActividad?.keys,
-    };
-    return [
-      ...orden.where(todas.contains),
-      ...todas.where((a) => !orden.contains(a)),
-    ];
+    return actividadesDelCampo(
+      declaradas: actividadesDeclaradas(activo),
+      conCarga: _porActividad?.keys ?? const <String>[],
+      lugares: const [],
+    );
   }
 
   /// Retoque de diseño (24/11/2026): "Sumar actividad" como botón naranja
   /// y lo que viene, en un renglón chico (no ocupa lugar en la grilla).
   Widget _pieActividades() {
-    final hayActividades = _actividadesPresentes.isNotEmpty;
+    final presentes = _actividadesPresentes;
+    // 18/12/2026: pregunta cuál sumar y entra directo a esa.
+    final puedeSumar = presentes.isNotEmpty &&
+        ordenActividades.any((a) => !presentes.contains(a));
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hayActividades)
+          if (puedeSumar)
             BotonGrande(
               texto: 'Sumar actividad',
               icono: Icons.add,
-              onPressed: () => _abrir(ProduccionActivoScreen(
+              onPressed: () async {
+                final nueva = await elegirActividadNueva(context, presentes);
+                if (nueva == null || !mounted) return;
+                _abrir(ProduccionActivoScreen(
                   activoAgroId: activo.activoId,
-                  nombreActivo: activo.nombre)),
+                  nombreActivo: activo.nombre,
+                  actividad: nueva,
+                ));
+              },
             ),
           const SizedBox(height: 8),
           const Text(

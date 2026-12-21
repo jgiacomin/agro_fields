@@ -85,7 +85,12 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
   }
 
   List<GrupoProductivo> get gruposDeActividad => grupos
-      .where((g) => actividad == 'agricultura' ? g.esAgricola : !g.esAgricola)
+      // 18/12/2026: las colmenas van en Apicultura, no con los rodeos.
+      .where((g) => switch (actividad) {
+            'agricultura' => g.esAgricola,
+            'apicultura' => g.esApicola,
+            _ => !g.esAgricola && !g.esApicola,
+          })
       .toList();
 
   String? _txt(TextEditingController c) =>
@@ -236,9 +241,11 @@ class _NuevoGastoScreenState extends State<NuevoGastoScreen> {
             }),
           ),
           if (actividad != 'general' && gruposDeActividad.isNotEmpty) ...[
-            EtiquetaCampo(actividad == 'agricultura'
-                ? '¿Qué cultivo? (opcional)'
-                : '¿Qué rodeo? (opcional)'),
+            EtiquetaCampo(switch (actividad) {
+              'agricultura' => '¿Qué cultivo? (opcional)',
+              'apicultura' => '¿Qué colmenas? (opcional)',
+              _ => '¿Qué rodeo? (opcional)',
+            }),
             OpcionesTocar<String>(
               opciones: gruposDeActividad.map((g) => g.grupoId).toList(),
               elegida: grupoId,

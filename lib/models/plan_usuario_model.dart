@@ -35,19 +35,20 @@ class PlanUsuario {
   static const double descuentoFundador = 0.30;
 
   /// Precio de referencia en dólares por mes (decidido 16/12/2026).
-  static const Map<TipoPlan, int> precioUsd = {
+  /// Pro Apícola: 4,99 por mes y 49 por año (18/12/2026, antes 10 y 99).
+  static const Map<TipoPlan, num> precioUsd = {
     TipoPlan.esencial: 0,
     TipoPlan.proProductor: 15,
     TipoPlan.proBroker: 29,
     TipoPlan.business: 59,
     TipoPlan.businessInmobiliaria: 79,
-    TipoPlan.proApicola: 10,
+    TipoPlan.proApicola: 4.99,
   };
 
   /// Precio por año en dólares, cuando hay pago anual propio
   /// (Pro Apícola: el apicultor cobra cuando vende la miel).
   static const Map<TipoPlan, int> precioAnualUsd = {
-    TipoPlan.proApicola: 99,
+    TipoPlan.proApicola: 49,
   };
 
   /// Colmenas que entran gratis en Esencial (18/12/2026). En 2027 solo
@@ -111,11 +112,15 @@ class PlanUsuario {
       vigente(hoy) ? plan : TipoPlan.esencial;
 
   /// Lo que pagaría por mes (en dólares) el Fundador al terminar el
-  /// período gratis, con su descuento para siempre (redondeado).
-  int? precioFundadorUsd() {
+  /// período gratis, con su descuento para siempre (redondeado; si el
+  /// precio tiene centavos, se redondea a centavos).
+  num? precioFundadorUsd() {
     if (!esFundador) return null;
     final base = precioUsd[plan] ?? 0;
-    return (base * (1 - descuentoFundador)).round();
+    final conDescuento = base * (1 - descuentoFundador);
+    return base is int
+        ? conDescuento.round()
+        : (conDescuento * 100).round() / 100;
   }
 
   /// Fin del período Fundador a partir del alta (5 años).
@@ -173,5 +178,9 @@ String nombrePlan(TipoPlan p) {
       return 'Pro Apícola';
   }
 }
+
+/// 15 -> "15"; 4.99 -> "4,99".
+String textoPrecioUsd(num n) =>
+    n is int ? '$n' : n.toStringAsFixed(2).replaceAll('.', ',');
 
 String textoLimite(int? n) => n == null ? 'Sin límite' : '$n';

@@ -257,7 +257,8 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <a class="manual" href="#" hidden>Manual</a>
       <a href="#contacto">Contacto</a>
     </div>
-    <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
+    <!-- 18/12/2026: ingreso escondido durante la prueba de Google Play. Para volver a mostrarlo, sacar la palabra hidden donde diga href="/app/" hidden. -->
+    <a class="btn btn-main" href="/app/" hidden>Acceso a Agro Fields</a>
   </nav>
 </header>
 
@@ -270,7 +271,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
         <div class="acciones">
           <!-- Cuando la app esté publicada: cambiar el texto por "Bajala gratis en Google Play" y el href por el link de Play Store. -->
           <a class="btn btn-play" href="#contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5v17a1 1 0 0 0 1.5.86l14.5-8.5a1 1 0 0 0 0-1.72L6.5 2.64A1 1 0 0 0 5 3.5z"/></svg>Muy pronto en Google Play</a>
-          <a class="btn btn-main" href="/app/">Acceso a Agro Fields</a>
+          <a class="btn btn-main" href="/app/" hidden>Acceso a Agro Fields</a>
           <a class="btn btn-ghost" href="#contacto">Sumate como Fundador</a>
         </div>
       </div>
@@ -478,7 +479,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <p class="vacio" id="estado">Cargando los campos publicados…</p>
       <p class="cuantos" id="cuantos" aria-live="polite"></p>
       <div class="avisos" id="avisos"></div>
-      <div class="mas"><a class="btn btn-main" href="/app/">Ver todos y consultar</a></div>
+      <div class="mas"><a class="btn btn-main" href="/app/" hidden>Ver todos y consultar</a></div>
     </div>
   </section>
 
@@ -487,7 +488,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <div>
         <h2>¿Compraste o alquilaste un campo? Seguí con Agro Fields</h2>
         <p>El campo cambia de manos, pero la información no se pierde. Desde el primer día llevás tus lotes, tus animales o cultivos, los gastos y los papeles en un solo lugar, y sumás a tu encargado y a tus profesionales.</p>
-        <div class="acciones"><a class="btn btn-main" href="/app/">Empezar con mi campo</a></div>
+        <div class="acciones"><a class="btn btn-main" href="/app/" hidden>Empezar con mi campo</a><a class="btn btn-main" href="#contacto">Quiero probarla</a></div>
       </div>
       <ol class="pasos2">
         <li><div><b>Entrás con tu cuenta de Google</b><span>Desde el celular o la compu, sin contraseñas nuevas.</span></div></li>
@@ -570,7 +571,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
   <div class="wrap">
     <a class="marca" href="#inicio"><img src="img/logo_agro_fields.png" alt="">Agro Fields</a>
     <small>Agro Fields no es garante: conecta confianza; la decisión y el riesgo son de las partes.<br><a href="manual.html">Manual de uso</a> · <a href="terminos.html">Términos de uso</a> · <a href="privacidad.html">Política de privacidad</a> · <a href="borrar-cuenta.html">Borrar mi cuenta</a></small>
-    <a href="/app/">Acceso a Agro Fields</a>
+    <a href="/app/" hidden>Acceso a Agro Fields</a>
   </div>
 </footer>
 
@@ -796,7 +797,7 @@ function abrirFicha(c) {
   const ch = chipsDe(c);
   if (c.bajoDePrecio === true) ch.unshift(['Bajó de precio', 'v']);
   if (ch.length) { const d = el('div', 'chips'); for (const [t, k] of ch) d.appendChild(el('span', `chip ${k}`, t)); caja.appendChild(d); }
-  const consultar = el('a', 'btn btn-main', 'Consultar en la app'); consultar.href = '/app/';
+  const consultar = el('a', 'btn btn-main', 'Consultar en la app'); consultar.href = '/app/'; consultar.hidden = true; // 18/12/2026: escondido durante la prueba
   const link = `${location.origin}${location.pathname}#campo-${c.id}`;
   const wa = el('a', 'btn btn-wa', 'Compartir por WhatsApp');
   wa.href = `https://wa.me/?text=${encodeURIComponent(`Mirá este campo en Agro Fields: ${c.nombre || 'Campo'}${lugarDe(c) ? ' (' + lugarDe(c) + ')' : ''} ${link}`)}`;
@@ -806,7 +807,7 @@ function abrirFicha(c) {
     try { await navigator.clipboard.writeText(link); copiar.textContent = '¡Link copiado!'; } catch { copiar.textContent = link; }
     setTimeout(() => { copiar.textContent = 'Copiar link'; }, 2500);
   });
-  caja.append(consultar, wa, copiar, el('p', 'nota', 'Para consultar, chatear o pedir papeles, entrás con tu cuenta de Google.'));
+  caja.append(consultar, wa, copiar, el('p', 'nota', 'Muy pronto vas a poder consultar, chatear y pedir papeles desde la app.'));
   lateral.appendChild(caja);
 
   // Datos principales

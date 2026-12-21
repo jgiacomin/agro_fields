@@ -10,6 +10,7 @@ import '../../models/activos/unidad_productiva_model.dart';
 import '../../services/colmena_service.dart';
 import '../../services/etiquetas_colmena.dart';
 import '../../services/produccion_service.dart';
+import 'escanear_colmena_screen.dart';
 import 'ficha_colmena_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
@@ -309,6 +310,27 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
     }
   }
 
+  /// AF-190 (18/12/2026): escanear el QR de la etiqueta y abrir la ficha
+  /// de esa colmena, para anotar en el apiario sin buscarla en la lista.
+  Future<void> escanear() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const EscanearColmenaScreen()),
+    );
+    if (id == null || !mounted) return;
+    final encontrada = colmenas.where((c) => c.colmenaId == id).toList();
+    if (encontrada.isEmpty) {
+      _avisar('Esa colmena no es de este lote. Entrá al lote donde está y '
+          'escaneala de nuevo.');
+      return;
+    }
+    final c = encontrada.first;
+    if (c.estaArchivada) {
+      _avisar('${c.codigo} está archivada.');
+      return;
+    }
+    await abrirColmena(c);
+  }
+
   /// AF-190 (2b): arma la hoja de etiquetas con QR de las colmenas
   /// activas y abre la ventana de imprimir (o guardar como PDF).
   Future<void> imprimirEtiquetas() async {
@@ -455,6 +477,13 @@ class _ColmenasScreenState extends State<ColmenasScreen> {
                         ),
                       if (activas.isNotEmpty) ...[
                         const SizedBox(height: 14),
+                        // AF-190: escanear la etiqueta y abrir la colmena.
+                        BotonGrande(
+                          texto: 'Escanear QR de una colmena',
+                          icono: Icons.qr_code_scanner,
+                          onPressed: escanear,
+                        ),
+                        const SizedBox(height: 10),
                         // AF-190 (2b): etiquetas con QR para imprimir.
                         BotonGrande(
                           texto: 'Imprimir etiquetas con QR',

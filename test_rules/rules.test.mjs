@@ -1754,6 +1754,8 @@ test('ECO-04. NO se aceptan moneda, categoría o actividad inventadas [PROHIBIDO
   await assertFails(setDoc(doc(como(DUENO), 'gastos/g1'), gastoDe({ moneda: 'EUR' })));
   await assertFails(setDoc(doc(como(DUENO), 'gastos/g1'), gastoDe({ categoria: 'vacaciones' })));
   await assertFails(setDoc(doc(como(DUENO), 'gastos/g1'), gastoDe({ actividad: 'mineria' })));
+  // 18/12/2026: Apicultura es una actividad permitida.
+  await assertSucceeds(setDoc(doc(como(DUENO), 'gastos/g1'), gastoDe({ actividad: 'apicultura' })));
 });
 
 test('ECO-05. El broker que cargó el expediente NO ve ni carga gastos [PROHIBIDO]', async () => {

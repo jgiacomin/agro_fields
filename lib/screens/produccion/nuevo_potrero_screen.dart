@@ -16,10 +16,15 @@ class NuevoPotreroScreen extends StatefulWidget {
   /// "Apiario" desde Apicultura). null = Potrero, como antes.
   final TipoUnidadProductiva? tipoInicial;
 
+  /// 18/12/2026: los tipos que se ofrecen (solo los de la actividad desde
+  /// la que se entró). Con uno solo, no se pregunta. null = todos.
+  final List<TipoUnidadProductiva>? tiposOfrecidos;
+
   const NuevoPotreroScreen({
     super.key,
     required this.activoAgroId,
     this.tipoInicial,
+    this.tiposOfrecidos,
   });
 
   @override
@@ -46,7 +51,23 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
   ];
 
   late TipoUnidadProductiva tipo =
-      widget.tipoInicial ?? TipoUnidadProductiva.potrero;
+      widget.tipoInicial ??
+      widget.tiposOfrecidos?.firstOrNull ??
+      TipoUnidadProductiva.potrero;
+
+  List<TipoUnidadProductiva> get _tipos => widget.tiposOfrecidos ?? tipos;
+
+  /// 18/12/2026: desde una actividad con un solo tipo de lugar (Apicultura,
+  /// Agricultura...) no se pregunta el tipo.
+  bool get _tipoFijo => _tipos.length == 1;
+
+  String get _ejemploNombre => switch (tipo) {
+        TipoUnidadProductiva.apiario => 'Ej.: Apiario del monte',
+        TipoUnidadProductiva.lote => 'Ej.: Lote 1',
+        TipoUnidadProductiva.galpon => 'Ej.: Galpón 1',
+        TipoUnidadProductiva.estanque => 'Ej.: Estanque 1',
+        _ => 'Ej.: Potrero 1',
+      };
 
   bool get _esApiario => tipo == TipoUnidadProductiva.apiario;
   // GAP-OFF-02: un solo ID por pantalla, así reintentar no duplica.
@@ -77,7 +98,8 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
     // Lo desconocido no es cero: vacio = no se sabe.
     double? hectareas;
     final textoHa = _hectareas.text.trim().replaceAll(',', '.');
-    if (textoHa.isNotEmpty) {
+    // 18/12/2026: en un apiario no se preguntan las hectáreas.
+    if (!_esApiario && textoHa.isNotEmpty) {
       hectareas = double.tryParse(textoHa);
       if (hectareas == null || hectareas <= 0) {
         _avisar('Las hectáreas tienen que ser un número mayor a cero, '
@@ -132,7 +154,9 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
-        title: Text(_esApiario ? 'Nuevo apiario' : 'Nuevo lugar'),
+        title: Text(_tipoFijo || _esApiario
+            ? 'Nuevo ${nombreTipoUnidad(tipo).toLowerCase()}'
+            : 'Nuevo lugar'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -141,22 +165,27 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
           TextField(
             controller: _nombre,
             textCapitalization: TextCapitalization.sentences,
-            decoration: decoracionCampo(
-                ayuda: _esApiario ? 'Ej.: Apiario del monte' : 'Ej.: Potrero 1'),
+            decoration: decoracionCampo(ayuda: _ejemploNombre),
           ),
-          const EtiquetaCampo('Tipo'),
-          OpcionesTocar<TipoUnidadProductiva>(
-            opciones: tipos,
-            elegida: tipo,
-            etiqueta: nombreTipoUnidad,
-            alElegir: (t) => setState(() => tipo = t),
-          ),
-          const EtiquetaCampo('Hectáreas (opcional)'),
-          TextField(
-            controller: _hectareas,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: decoracionCampo(ayuda: 'Si no las sabés, dejalo vacío'),
-          ),
+          if (!_tipoFijo) ...[
+            const EtiquetaCampo('Tipo'),
+            OpcionesTocar<TipoUnidadProductiva>(
+              opciones: _tipos,
+              elegida: tipo,
+              etiqueta: nombreTipoUnidad,
+              alElegir: (t) => setState(() => tipo = t),
+            ),
+          ],
+          if (!_esApiario) ...[
+            const EtiquetaCampo('Hectáreas (opcional)'),
+            TextField(
+              controller: _hectareas,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration:
+                  decoracionCampo(ayuda: 'Si no las sabés, dejalo vacío'),
+            ),
+          ],
           EtiquetaCampo(_esApiario
               ? 'Cuántas colmenas entran (opcional)'
               : 'Capacidad (opcional)'),
@@ -174,7 +203,9 @@ class _NuevoPotreroScreenState extends State<NuevoPotreroScreen> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: BotonGrande(
-            texto: 'Guardar lugar',
+            texto: _tipoFijo
+                ? 'Guardar ${nombreTipoUnidad(tipo).toLowerCase()}'
+                : 'Guardar lugar',
             ocupado: guardando,
             onPressed: guardar,
           ),

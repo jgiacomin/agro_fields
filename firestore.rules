@@ -1641,7 +1641,8 @@ service cloud.firestore {
         && d.categoria in ['insumos', 'combustible', 'manoDeObra',
                            'contratistas', 'sanidad', 'alquiler', 'fletes',
                            'mantenimiento', 'impuestosServicios', 'otros']
-        && d.actividad in ['agricultura', 'ganaderia', 'general'];
+        && d.actividad in ['agricultura', 'ganaderia', 'apicultura',
+                           'general'];
     }
 
     match /gastos/{gastoId} {

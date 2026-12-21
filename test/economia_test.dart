@@ -29,6 +29,15 @@ Gasto gasto({
 
 void main() {
   group('Economía (GAP-ECO-01)', () {
+    test('un gasto de apicultura vale y se suma aparte', () {
+      final miel = gasto(id: 'g2', monto: 80000, actividad: 'apicultura');
+      expect(miel.validar(), isEmpty);
+      expect(nombreActividadGasto('apicultura'), 'Apicultura');
+      final r = resumenDelMes([gasto(), miel], '2026-11');
+      expect(r.porActividad['ARS'],
+          {'agricultura': 150000.0, 'apicultura': 80000.0});
+    });
+
     test('un gasto se guarda y se lee igual', () {
       final g = Gasto(
         gastoId: 'g1',
