@@ -1132,9 +1132,18 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 ### Incorporaciones del 18/12/2026
 
 - Decisión: **cerdos descartados por ahora** (sección 25.63). Agriness domina la gestión porcina en Brasil y en Argentina, y en China, EE.UU. y Australia el sector está en manos de grandes empresas. Se saca cerdos de la versión mínima de AF-184; se vuelve a evaluar solo si aparece un productor de cerdos entre los testers o los Fundadores.
-- Decisión: **la apicultura es una puerta de entrada** (sección 25.64). Plan nuevo **Pro Apícola: US$ 10 por mes o US$ 99 por año**; gratis hasta 30 colmenas en Esencial. Amplía AF-184, AF-190 y AF-191; matriz de cobro actualizada.
+- Decisión: **la apicultura es una puerta de entrada** (sección 25.64). Plan nuevo **Pro Apícola: US$ 4,99 por mes o US$ 49 por año** (precio cambiado el 18/12/2026; antes US$ 10 y US$ 99); gratis hasta 30 colmenas en Esencial. Amplía AF-184, AF-190 y AF-191; matriz de cobro actualizada.
 - Caso de referencia: competencia en apicultura, ApiDatos y su asistente de WhatsApp (sección 25.65). Matriz AF-198 "Anotar hablando en apicultura" (🟢 después de marzo, sobre AF-176).
 - Caso de referencia: Sala Municipal de Extracción de Miel de San Rafael (sección 25.66). Matriz AF-199 "Sala de extracción" (apiario → sala → kilos de miel y cera, salas por zona); amplía AF-185 con los residuos de la extracción para el ganado.
+- Caso de referencia: comparación con cinco apps apícolas (sección 25.67). Los gastos ya se pueden anotar en Apicultura (código del 18/12/2026, falta probar). Matriz AF-200 "¿Cuánto me cuesta el kilo de miel?".
+- Decisión: orden de apicultura (sección 25.68): 1) probar lo hecho, 2) prueba del frasco (AF-201), 3) página para apicultores (AF-202), 4) costo del kilo de miel (AF-200). iPhone queda para después de publicar en Google Play (AF-058).
+
+### Incorporaciones del 21/12/2026
+
+- Actualización del caso ApiDatos (sección 25.65) con lo que dice su página. Matriz AF-203 "Recordatorios y qué llevar al apiario" 🟡, después de probar la numeración, las etiquetas y el escaneo.
+- Revisión de la colmena con el QR (sección 25.69). Sin AF nuevo: amplía AF-190, porque la ficha de la colmena y su anotador ya existen en la rama apicultura.
+- Ficha de la reina (sección 25.70). Matriz AF-204: 🟡 enero si llega; prueba de higiene y comparar reinas 🟢 marzo en Pro Apícola. Ligada a AF-130 (genética).
+- Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
 
@@ -1593,7 +1602,30 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | La colmena funciona porque cada abeja tiene su tarea (Geórgicas IV) | Roles: dueño, encargado, ingeniero, broker |
 | Un pastor pierde su tierra y otro la conserva (Bucólica I) | Seguridad de los títulos: expediente y toma de posesión del Mercado (AF-038 F) |
 
-**Criterio:** inspiración para el tono y los textos de la página web; no agrega funciones. Las frases en latín se citan con su fuente (obra, libro y verso) y con traducción simple.
+**Regla para cada pantalla (aprobada el 21/12/2026):** Virgilio no le daba más trabajo al campesino: le enseñaba a mirar mejor el que ya hacía. Cada pantalla se revisa con tres preguntas:
+
+1. **Observar:** ¿se carga con lo que el productor ve en el campo, sin palabras difíciles?
+2. **Anotar:** ¿se hace en pocos toques, con botones grandes?
+3. **Decidir a tiempo:** ¿le devuelve algo útil, como un aviso, un recordatorio o una cuenta?
+
+Si una pantalla no cumple las tres, se simplifica o se saca. Se empieza por la revisión de la colmena (25.69); si funciona, se sigue con ganadería y agricultura, escuchando a los testers.
+
+**Ideas sin fecha (21/12/2026), para decidir después de la prueba con los testers:**
+
+| Enseñanza | Idea para la app | Se une con |
+|---|---|---|
+| Separar enseguida al animal enfermo | Botón "Apartar": pasa el animal a otro potrero y recuerda revisarlo | Rodeos, traslados, AF-203 |
+| Contar el rebaño dos veces por día (Bucólica III) | Botón "Conté": avisa si no coincide con lo cargado | Rodeos |
+| Elegir bien las madres | Qué vacas dieron ternero cada año; necesita caravana individual | AF-130 |
+| Rotar y dejar descansar la tierra | "¿Qué hubo antes en este lote?" al sembrar, sin decirle al productor qué hacer | Cultivos |
+| Mirar el cielo antes de trabajar | Ver el pronóstico antes de cosechar o aplicar | Clima (25.28, 25.43) |
+| Aprovechar el día de lluvia | Lista corta de pendientes para cuando no se puede entrar al lote | AF-203 |
+| Elegir bien el lugar de la colmena (Geórgicas IV) | Al crear el apiario: agua cerca, reparo del viento y flores (Sí / No / No sé) | AF-190 |
+| No sacarles toda la miel antes de un invierno duro (Geórgicas IV) | Al cosechar: "¿Cuánta les dejaste?" | AF-190, AF-199 |
+
+De Virgilio se toma la manera de observar, no su técnica: él creía, por ejemplo, que las abejas nacían de un buey muerto y que la reina era un rey. La técnica de hoy la confirma un apicultor, un profesional o el INTA.
+
+**Criterio:** inspiración para el tono y los textos de la página web, y desde el 21/12/2026 también regla para revisar cada pantalla; no agrega funciones por sí sola. Las frases en latín se citan con su fuente (obra, libro y verso) y con traducción simple.
 
 ### 25.28. Pronóstico agroclimático de la Bolsa de Cereales (nota de Clarín, semana del 26/11 al 2/12/2026)
 
@@ -2232,10 +2264,10 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 | Plan | Precio | Qué incluye |
 |---|---|---|
 | Esencial (gratis) | US$ 0 | Hasta 30 colmenas: apiarios, colmenas y revisión básica, sin señal |
-| Pro Apícola | US$ 10 por mes o US$ 99 por año | Colmenas sin límite y todo lo de abajo |
+| Pro Apícola | US$ 4,99 por mes o US$ 49 por año (antes US$ 10 y US$ 99) | Colmenas sin límite y todo lo de abajo |
 | Pro Productor | US$ 15 por mes | Incluye la apicultura, para el que además tiene vacas o cultivos |
 
-El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos veces por año. Con el 30% de lanzamiento, Pro Apícola queda en unos US$ 7 por mes. Se cobra con Google Play (25.61).
+El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos veces por año. Con el 30% de lanzamiento, Pro Apícola queda en unos US$ 3,49 por mes. El precio se bajó el 18/12/2026, al ver que Pasika cobra US$ 4,99 por mes sin límite de colmenas (25.67). Se cobra con Google Play (25.61).
 
 **Lo que tiene que tener para ser "algo muy bueno":**
 
@@ -2285,6 +2317,21 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 
 **Criterio:** no copiar el canal (WhatsApp) ahora; lo que nos distingue es el campo completo, el vecino y el apicultor juntos, sin señal y con trazabilidad. Anotar hablando queda para después de marzo, primero en apicultura. No se dicen cosas de ApiDatos que no estén confirmadas.
 
+**Actualización del 21/12/2026 (página apidatos.app, vista el 20/12/2026; no se probó la app):** ahora sí se encontró su página, y reemplaza lo que arriba figura como desconocido. Origen: otro aviso que pasó el usuario, sobre recordatorios por WhatsApp para no olvidarse de nada al salir al apiario.
+
+| Tema | Lo que dice su página |
+|---|---|
+| Quiénes son | App argentina solo para apicultura, de Rauch (Buenos Aires), desde 2021; dice tener más de 1.000 apicultores |
+| Gratis | Apiarios, colmenas, revisiones, cosechas, finanzas y uso sin señal |
+| Pago | Asistente y recordatorios por WhatsApp, informes, stock y equipo, desde $9.900 por mes |
+| QR | Solo se vio un lector de códigos para tambores; falta confirmar si tienen QR por colmena |
+
+- **Qué aprendemos:** lo básico de las colmenas también tiene que ser gratis en Agro Fields; Pro Apícola tiene que cobrar por algo distinto.
+- **En qué nos diferenciamos:** todo el campo en una sola app, aviso de fumigación cerca (AF-191), Vender mi miel (AF-194) y QR propio por colmena (esto último, a confirmar).
+- **Qué no hacemos por ahora:** mensajes automáticos por WhatsApp, por el costo de cada mensaje.
+- **Qué sumamos:** recordatorios con la campanita del celular y la lista "Qué llevar al apiario" (AF-203).
+- **A revisar:** probar su versión gratis.
+
 ### 25.66. Sala de extracción de miel y residuos para el ganado (nota de El Monterizo, San Rafael, 18/12/2026)
 
 **Fuente:** nota de El Monterizo que pasó el usuario el 18/12/2026 sobre la Sala Municipal de Extracción de Miel de San Rafael (Mendoza). Según la nota: en los primeros dos días de la temporada 2026-2027 procesó cerca de 3 toneladas (dato del municipio); el apicultor pide turno, lleva las alzas a la sala y se va con la miel, la cera y los materiales; desde la temporada pasada los productores grandes pagan una tarifa reducida y los chicos extraen gratis; horario habitual de 7 a 13, más largo en cosecha; hay un proyecto con la UTN para que los residuos de la extracción sirvan de suplemento proteico para el ganado. La nota no habla de habilitación, trazabilidad ni venta. **Estado:** aprobado por el usuario el 18/12/2026 ("dale"); no es especificación técnica ni acuerdo con el municipio.
@@ -2300,3 +2347,83 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Publicidad en San Rafael | Caso granizo (25.48), página web | "Del apiario a la sala, todo anotado" para los apicultores de la zona | Publicidad |
 
 **Criterio:** Agro Fields no administra salas ni da turnos por su cuenta; muestra lo que la sala informa, con fuente y fecha. El uso del residuo como suplemento es un proyecto: la app no dice que sirva ni cómo darlo (eso es del veterinario o el nutricionista).
+
+### 25.67. Comparación con otras apps apícolas (18/12/2026)
+
+**Fuente:** texto comparativo que pasó el usuario el 18/12/2026, corregido con las páginas de cada app (revisadas ese día; solo se leyó lo público, no se probaron las apps). **Estado:** aprobado por el usuario el 18/12/2026; no es especificación técnica. Es un documento interno: en la web no se nombra a la competencia.
+
+| App | Lo confirmado en su página | Corrección al texto original |
+|---|---|---|
+| HiveTracks | App móvil gratuita; para apicultores y para empresas que miden biodiversidad | La página no dice para cuántas colmenas es |
+| ColmenaPro | iPhone, iPad y Android; costos guardados en el teléfono; calcula el costo por kilo de miel; español y portugués | Tiene el costo por kilo, que a nosotros nos falta |
+| Apiary Book | Identifica colmenas con QR y NFC; exporta a PDF y CSV | También está en iPhone, no solo en Android |
+| Pasika | Dictado por voz con IA; funciona sin conexión; gratis hasta 10 colmenas, US$ 1,99 por mes hasta 50 y US$ 4,99 por mes sin límite; web en prueba | Trabajar sin señal no es exclusivo de Agro Fields |
+| BeeGuard | 36 € por año sin IVA; visitas, trashumancia y cosechas | Se puede usar sin sensores |
+
+**Síntesis:** en las páginas revisadas, estas apps hablan solo de abejas. Lo que distingue a Agro Fields es tener el campo completo: colmenas, animales y cultivos juntos. En funciones solo apícolas, varias nos llevan ventaja.
+
+| Aprendizaje del caso | Ya existe en Agro Fields | Falta | Etapa |
+|---|---|---|---|
+| Gastos de las colmenas | Economía (GAP-ECO-01); Apicultura agregada a los gastos el 18/12/2026 | Probar y subir las reglas de Firestore | 🟡 enero |
+| Cuánto cuesta el kilo de miel | Gastos por actividad y cosecha de miel (AF-199) | Dividir los gastos de Apicultura por los kilos cosechados en el mismo período | 🟡 (AF-200) |
+| Campo mixto sin confusión | Producción pregunta con qué vas a trabajar; cada actividad ve lo suyo (código del 18/12/2026, falta probar) | Prueba con alguien que no conozca la app | 🟡 enero |
+| Anotar hablando | — | Sobre AF-198 | 🟢 después de marzo |
+| App de iPhone | Se entra por el navegador | App en la tienda de Apple | Después de publicar en Google Play (AF-058) |
+| Precio | Pro Apícola US$ 4,99 por mes o US$ 49 por año, gratis hasta 30 colmenas (25.64) | Igualado al de Pasika (US$ 4,99 sin límite). Ver si sube para los clientes nuevos cuando esté el costo del kilo de miel (AF-200) | Decidido 18/12/2026 |
+
+**Criterio:** no prometer lo que no está: hoy no hay app de iPhone, ni márgenes, ni apicultores grandes probándola. Frase para la web: "Tus colmenas, tus animales y tus cultivos en una sola app. Anotás sin señal y no necesitás comprar sensores."
+
+### 25.68. Orden de apicultura, monitoreo de varroa y página para apicultores (18/12/2026)
+
+**Fuente:** texto sobre apps apícolas que pasó el usuario el 18/12/2026 y recomendaciones del SENASA para la varroosis (folletos de 2010 y 2022 en argentina.gob.ar). Lo que el texto dice de APiLOG, Combwell y ApiaryHub no se comprobó. **Estado:** aprobado por el usuario el 18/12/2026 ("si los 4 puntos, iPhone para cuando sale"); no es especificación técnica.
+
+**Síntesis:** hoy se anota lo que se ve en la colmena y el tratamiento, pero no se mide si el tratamiento funcionó. La prueba del frasco lo resuelve con una cuenta simple: varroas contadas ÷ abejas de la muestra × 100.
+
+| Orden | Qué | Ya existe en Agro Fields | Falta | Matriz |
+|---|---|---|---|---|
+| 1 | Probar lo hecho | Campo mixto con apicultura, colmenas, notas, cosecha y gastos (código del 18/12/2026) | Prueba del usuario y de un apicultor | AF-190 |
+| 2 | Prueba del frasco | Ficha de cada colmena con QR; tratamiento | Varroas contadas, abejas de la muestra (300 ya puestas), porcentaje, antes y después del tratamiento | AF-201 |
+| 3 | Página para apicultores | Sección de apicultura en la web | Página propia (agrofields.com.ar/apicultura) para los grupos de Facebook, cuando el dominio esté conectado | AF-202 |
+| 4 | Costo del kilo de miel | Gastos de Apicultura y cosecha | Cruzar los dos datos | AF-200 |
+
+**Referencias del SENASA:** muestra de unas 300 abejas por colmena; en apiarios de más de 60 colmenas, revisar el 10%, y en los de menos, 6 colmenas; después del tratamiento, menos de 1% se considera bajo control, y con más de 1% hay que evaluar si corresponde otro tratamiento.
+
+**Para después:** anotar hablando (AF-198), sensores e iPhone.
+
+**Criterio:** la app muestra el porcentaje con la fuente y la fecha de la referencia; no diagnostica, no receta ni nombra productos. En la web no se promete iPhone hasta tenerlo.
+
+### 25.69. Revisión de la colmena con el QR y qué llevar al apiario (21/12/2026)
+
+**Fuente:** charlas del usuario con Claude del 20/12/2026, a partir de Virgilio (25.27) y del aviso de ApiDatos (25.65). **Estado:** aprobado por el usuario; no es especificación técnica.
+
+**Síntesis:** el apicultor abre la colmena y la ve floja; escanea el QR y toca "Débil"; la app le ofrece un recordatorio para volver y una lista de qué llevar. Los días los elige él.
+
+| Paso | Ya existe en Agro Fields (rama apicultura, 18/12/2026) | Falta | Matriz |
+|---|---|---|---|
+| Observar | Ficha de cada colmena, que se abre con el QR | Probarla en el teléfono | AF-190 |
+| Anotar | Botones: reina vista / sin reina, fuerte / débil, buena / poca reserva, le di alimento; un renglón libre e historia | Primera pregunta de un toque: "Bien", "Floja" o "La veo enferma", sin repetir lo que ya está en "Fuerte" y "Débil" | AF-190 |
+| Decidir a tiempo | — | Si marcó "Floja" o "La veo enferma", ofrecer un recordatorio para volver | AF-203 |
+| Salir preparado | — | Lista "Qué llevar al apiario" para tildar: ahumador, alzas, cera, alimento | AF-203 |
+
+**Criterio:** "La veo enferma" es lo que vio el apicultor, no un diagnóstico; la app no dice qué enfermedad es ni qué tratamiento usar. El recordatorio se ofrece, no se impone.
+
+### 25.70. Ficha de la reina (21/12/2026)
+
+**Fuente:** publicación del programa de pasantías de la cabaña Reinas Malka y publicación de CAMPOBELO sobre reinas Buckfast, que pasó el usuario el 20 y 21/12/2026. **Estado:** aprobado por el usuario; no es especificación técnica.
+
+**Síntesis:** las reinas se compran en una cabaña o las cría el propio apicultor. El DT-e muestra el origen y el destino del traslado (25.64); no se encontró una norma que obligue a seguir a cada reina una vez que está en la colmena. Ahí ayuda Agro Fields: qué reina tiene cada colmena, de dónde vino y cómo rinde. La ficha se abre con el QR de la colmena. La genética no se demuestra con la etiqueta, sino con resultados medidos en el propio apiario.
+
+| Dato | Detalle | Etapa |
+|---|---|---|
+| Origen (obligatorio) | Comprada, criada por el apicultor o nacida sola en la colmena | 🟡 enero si llega |
+| Fecha en que se puso (obligatorio) | Día, o mes y año si no se acuerda | 🟡 enero si llega |
+| Datos opcionales | Cabaña, número de DT-e, línea (por ejemplo, Buckfast), nacimiento, reina madre y color de la marca | 🟡 enero si llega |
+| Cómo se fecundó (opcional) | A campo abierto, en zona controlada, por inseminación o "no sé" | 🟡 enero si llega |
+| Puntaje en cada revisión | Un toque para mansedumbre, ganas de enjambrar y postura | 🟡 enero si llega |
+| Cambio de reina | Empieza una ficha nueva; la anterior queda en la historia de la colmena | 🟡 enero si llega |
+| Prueba de higiene | Qué porcentaje de la cría muerta limpian las abejas | 🟢 marzo, Pro Apícola |
+| Comparar reinas | Miel, mansedumbre y varroa, entre colmenas del mismo apiario; sirve con una temporada de datos | 🟢 marzo, Pro Apícola |
+
+**Criterio:** la línea figura como "declarada por el productor", salvo que haya un papel de la cabaña. La publicación de CAMPOBELO es también publicidad y atribuye al INTA un porcentaje que no se verificó: no se usa sin la fuente. Los resultados de las reinas son del apicultor y solo se comparten con una cabaña si él lo autoriza.
+
+**Para validar:** visita tentativa a Reinas Malka el 22/01/2027, cuando el número de colmena y el QR anden en el teléfono. Preguntas: qué datos anotan de cada reina, qué les preguntan los clientes después de comprar y si les serviría que cada reina vendida salga con su QR.
