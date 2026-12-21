@@ -1153,6 +1153,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Larvas en la entrada, "¿es normal?" (sección 25.77). Sin AF nuevo: amplía AF-190 y AF-208.
 - Papeles del apicultor (sección 25.78). Matriz AF-209: 🟢 después de la prueba con los testers, sin fecha.
 - "Encontré un enjambre" (sección 25.79). Matriz AF-210: 🟢 después de la prueba con los testers, sin fecha.
+- Ficha de la reina: virgen o fecundada y tipo de abeja (sección 25.70). Sin AF nuevo: amplía AF-204.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
 
 ---
@@ -2429,12 +2430,16 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Fecha en que se puso (obligatorio) | Día, o mes y año si no se acuerda | 🟡 enero si llega |
 | Datos opcionales | Cabaña, número de DT-e, línea (por ejemplo, Buckfast), nacimiento, reina madre y color de la marca | 🟡 enero si llega |
 | Cómo se fecundó (opcional) | A campo abierto, en zona controlada, por inseminación o "no sé" | 🟡 enero si llega |
+| ¿Vino virgen o fecundada? (opcional, solo si se compró) | Virgen, Fecundada o "No sé". Si es virgen, la app ofrece un recordatorio: "¿Ya viste huevos?". A los cuántos días lo define un apicultor antes de programarlo | 🟡 enero si llega |
+| Tipo de abeja (opcional) | Botones: Italiana, Carniola, Buckfast, Híbrida y "No sé". Es lo mismo que la línea: se pregunta una sola vez | 🟡 enero si llega |
 | Puntaje en cada revisión | Un toque para mansedumbre, ganas de enjambrar y postura | 🟡 enero si llega |
 | Cambio de reina | Empieza una ficha nueva; la anterior queda en la historia de la colmena | 🟡 enero si llega |
 | Prueba de higiene | Qué porcentaje de la cría muerta limpian las abejas | 🟢 marzo, Pro Apícola |
 | Comparar reinas | Miel, mansedumbre y varroa, entre colmenas del mismo apiario; sirve con una temporada de datos | 🟢 marzo, Pro Apícola |
 
 **Criterio:** la línea figura como "declarada por el productor", salvo que haya un papel de la cabaña. La publicación de CAMPOBELO es también publicidad y atribuye al INTA un porcentaje que no se verificó: no se usa sin la fuente. Los resultados de las reinas son del apicultor y solo se comparten con una cabaña si él lo autoriza.
+
+**Actualización (21/12/2026):** "virgen o fecundada" y "tipo de abeja" se sumaron a partir de un aviso de venta de reinas vírgenes de Córdoba que pasó el usuario; aprobado por él ("si si"). Los tipos de la lista se revisan con un criador antes de programar.
 
 **Para validar:** visita tentativa a Reinas Malka el 22/01/2027, cuando el número de colmena y el QR anden en el teléfono. Preguntas: qué datos anotan de cada reina, qué les preguntan los clientes después de comprar y si les serviría que cada reina vendida salga con su QR.
 
