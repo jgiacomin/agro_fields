@@ -252,7 +252,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
       <a href="#para-quien">Para quién</a>
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#mercado">Mercado</a>
-      <a href="#campos">Campos</a>
+      <a class="ver-campos" href="#campos" hidden>Campos</a>
       <a href="#planes">Planes</a>
       <a class="manual" href="#" hidden>Manual</a>
       <a href="#contacto">Contacto</a>
@@ -440,7 +440,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
         <h2>Un Mercado de campos que conecta con confianza</h2>
         <p>Cada campo es un solo aviso, con su precio, sus fotos, las mejoras y la situación del título. Quien busca ve la zona en el mapa y pide los papeles que necesita; quien publica decide qué compartir y con quién.</p>
         <p>Agro Fields no fija precios ni cobra comisiones: conecta a las partes. La decisión y el acuerdo son de ellas.</p>
-        <div class="acciones"><a class="btn btn-main" href="#campos">Ver campos publicados</a></div>
+        <div class="acciones ver-campos" hidden><a class="btn btn-main" href="#campos">Ver campos publicados</a></div>
       </div>
       <svg class="surcos" viewBox="0 0 480 320" role="img" aria-label="Dibujo de surcos que llevan a un sol en el horizonte">
         <defs>
@@ -461,7 +461,7 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
   </section>
 
   <!-- AF-172 (02/12/2026): avisos publicados (se ven sin entrar). 03/12: filtros y ficha estilo portal. -->
-  <section class="band" id="campos">
+  <section class="band ver-campos" id="campos" hidden>
     <div class="wrap">
       <h2>Campos en el Mercado</h2>
       <form class="filtros" id="filtros" hidden onsubmit="return false" aria-label="Filtrar campos">
@@ -597,6 +597,11 @@ footer.pie{background:var(--night);color:#c2ccd3;padding:40px max(5vw,16px)}
 // Link público del manual de uso. Vacío = el botón del menú no se muestra.
 const MANUAL_URL = 'manual.html';
 
+// 23/12/2026: durante la prueba cerrada los avisos son de prueba, así que la
+// lista de campos y las fichas no se muestran. Para volver a mostrarlos: true.
+const MOSTRAR_CAMPOS = false;
+if (MOSTRAR_CAMPOS) for (const e of document.querySelectorAll('.ver-campos')) e.hidden = false;
+
 // Mismas claves y textos que la app (AvisoExtras, MERC-3D, AF-169 y MERC-3C).
 const CONDICIONES = { negociable: 'Se escucha oferta', financiacion: 'Acepta financiación', tranqueraCerrada: 'Venta a tranquera cerrada' };
 const MEJORAS = { casco: 'Casco', galpones: 'Galpones', agua: 'Perforaciones / agua', maquinaria: 'Maquinaria', luz: 'Luz', pista: 'Pista', alambrados: 'Alambrados', corrales: 'Corrales', silos: 'Silos' };
@@ -715,7 +720,7 @@ function pintar() {
     : `${filtrados.length} campos publicados${filtrados.length > MOSTRAR ? ` (se muestran ${MOSTRAR})` : ''}.`;
 }
 
-try {
+if (MOSTRAR_CAMPOS) try {
   campos = (await cargarCampos()).sort((a, b) => fecha(b.ultimaActualizacion) - fecha(a.ultimaActualizacion));
   if (!campos.length) {
     estado.textContent = 'Todavía no hay campos publicados. ¡Pronto vas a verlos acá!';
@@ -879,6 +884,7 @@ dlg.addEventListener('click', (ev) => { if (ev.target === dlg) cerrarFicha(); })
 
 // Link compartido: agrofields.web.app/#campo-ID abre la ficha de ese campo.
 async function abrirDesdeLink() {
+  if (!MOSTRAR_CAMPOS) return;
   const id = decodeURIComponent(location.hash.slice('#campo-'.length));
   if (!location.hash.startsWith('#campo-') || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return;
   let c = campos.find((x) => x.id === id);
