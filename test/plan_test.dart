@@ -24,6 +24,25 @@ void main() {
     expect(textoPrecioUsd(15), '15');
   });
 
+  test('PLAN-T2b. Pago anual y precio de los primeros 100', () {
+    expect(PlanUsuario.precioAnualUsd[TipoPlan.proProductor], 150);
+    expect(PlanUsuario.precioAnualUsd[TipoPlan.proBroker], 290);
+    expect(PlanUsuario.precioAnualUsd[TipoPlan.business], 590);
+    expect(PlanUsuario.precioAnualUsd[TipoPlan.businessInmobiliaria], 790);
+
+    num anual(TipoPlan p) => PlanUsuario.precioLanzamientoUsd(p, anual: true);
+    expect(anual(TipoPlan.proProductor), 105);
+    expect(anual(TipoPlan.proBroker), 203);
+    expect(anual(TipoPlan.business), 413);
+    expect(anual(TipoPlan.businessInmobiliaria), 553);
+    expect(textoPrecioUsd(anual(TipoPlan.proApicola)), '34,30');
+
+    expect(PlanUsuario.precioLanzamientoUsd(TipoPlan.proProductor), 11);
+    expect(PlanUsuario.precioLanzamientoUsd(TipoPlan.proApicola), 3.49);
+    expect(PlanUsuario.ahorroAnualUsd(TipoPlan.proProductor), 30);
+    expect(PlanUsuario.ahorroAnualUsd(TipoPlan.proApicola), 10);
+  });
+
   test('PLAN-T3. Fundador: 5 años gratis y después 30% de descuento', () {
     final inicio = DateTime(2027, 1, 15);
     final p = PlanUsuario(

@@ -46,11 +46,33 @@ class PlanUsuario {
     TipoPlan.proApicola: 4.99,
   };
 
-  /// Precio por año en dólares, cuando hay pago anual propio
-  /// (Pro Apícola: el apicultor cobra cuando vende la miel).
+  /// Precio por año en dólares: se pagan 10 meses y se usan 12 (decidido
+  /// 22/12/2026). Pro Apícola tiene el suyo, porque el apicultor cobra
+  /// cuando vende la miel.
   static const Map<TipoPlan, int> precioAnualUsd = {
+    TipoPlan.proProductor: 150,
+    TipoPlan.proBroker: 290,
+    TipoPlan.business: 590,
+    TipoPlan.businessInmobiliaria: 790,
     TipoPlan.proApicola: 49,
   };
+
+  /// Lo que pagan los primeros 100, por mes o por año (23/12/2026: el 30%
+  /// menos vale también en el pago anual). Se redondea a dólares enteros,
+  /// salvo en el plan que tiene centavos (Pro Apícola).
+  static num precioLanzamientoUsd(TipoPlan plan, {bool anual = false}) {
+    final mensual = precioUsd[plan] ?? 0;
+    final base = anual ? (precioAnualUsd[plan] ?? 0) : mensual;
+    final conDescuento = base * (1 - descuentoFundador);
+    return mensual is int
+        ? conDescuento.round()
+        : (conDescuento * 100).round() / 100;
+  }
+
+  /// Cuánto se ahorra pagando el año junto, en dólares enteros (para abajo,
+  /// así nunca se promete de más).
+  static int ahorroAnualUsd(TipoPlan plan) =>
+      ((precioUsd[plan] ?? 0) * 12 - (precioAnualUsd[plan] ?? 0)).floor();
 
   /// Colmenas que entran gratis en Esencial (18/12/2026). Durante la
   /// prueba solo se informa.
@@ -113,16 +135,9 @@ class PlanUsuario {
       vigente(hoy) ? plan : TipoPlan.esencial;
 
   /// Lo que pagaría por mes (en dólares) el Fundador al terminar el
-  /// período gratis, con su descuento para siempre (redondeado; si el
-  /// precio tiene centavos, se redondea a centavos).
-  num? precioFundadorUsd() {
-    if (!esFundador) return null;
-    final base = precioUsd[plan] ?? 0;
-    final conDescuento = base * (1 - descuentoFundador);
-    return base is int
-        ? conDescuento.round()
-        : (conDescuento * 100).round() / 100;
-  }
+  /// período gratis, con su descuento para siempre.
+  num? precioFundadorUsd() =>
+      esFundador ? precioLanzamientoUsd(plan) : null;
 
   /// Fin del período Fundador a partir del alta (5 años).
   static DateTime finFundador(DateTime inicio) =>

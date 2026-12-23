@@ -84,7 +84,9 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  nombrePlan(efectivo),
+                  efectivo == TipoPlan.esencial
+                      ? 'Hoy tenés Esencial'
+                      : nombrePlan(efectivo),
                   style: const TextStyle(
                       fontSize: 22, fontWeight: FontWeight.w700),
                 ),
@@ -142,20 +144,178 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
           ),
         ],
         if (!p.esFundador && efectivo == TipoPlan.esencial) ...[
-          const SizedBox(height: 16),
-          const EstadoVacio(
-            icono: Icons.workspace_premium,
-            texto: 'Esencial es gratis para siempre. Si querés más, podés '
-                'probar Pro gratis durante 1 mes. Los primeros 100 que se '
-                'pasen a Pro pagan 30% menos mientras sigan suscriptos. '
-                'Si sos apicultor, hasta 30 colmenas son gratis; con más, '
-                'está Pro Apícola: US\$ 4,99 por mes o US\$ 49 por año.',
-          ),
+          const SizedBox(height: 8),
+          const _ElegirPlan(),
         ],
         const SizedBox(height: 16),
         const Text(
           'Durante la prueba no se cobra nada. Antes de cobrar, te avisamos.',
           style: TextStyle(fontSize: 13, color: EstiloProduccion.textoSuave),
+        ),
+      ],
+    );
+  }
+}
+
+/// 23/12/2026: cada uno toca a qué se dedica y ve un solo precio, el suyo.
+/// Solo informa: todavía no se cobra, por eso no hay botón de pagar.
+class _ElegirPlan extends StatefulWidget {
+  const _ElegirPlan();
+
+  @override
+  State<_ElegirPlan> createState() => _ElegirPlanState();
+}
+
+class _ElegirPlanState extends State<_ElegirPlan> {
+  TipoPlan _plan = TipoPlan.proProductor;
+  bool _anual = false;
+
+  static const _planes = [
+    TipoPlan.proProductor,
+    TipoPlan.proApicola,
+    TipoPlan.proBroker,
+    TipoPlan.businessInmobiliaria,
+    TipoPlan.business,
+  ];
+
+  static String _dedicacion(TipoPlan p) => switch (p) {
+        TipoPlan.proApicola => 'Apicultor',
+        TipoPlan.proBroker => 'Broker',
+        TipoPlan.businessInmobiliaria => 'Inmobiliaria',
+        TipoPlan.business => 'Empresa',
+        _ => 'Productor',
+      };
+
+  /// Los números salen de los límites del plan, para que no se contradigan.
+  static List<String> _incluye(TipoPlan p) {
+    final personas = PlanUsuario.personasInvitadas[p];
+    final campos = PlanUsuario.camposPublicados[p];
+    return [
+      if (p == TipoPlan.proApicola) ...[
+        'Hasta ${PlanUsuario.colmenasEsencial} colmenas es gratis, sin '
+            'pagar nada',
+        'Con este plan, colmenas sin límite',
+      ],
+      if (p != TipoPlan.proBroker)
+        personas == null
+            ? 'Personas invitadas sin límite'
+            : 'Hasta $personas personas invitadas',
+      if (p != TipoPlan.proApicola)
+        campos == null
+            ? 'Campos publicados sin límite'
+            : 'Hasta $campos campos publicados',
+      '${PlanUsuario.espacioArchivos[p]} para fotos y papeles',
+      if (p == TipoPlan.proProductor) 'También incluye apicultura',
+      if (p == TipoPlan.proBroker || p == TipoPlan.businessInmobiliaria)
+        'Sin comisión por venta ni alquiler',
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cada = _anual ? 'por año' : 'por mes';
+    final precio = textoPrecioUsd((_anual
+            ? PlanUsuario.precioAnualUsd[_plan]
+            : PlanUsuario.precioUsd[_plan]) ??
+        0);
+    final lanzamiento = textoPrecioUsd(
+        PlanUsuario.precioLanzamientoUsd(_plan, anual: _anual));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const EtiquetaCampo('Si necesitás más, ¿a qué te dedicás?'),
+        OpcionesTocar<TipoPlan>(
+          opciones: _planes,
+          elegida: _plan,
+          etiqueta: _dedicacion,
+          alElegir: (p) => setState(() => _plan = p),
+        ),
+        const EtiquetaCampo('¿Cómo te conviene pagar?'),
+        OpcionesTocar<bool>(
+          opciones: const [false, true],
+          elegida: _anual,
+          etiqueta: (a) => a ? 'Por año' : 'Por mes',
+          alElegir: (a) => setState(() => _anual = a),
+        ),
+        const SizedBox(height: 14),
+        TarjetaBlanca(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  nombrePlan(_plan),
+                  style: const TextStyle(
+                      fontSize: 19, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      'US\$ $precio',
+                      style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: EstiloProduccion.terracota),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        cada,
+                        style: const TextStyle(
+                            fontSize: 17, color: EstiloProduccion.textoSuave),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  _anual
+                      ? 'Ahorrás US\$ ${PlanUsuario.ahorroAnualUsd(_plan)} '
+                          'al año'
+                      : 'Primer mes gratis para probar',
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: EstiloProduccion.verde),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: EstiloProduccion.terracotaClaro,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Los primeros 100 pagan US\$ $lanzamiento $cada, '
+                    'mientras sigan suscriptos.',
+                    style: const TextStyle(fontSize: 16, height: 1.4),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                for (final texto in _incluye(_plan))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.check,
+                            size: 22, color: EstiloProduccion.verde),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(texto,
+                              style:
+                                  const TextStyle(fontSize: 16, height: 1.4)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
     );
