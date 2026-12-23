@@ -60,9 +60,12 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
         children: [
           Expanded(
             child: Text(etiqueta,
-                style: const TextStyle(color: EstiloProduccion.textoSuave)),
+                style: const TextStyle(fontSize: 16, height: 1.4)),
           ),
-          Text(valor, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 12),
+          Text(valor,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -102,7 +105,8 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
                   )
                 else if (efectivo == TipoPlan.esencial)
                   const Text('Gratis para siempre.',
-                      style: TextStyle(color: EstiloProduccion.verde))
+                      style: TextStyle(
+                          fontSize: 16, color: EstiloProduccion.verde))
                 else
                   Text(PlanUsuario.precioAnualUsd[efectivo] == null
                       ? 'US\$ $precio por mes (referencia).'
@@ -120,12 +124,12 @@ class _MiPlanScreenState extends State<MiPlanScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             child: Column(
               children: [
-                _fila('Campos, expediente, producción, sin señal', 'Sí'),
+                _fila('Campos, producción y cargar sin señal', 'Sí'),
                 _fila('Personas invitadas',
                     textoLimite(PlanUsuario.personasInvitadas[efectivo])),
-                _fila('Campos publicados en el mercado',
+                _fila('Campos publicados en el Mercado',
                     textoLimite(PlanUsuario.camposPublicados[efectivo])),
-                _fila('Espacio para archivos',
+                _fila('Espacio para fotos y papeles',
                     PlanUsuario.espacioArchivos[efectivo] ?? '-'),
               ],
             ),
