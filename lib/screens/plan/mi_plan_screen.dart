@@ -186,7 +186,7 @@ class _ElegirPlanState extends State<_ElegirPlan> {
         TipoPlan.proApicola => 'Apicultor',
         TipoPlan.proBroker => 'Broker',
         TipoPlan.businessInmobiliaria => 'Inmobiliaria',
-        TipoPlan.business => 'Empresa',
+        TipoPlan.business => 'Empresa o cooperativa',
         _ => 'Productor',
       };
 
