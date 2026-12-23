@@ -42,11 +42,31 @@ class NuevoRodeoScreen extends StatefulWidget {
   State<NuevoRodeoScreen> createState() => _NuevoRodeoScreenState();
 }
 
+/// 23/12/2026: una clase de animales de la carga (por ejemplo, 50 vacas
+/// compradas). Se pueden cargar varias juntas: vacas y terneros, o vacas
+/// compradas y vacas nacidas en el campo. Cada una es una Entrada.
+class _Clase {
+  /// GAP-OFF-02: un solo ID por clase, así reintentar no duplica.
+  final String eventoId;
+  final TextEditingController cantidad = TextEditingController();
+  String? categoria;
+  OrigenAlta? origen;
+  bool guardada = false;
+
+  _Clase(this.eventoId);
+
+  bool get hayCantidad => cantidad.text.trim().isNotEmpty;
+}
+
 class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   final ProduccionService _servicio = ProduccionService();
   final TextEditingController _nombre = TextEditingController();
-  // 14/12/2026: animales que ya tiene el rodeo (opcional).
-  final TextEditingController _cantidad = TextEditingController();
+
+  /// Lo que se carga, de a una clase. Siempre hay por lo menos una.
+  late final List<_Clase> _clases = [_Clase(_servicio.nuevoIdEvento())];
+
+  /// Las que se sacaron con "Sacar": se liberan al cerrar la pantalla.
+  final List<_Clase> _sacadas = [];
 
   static const etapas = [
     EtapaGanadera.cria,
@@ -70,9 +90,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   String? unidadInicialId;
   // GAP-OFF-02: un solo ID por pantalla, así reintentar no duplica.
   late final String grupoId = _servicio.nuevoIdGrupo();
-  late final String eventoId = _servicio.nuevoIdEvento();
-  String? categoria;
-  OrigenAlta? origen;
+  bool _grupoGuardado = false;
   bool guardando = false;
 
   @override
@@ -95,7 +113,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         .map((u) => u.nombre)
         .firstOrNull;
     final partes = [
-      if (categoria != null) nombreCategoria(categoria!),
+      if (_nombresClases.isNotEmpty) _nombresClases,
       if (lugar != null) lugar,
     ];
     if (partes.isEmpty) {
@@ -105,12 +123,90 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
     return partes.join(' · ');
   }
 
-  /// Carga fácil (16/12/2026): botones − y + para la cantidad.
-  void _sumar(int cuanto) {
-    final actual = leerEnteroCampo(_cantidad.text) ?? 0;
-    final nuevo = actual + cuanto;
-    setState(() => _cantidad.text = nuevo <= 0 ? '' : '$nuevo');
+  /// "Vacas", "Vacas y terneros" o "Vacas, terneros y novillos".
+  String get _nombresClases {
+    final nombres = {
+      for (final c in _clases)
+        if (c.categoria != null) nombreCategoria(c.categoria!),
+    }.toList();
+    for (var i = 1; i < nombres.length; i++) {
+      nombres[i] = nombres[i].toLowerCase();
+    }
+    if (nombres.length < 2) return nombres.join();
+    return '${nombres.sublist(0, nombres.length - 1).join(', ')}'
+        ' y ${nombres.last}';
   }
+
+  /// Carga fácil (16/12/2026): botones − y + para la cantidad.
+  void _sumar(_Clase c, int cuanto) {
+    final actual = leerEnteroCampo(c.cantidad.text) ?? 0;
+    final nuevo = actual + cuanto;
+    setState(() => c.cantidad.text = nuevo <= 0 ? '' : '$nuevo');
+  }
+
+  /// Qué le falta a una clase para poder guardarla. null = está completa.
+  String? _faltaEn(_Clase c) {
+    if (c.categoria == null) {
+      return _esApicultura
+          ? 'Elegí si son colmenas o núcleos.'
+          : 'Elegí qué animales son (por ejemplo, '
+              '${nombreCategoria(categoriasBasePara(actividad).first)}).';
+    }
+    final cual = nombreCategoria(c.categoria!);
+    if (!c.hayCantidad) return '$cual: poné cuántos hay.';
+    final cantidad = leerEnteroCampo(c.cantidad.text);
+    if (cantidad == null || cantidad <= 0) {
+      return '$cual: la cantidad tiene que ser un número entero, '
+          'por ejemplo 60.';
+    }
+    if (c.origen == null) {
+      return '$cual: elegí de dónde vienen (por ejemplo, '
+          '${_nombreOrigen(_origenes.first)}).';
+    }
+    return null;
+  }
+
+  /// "+ Agregar otros animales": primero se completa lo que ya está.
+  void _agregarClase() {
+    for (final c in _clases) {
+      final falta = _faltaEn(c);
+      if (falta != null) {
+        _avisar(falta);
+        return;
+      }
+    }
+    setState(() => _clases.add(_Clase(_servicio.nuevoIdEvento())));
+  }
+
+  void _sacarClase(_Clase c) => setState(() {
+        _clases.remove(c);
+        _sacadas.add(c);
+        _tenenciaSegunOrigen();
+      });
+
+  static TenenciaAnimales? _tenenciaDe(OrigenAlta? o) => switch (o) {
+        OrigenAlta.capitalizacion => TenenciaAnimales.capitalizacion,
+        OrigenAlta.hoteleria => TenenciaAnimales.hoteleria,
+        OrigenAlta.compra ||
+        OrigenAlta.nacimiento =>
+          TenenciaAnimales.propios,
+        OrigenAlta.otro || null => null,
+      };
+
+  Set<TenenciaAnimales> get _tenenciasDeOrigen =>
+      _clases.map((c) => _tenenciaDe(c.origen)).nonNulls.toSet();
+
+  /// 16/12/2026: "de dónde vienen" ya dice de quién son, así no hay que
+  /// elegirlo dos veces (se puede cambiar en Más datos). 23/12/2026: si se
+  /// mezclan animales propios y de otro, no se adivina.
+  void _tenenciaSegunOrigen() {
+    final t = _tenenciasDeOrigen;
+    if (t.length == 1) tenencia = t.first;
+    if (t.length > 1) tenencia = TenenciaAnimales.desconocida;
+  }
+
+  int get _total => _clases.fold(
+      0, (s, c) => s + (leerEnteroCampo(c.cantidad.text) ?? 0));
 
   /// 15/12/2026: solo los lugares que sirven para el animal elegido.
   /// Ganadería: potreros, corrales, lotes y tambo. Aves: galpones.
@@ -169,7 +265,9 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
   @override
   void dispose() {
     _nombre.dispose();
-    _cantidad.dispose();
+    for (final c in [..._clases, ..._sacadas]) {
+      c.cantidad.dispose();
+    }
     super.dispose();
   }
 
@@ -186,14 +284,14 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
     // 14/12/2026: si puso cuántos animales hay, se arma la Entrada y se
     // revisa ANTES de guardar nada, así no queda un rodeo a medias.
-    final textoCantidad = _cantidad.text.trim();
     // 16/12/2026: la cantidad y el lugar son obligatorios (sin lugar solo
     // si el campo todavía no tiene ninguno).
-    if (textoCantidad.isEmpty) {
-      _avisar(_esApicultura
-          ? 'Poné cuántas colmenas tenés.'
-          : 'Poné cuántos animales hay.');
-      return;
+    for (final c in _clases) {
+      final falta = _faltaEn(c);
+      if (falta != null) {
+        _avisar(falta);
+        return;
+      }
     }
     if (_lugaresDelAnimal.isNotEmpty && unidadInicialId == null) {
       _avisar(_esGanaderia
@@ -201,37 +299,27 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
           : 'Elegí en qué lugar están.');
       return;
     }
-    EventoProductivo? entrada;
-    if (textoCantidad.isNotEmpty) {
-      final cantidad = leerEnteroCampo(textoCantidad);
-      if (cantidad == null || cantidad <= 0) {
-        _avisar('La cantidad de animales tiene que ser un número entero, '
-            'por ejemplo 60.');
-        return;
-      }
-      if (categoria == null) {
-        _avisar('Elegí qué animales son (por ejemplo, Novillos).');
-        return;
-      }
-      if (origen == null) {
-        _avisar('Elegí de dónde vienen (por ejemplo, Compra).');
-        return;
-      }
-      final ahora = DateTime.now();
-      entrada = EventoProductivo(
-        eventoId: eventoId,
-        activoAgroId: widget.activoAgroId,
-        grupoId: grupoId,
-        tipo: TipoEventoProductivo.alta,
-        fechaHecho: ahora,
-        fechaCarga: ahora,
-        cargadoPor: uid,
-        unidadId: unidadInicialId,
-        cantidad: cantidad,
-        categoria: categoria,
-        origen: origen,
-      );
-      final errores = entrada.validar();
+    // Una Entrada por clase, todas con la misma fecha.
+    final ahora = DateTime.now();
+    final entradas = <_Clase, EventoProductivo>{
+      for (final c in _clases)
+        if (!c.guardada)
+          c: EventoProductivo(
+            eventoId: c.eventoId,
+            activoAgroId: widget.activoAgroId,
+            grupoId: grupoId,
+            tipo: TipoEventoProductivo.alta,
+            fechaHecho: ahora,
+            fechaCarga: ahora,
+            cargadoPor: uid,
+            unidadId: unidadInicialId,
+            cantidad: leerEnteroCampo(c.cantidad.text),
+            categoria: c.categoria,
+            origen: c.origen,
+          ),
+    };
+    for (final e in entradas.values) {
+      final errores = e.validar();
       if (errores.isNotEmpty) {
         _avisar(errores.join(' '));
         return;
@@ -242,26 +330,35 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
     final mensajero = ScaffoldMessenger.of(context);
 
     try {
-      var resultado = await _servicio.crearGrupo(GrupoProductivo(
-        grupoId: grupoId,
-        activoAgroId: widget.activoAgroId,
-        actividad: actividad,
-        nombre: nombre,
-        etapa: _esGanaderia ? etapa : null,
-        tenencia: _esGanaderia ? tenencia : TenenciaAnimales.desconocida,
-        unidadInicialId: unidadInicialId,
-        creadoPor: uid,
-        fechaCreacion: DateTime.now(),
-      ));
+      var resultado = ResultadoGuardado.enviado;
+      // Si se cortó a mitad de camino y se toca Guardar otra vez, lo que
+      // ya se guardó no se manda de nuevo.
+      if (!_grupoGuardado) {
+        resultado = await _servicio.crearGrupo(GrupoProductivo(
+          grupoId: grupoId,
+          activoAgroId: widget.activoAgroId,
+          actividad: actividad,
+          nombre: nombre,
+          etapa: _esGanaderia ? etapa : null,
+          tenencia: _esGanaderia ? tenencia : TenenciaAnimales.desconocida,
+          unidadInicialId: unidadInicialId,
+          creadoPor: uid,
+          fechaCreacion: ahora,
+        ));
+        _grupoGuardado = true;
+      }
 
-      // Primero el rodeo y después la Entrada: la regla de Firestore mira
-      // que el rodeo exista. Sin señal, las dos quedan en el teléfono y se
-      // mandan en el mismo orden.
-      if (entrada != null) {
-        final resultadoEntrada = await _servicio.registrarEvento(entrada);
-        if (resultadoEntrada == ResultadoGuardado.enTelefono) {
-          resultado = ResultadoGuardado.enTelefono;
-        }
+      // Primero el rodeo y después las Entradas: la regla de Firestore mira
+      // que el rodeo exista. Sin señal, todo queda en el teléfono y se
+      // manda en el mismo orden.
+      final resultados =
+          await Future.wait(entradas.entries.map((par) async {
+        final r = await _servicio.registrarEvento(par.value);
+        par.key.guardada = true;
+        return r;
+      }));
+      if (resultados.contains(ResultadoGuardado.enTelefono)) {
+        resultado = ResultadoGuardado.enTelefono;
       }
 
       if (!mounted) return;
@@ -319,7 +416,6 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hayCantidad = _cantidad.text.trim().isNotEmpty;
     return Scaffold(
       appBar: BarraCampo(confirmarAlSalir: true, 
         title: Text(_esGanaderia
@@ -344,67 +440,41 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
               etiqueta: _nombreActividad,
               alElegir: (a) => setState(() {
                 actividad = a;
-                categoria = null;
+                // Otra especie: se empieza de nuevo con una sola clase.
+                _sacadas.addAll(_clases.skip(1));
+                _clases.removeRange(1, _clases.length);
+                _clases.first.categoria = null;
+                _clases.first.origen = null;
                 _elegirPrimerLugar();
               }),
             ),
           ],
-          EtiquetaCampo(_esGanaderia
-              ? '¿Cuáles?'
-              : _esApicultura
-                  ? '¿Colmenas o núcleos?'
-                  : '¿Qué son?'),
-          OpcionesTocar<String>(
-            opciones: categoriasBasePara(actividad),
-            elegida: categoria,
-            etiqueta: nombreCategoria,
-            alElegir: (c) => setState(() => categoria = c),
+          for (var i = 0; i < _clases.length; i++) _camposClase(i),
+          // 23/12/2026: lo pidió un tester. Vacas, terneros y novillos
+          // juntos en un mismo potrero, en una sola carga.
+          const SizedBox(height: 18),
+          BotonGrande(
+            texto: _esApicultura
+                ? '+ Agregar más (colmenas o núcleos)'
+                : '+ Agregar otros animales',
+            contorno: true,
+            onPressed: guardando ? null : _agregarClase,
           ),
-          // 18/12/2026: se cuentan cajones, no abejas; se dice claro.
-          EtiquetaCampo(!_esApicultura
-              ? '¿Cuántos hay hoy?'
-              : categoria == 'núcleos'
-                  ? '¿Cuántos núcleos tenés hoy? (cajones)'
-                  : '¿Cuántas colmenas tenés hoy? (cajones)'),
-          Row(
-            children: [
-              _botonCantidad(Icons.remove, 'Uno menos', () => _sumar(-1)),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 120,
-                child: TextField(
-                  controller: _cantidad,
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.w700),
-                  decoration: decoracionCampo(ayuda: '0'),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 12),
-              _botonCantidad(Icons.add, 'Uno más', () => _sumar(1)),
-            ],
-          ),
-          if (hayCantidad) ...[
-            const EtiquetaCampo('¿De dónde vienen?'),
-            OpcionesTocar<OrigenAlta>(
-              opciones: _origenes,
-              elegida: origen,
-              etiqueta: _nombreOrigen,
-              // 16/12/2026: "de dónde vienen" ya dice de quién son, así
-              // no hay que elegirlo dos veces (se puede cambiar en Más datos).
-              alElegir: (o) => setState(() {
-                origen = o;
-                tenencia = switch (o) {
-                  OrigenAlta.capitalizacion => TenenciaAnimales.capitalizacion,
-                  OrigenAlta.hoteleria => TenenciaAnimales.hoteleria,
-                  OrigenAlta.compra ||
-                  OrigenAlta.nacimiento =>
-                    TenenciaAnimales.propios,
-                  OrigenAlta.otro => tenencia,
-                };
-              }),
+          if (_clases.length > 1 && _total > 0) ...[
+            const SizedBox(height: 12),
+            Text(
+              'En total: $_total ${palabraCantidad(actividad, _total)}.',
+              style: const TextStyle(
+                  fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ],
+          if (_esGanaderia && _tenenciasDeOrigen.length > 1) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Hay animales tuyos y de otra persona. Conviene cargarlos por '
+              'separado, para no mezclar las cuentas.',
+              style: TextStyle(
+                  fontSize: 16, height: 1.4, color: EstiloProduccion.rojo),
             ),
           ],
           EtiquetaCampo(_esGanaderia
@@ -475,19 +545,6 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            _esApicultura
-                ? 'Si tenés colmenas y núcleos, cargá unas acá y las otras '
-                    'después con "+ Anotar lo que hiciste" → Entraron.'
-                : 'Si tenés animales de varias clases (por ejemplo vacas y '
-                    'terneros), cargá una acá y las demás después con '
-                    '"+ Anotar lo que hiciste" → Entraron.',
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: EstiloProduccion.textoSuave,
-            ),
-          ),
           // 15/12/2026: espacio para que el botón de abajo no tape el texto.
           const SizedBox(height: 32),
         ],
@@ -505,6 +562,106 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
             onPressed: guardar,
           ),
         ),
+      ),
+    );
+  }
+
+  /// Qué son, cuántos hay y de dónde vienen: se repite por cada clase.
+  Widget _camposClase(int i) {
+    final c = _clases[i];
+    final campos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EtiquetaCampo(_esGanaderia
+            ? '¿Cuáles?'
+            : _esApicultura
+                ? '¿Colmenas o núcleos?'
+                : '¿Qué son?'),
+        OpcionesTocar<String>(
+          opciones: categoriasBasePara(actividad),
+          elegida: c.categoria,
+          etiqueta: nombreCategoria,
+          alElegir: (k) => setState(() => c.categoria = k),
+        ),
+        // 18/12/2026: se cuentan cajones, no abejas; se dice claro.
+        EtiquetaCampo(!_esApicultura
+            ? '¿Cuántos hay hoy?'
+            : c.categoria == 'núcleos'
+                ? '¿Cuántos núcleos tenés hoy? (cajones)'
+                : '¿Cuántas colmenas tenés hoy? (cajones)'),
+        Row(
+          children: [
+            _botonCantidad(Icons.remove, 'Uno menos', () => _sumar(c, -1)),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 120,
+              child: TextField(
+                controller: c.cantidad,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 24, fontWeight: FontWeight.w700),
+                decoration: decoracionCampo(ayuda: '0'),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            const SizedBox(width: 12),
+            _botonCantidad(Icons.add, 'Uno más', () => _sumar(c, 1)),
+          ],
+        ),
+        if (c.hayCantidad) ...[
+          const EtiquetaCampo('¿De dónde vienen?'),
+          OpcionesTocar<OrigenAlta>(
+            opciones: _origenes,
+            elegida: c.origen,
+            etiqueta: _nombreOrigen,
+            alElegir: (o) => setState(() {
+              c.origen = o;
+              _tenenciaSegunOrigen();
+            }),
+          ),
+        ],
+      ],
+    );
+    // Con una sola clase la pantalla queda como siempre.
+    if (_clases.length == 1) {
+      return KeyedSubtree(key: ValueKey(c.eventoId), child: campos);
+    }
+    return Container(
+      key: ValueKey(c.eventoId),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 16),
+      decoration: BoxDecoration(
+        border: Border.all(color: EstiloProduccion.borde),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  c.categoria == null
+                      ? 'Grupo ${i + 1}'
+                      : nombreCategoria(c.categoria!),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+              // Lo que ya se guardó no se puede sacar desde acá.
+              if (!c.guardada)
+                TextButton.icon(
+                  onPressed: guardando ? null : () => _sacarClase(c),
+                  icon: const Icon(Icons.close),
+                  label:
+                      const Text('Sacar', style: TextStyle(fontSize: 16)),
+                ),
+            ],
+          ),
+          campos,
+        ],
       ),
     );
   }

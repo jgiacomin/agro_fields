@@ -1435,8 +1435,25 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     );
   }
 
-  /// Ventanita para cargar hectáreas y receptividad (EV/ha) del potrero.
+  /// Ventanita para corregir un lugar: nombre, hectáreas, cuántas vacas por
+  /// hectárea da (EV/ha) y cuánto entra. 23/12/2026: sirve para todos los
+  /// lugares y cada uno pregunta solo lo suyo; lo que no se pregunta queda
+  /// como estaba.
   Future<void> _editarCarga(UnidadProductiva u) async {
+    final esApiario = u.tipo == TipoUnidadProductiva.apiario;
+    final pideHa = !esApiario;
+    final pideVacas = u.tipo == TipoUnidadProductiva.potrero ||
+        u.tipo == TipoUnidadProductiva.corral ||
+        u.tipo == TipoUnidadProductiva.lote;
+    // En potreros, lotes e invernaderos la capacidad no se pregunta, salvo que ya tengan
+    // una cargada (para poder corregirla).
+    final pideCapacidad = u.capacidad != null ||
+        (u.tipo != TipoUnidadProductiva.potrero &&
+            u.tipo != TipoUnidadProductiva.lote &&
+            u.tipo != TipoUnidadProductiva.invernadero);
+    final nombre = TextEditingController(text: u.nombre);
+    final cap = TextEditingController(
+        text: u.capacidad == null ? '' : '${u.capacidad}');
     final ha = TextEditingController(
         text: u.superficieHa == null ? '' : _dec(u.superficieHa!, decimales: 2));
     final rec = TextEditingController(
@@ -1448,12 +1465,21 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     final guardar = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(u.nombre),
+        title: Text(u.tipo == TipoUnidadProductiva.otro
+            ? 'Corregir lugar'
+            : 'Corregir ${nombreTipoUnidad(u.tipo).toLowerCase()}'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const EtiquetaCampo('Nombre'),
+              TextField(
+                controller: nombre,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: decoracionCampo(),
+              ),
+              if (pideHa) ...[
               const EtiquetaCampo('Hectáreas'),
               TextField(
                 controller: ha,
@@ -1461,6 +1487,19 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: decoracionCampo(ayuda: 'Ej.: 50'),
               ),
+              ],
+              if (pideCapacidad) ...[
+                EtiquetaCampo(esApiario
+                    ? '¿Cuántas colmenas entran?'
+                    : '¿Cuántos animales entran?'),
+                TextField(
+                  controller: cap,
+                  keyboardType: TextInputType.number,
+                  decoration: decoracionCampo(
+                      ayuda: esApiario ? 'Ej.: 40' : 'Ej.: 500'),
+                ),
+              ],
+              if (pideVacas) ...[
               const EtiquetaCampo('¿Cuántas vacas por hectárea da?'),
               TextField(
                 controller: rec,
@@ -1474,8 +1513,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                 'pasto, la zona y el año: lo ideal es que te lo diga tu '
                 'ingeniero.',
                 style: TextStyle(
-                    fontSize: 13, height: 1.4, color: EstiloProduccion.textoSuave),
+                    fontSize: 14, height: 1.4, color: EstiloProduccion.textoSuave),
               ),
+              ],
             ],
           ),
         ),
@@ -1493,12 +1533,28 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     final nuevaRec = leer(rec);
     final textoHa = ha.text.trim();
     final textoRec = rec.text.trim();
+    final nuevoNombre = nombre.text.trim();
+    final textoCap = cap.text.trim();
+    final nuevaCap = leerEnteroCampo(textoCap);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ha.dispose();
       rec.dispose();
+      nombre.dispose();
+      cap.dispose();
     });
     if (guardar != true || !mounted) return;
     final mensajero = ScaffoldMessenger.of(context);
+    if (nuevoNombre.isEmpty) {
+      mensajero.showSnackBar(
+          const SnackBar(content: Text('El nombre no puede quedar vacío.')));
+      return;
+    }
+    if (textoCap.isNotEmpty && (nuevaCap == null || nuevaCap <= 0)) {
+      mensajero.showSnackBar(SnackBar(
+          content: Text('${esApiario ? 'Las colmenas' : 'Los animales'} que '
+              'entran tienen que ser un número entero, más que 0.')));
+      return;
+    }
     if ((textoHa.isNotEmpty && (nuevaHa == null || nuevaHa <= 0)) ||
         (textoRec.isNotEmpty &&
             (nuevaRec == null || nuevaRec <= 0 || nuevaRec > 10))) {
@@ -1509,7 +1565,10 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     }
     try {
       final resultado = await _servicio.actualizarDatosUnidad(u.unidadId,
-          superficieHa: nuevaHa, receptividadEvHa: nuevaRec);
+          nombre: nuevoNombre,
+          superficieHa: pideHa ? nuevaHa : u.superficieHa,
+          capacidad: pideCapacidad ? nuevaCap : u.capacidad,
+          receptividadEvHa: pideVacas ? nuevaRec : u.receptividadEvHa);
       if (!mounted) return;
       avisarGuardado(mensajero, resultado);
       await cargar();
@@ -1541,16 +1600,13 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             ? 'Sin información'
             : nombreTipoUnidad(unidad.tipo);
 
-    // AF-126: tocar un potrero o corral abre la ventanita de hectáreas y
-    // receptividad (también sin animales).
-    final conCarga = unidad.tipo == TipoUnidadProductiva.potrero ||
-        unidad.tipo == TipoUnidadProductiva.corral ||
-        unidad.tipo == TipoUnidadProductiva.lote;
+    // AF-126: tocar un lugar abre la ventanita para corregirlo.
+    // 23/12/2026: todos los lugares (antes faltaban apiarios, galpones,
+    // estanques y tambos).
     return InkWell(
-      onTap: conCarga ? () => _editarCarga(unidad) : null,
+      onTap: () => _editarCarga(unidad),
       hoverColor: const Color(0x3DD96A2B),
-      mouseCursor:
-          conCarga ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      mouseCursor: SystemMouseCursors.click,
       child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
@@ -1595,11 +1651,9 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
             ),
           ),
           // AF-126: el lápiz muestra que se puede tocar para editar.
-          if (conCarga) ...[
-            const SizedBox(width: 8),
-            const Icon(Icons.edit_outlined,
-                size: 20, color: EstiloProduccion.terracota),
-          ],
+          const SizedBox(width: 8),
+          const Icon(Icons.edit_outlined,
+              size: 20, color: EstiloProduccion.terracota),
         ],
       ),
           if (accion != null) ...[

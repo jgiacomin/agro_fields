@@ -61,13 +61,21 @@ class ProduccionService {
   }
 
   /// AF-126: corrige las hectáreas y la receptividad (EV/ha) de una
-  /// unidad. null = "no se sabe" (se borra el dato, nunca se pone 0).
+  /// unidad. 23/12/2026: también el nombre y la capacidad. null = "no se sabe" (se borra el dato, nunca se pone 0).
   /// GAP-OFF-02: sin señal no se queda esperando; queda en el teléfono.
   Future<ResultadoGuardado> actualizarDatosUnidad(
     String unidadId, {
+    required String nombre,
     required double? superficieHa,
+    required int? capacidad,
     required double? receptividadEvHa,
   }) async {
+    if (nombre.trim().isEmpty) {
+      throw ArgumentError('El lugar necesita un nombre.');
+    }
+    if (capacidad != null && capacidad <= 0) {
+      throw ArgumentError('La capacidad tiene que ser más que 0.');
+    }
     if (superficieHa != null && superficieHa <= 0) {
       throw ArgumentError('Las hectáreas tienen que ser más que 0.');
     }
@@ -77,7 +85,9 @@ class ProduccionService {
     }
     return guardarSinEsperar(
         _db.collection(coleccionUnidades).doc(unidadId).update({
+      'nombre': nombre.trim(),
       'superficieHa': superficieHa,
+      'capacidad': capacidad,
       'receptividadEvHa': receptividadEvHa,
     }));
   }

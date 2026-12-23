@@ -1357,6 +1357,38 @@ debugPrint(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // 23/12/2026: lo primero para el usuario nuevo es cargar su campo.
+        // Antes el botón naranja llevaba al Mercado y confundía.
+        const TituloSeccion('Empezá por acá', icono: Icons.flag_outlined),
+        TarjetaBlanca(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Cargá tu campo y anotá tus animales, cultivos o colmenas.',
+                  style: TextStyle(
+                      fontSize: 16, height: 1.4, color: AgroTema.pizarra),
+                ),
+                const SizedBox(height: 12),
+                BotonGrande(
+                  texto: 'Cargar mi campo',
+                  icono: Icons.add,
+                  onPressed: abrirCrearActivo,
+                ),
+                const SizedBox(height: 6),
+                // AF-038 F: si un broker ya lo cargó, con el código.
+                TextButton.icon(
+                  onPressed: _abrirTomarPosesion,
+                  icon: const Icon(Icons.key_outlined),
+                  label: const Text('Me mandaron un código de mi campo'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         const TituloSeccion('Mercado de campos', icono: Icons.storefront),
         TarjetaBlanca(
           child: Padding(
@@ -1366,30 +1398,15 @@ debugPrint(
               children: [
                 const Text(
                   'Buscá campos para comprar, alquilar o invertir.',
-                  style: TextStyle(fontSize: 15, color: AgroTema.pizarra),
+                  style: TextStyle(
+                      fontSize: 16, height: 1.4, color: AgroTema.pizarra),
                 ),
                 const SizedBox(height: 12),
                 BotonGrande(
                   texto: 'Ver el Mercado',
                   icono: Icons.storefront,
+                  contorno: true,
                   onPressed: abrirCamposDisponibles,
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: abrirCrearActivo,
-                  icon: const Icon(Icons.add),
-                  label: const Text('¿Tenés un campo? Cargalo'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AgroTema.terracota,
-                    side: const BorderSide(color: AgroTema.terracota),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                ),
-                // AF-038 F: si un broker ya lo cargó, con el código.
-                TextButton.icon(
-                  onPressed: _abrirTomarPosesion,
-                  icon: const Icon(Icons.key_outlined),
-                  label: const Text('Me mandaron un código de mi campo'),
                 ),
               ],
             ),
