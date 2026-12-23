@@ -1,6 +1,6 @@
 # Agro Fields V8 — Camino de migración a SQL (PostgreSQL)
 
-**Fecha:** 12/11/2026 · **Actualizado:** 02/12/2026 (9 colecciones nuevas, 388 pruebas de reglas) · **Matriz:** AF-050 (separación de capas) y AF-051 (camino a SQL sin migrar antes de tiempo)
+**Fecha:** 12/11/2026 · **Actualizado:** 23/12/2026 (apicultura, invitaciones, plan B y espacio por plan) · **Matriz:** AF-050 (separación de capas) y AF-051 (camino a SQL sin migrar antes de tiempo)
 
 > Decisión vigente (06/11/2026): seguimos con **Firebase**, con seguridad muy fuerte, y dejamos el sistema **preparado** para migrar a SQL **si crece**, después del lanzamiento. Este documento **no** pide migrar ahora: es el mapa para cuando haga falta.
 
@@ -55,6 +55,10 @@
 | `pedidos_documento` | `pedidos_documento` | `pedido_id` | `interesado_id`, `responsable_id` → usuarios; `activo_id` | "Pedir" en el Mercado (MERC-3c). Lo ven solo interesado, responsable y admin. |
 | `codigos_posesion` | `codigos_posesion` | `codigo` | `activo_id`, `creado_por` → usuarios | Tomar posesión (AF-038 F) y cambio de dueño (AF-165). Un solo uso; vence en 8 días como máximo. |
 | `publicadores_habilitados` | `publicadores_habilitados` | `usuario_id` | → usuarios | Brokers/dueños aprobados una vez por el admin (publican directo). Solo el admin crea o borra. |
+| `invitaciones` | `invitaciones` | `codigo` | `activo_id`, `creado_por` → usuarios | Invitar por mail o código (AF-171). Un solo uso; vence en 7 días. |
+| `colmenas` | `colmenas` | `colmena_id` | `activo_agro_id`, `grupo_id` | Apicultura (AF-190). El QR lleva `colmena_id`: al migrar, ese ID no puede cambiar. |
+| `notas_colmena` | `notas_colmena` | `nota_id` | `colmena_id`, `activo_agro_id` | Revisiones de la colmena. |
+| `cosechas_miel` | `cosechas_miel` | `cosecha_id` | `grupo_id`, `activo_agro_id` | Kilos de miel y de cera. |
 | Storage (archivos) | almacenamiento de archivos + columna con la ruta | — | — | Los archivos no van a SQL: se guarda la ruta. Incluye documentos, adjuntos y fotos del Mercado. |
 
 ---
@@ -105,3 +109,37 @@ Hoy las reglas viven en Firebase (`firestore.rules`). En SQL **no hay reglas por
 * Los cálculos, en la app (o en el servicio), no en Firebase.
 * Toda regla nueva con su prueba en `test_rules`.
 * Evitar listas que crecen sin límite dentro de un documento: mejor una colección aparte.
+
+---
+
+## 7. Plan B por escalones (23/12/2026)
+
+No hay que saltar directo a SQL. Se sube un escalón solo si el anterior no alcanza:
+
+1. **Ordenar lo que hay (antes del primer cobro):** achicar las fotos de documentos y comprobantes, medir los GB de cada usuario y poner tope por plan. Aviso de gasto en la consola de Firebase.
+2. **Crecer dentro de Firebase:** pagar por uso y sumar GB a los planes si los suscriptores lo piden.
+3. **Sumar SQL al lado, sin mudar todo:** Firebase SQL Connect (PostgreSQL administrado por Google, antes "Data Connect") para informes y comparaciones. Mantiene el ingreso con Google y los archivos donde están. Según la página de precios de Firebase, revisada el 23/12/2026, la base tiene 3 meses de prueba y después desde unos US$ 9,37 por mes.
+4. **Migrar módulo por módulo** con los pasos de la sección 5.
+
+**Señales para subir al escalón 3 o 4 (propuesta, a confirmar):**
+
+* Firebase cuesta más del 10% de lo que se cobra, tres meses seguidos.
+* Los productores piden informes que Firestore no resuelve bien.
+* Una empresa grande pide conectarse con su propio sistema (API).
+
+**Lo que tiene que estar listo aunque nunca se migre:** copia de seguridad automática de la base, y una prueba de recuperarla.
+
+## 8. Espacio por suscriptor (23/12/2026)
+
+| Plan | GB | Costo aproximado por mes si los llena | Precio por mes |
+|---|---|---|---|
+| Esencial | 0,5 | US$ 0,01 | Gratis |
+| Pro Apícola | 10 | US$ 0,26 | US$ 4,99 |
+| Pro Productor | 10 | US$ 0,26 | US$ 15 |
+| Pro Broker | 10 | US$ 0,26 | US$ 29 |
+| Business | 50 | US$ 1,30 | US$ 59 |
+| Business Inmobiliaria | 50 | US$ 1,30 | US$ 79 |
+
+Cuenta con US$ 0,026 por GB guardado (precio de lista de Firebase, puede variar según la zona). No incluye las descargas, que en esa lista valen US$ 0,12 por GB pasado lo gratis: lo que más puede subir el gasto es que se abran muchas fotos pesadas, no guardarlas.
+
+**Hoy no hay medición ni tope total:** cada archivo puede pesar hasta 20 MB, pero nada limita cuántos sube una persona. Es lo primero a resolver.

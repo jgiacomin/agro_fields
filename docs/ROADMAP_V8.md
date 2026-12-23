@@ -4069,3 +4069,24 @@ Aprobados por el usuario el 22/12/2026. Todavía sin programar. Primero se mira 
 
 - 🔴 Primero: hablar con 2 o 3 quinteros.
 - 🔴 Enero, si lo confirman: versión chica del AF-144. No va en la versión de los testers.
+
+## Listos para cobrar y crecer (anotado el 23/12/2026, Concepto 25.89)
+
+**Hecho el 23/12/2026 (para la 1.0.3):** botón "No sé" en el origen, filtro "Solo escriturados" en el Mercado, "Mi plan" con un precio por actividad y pago anual, y la web sin los campos de prueba.
+
+**Antes de la publicidad (propuesta, a confirmar):**
+
+- 🔴 Copia de seguridad automática de la base, y copia de la llave de firma fuera de la PC.
+- 🔴 Doble verificación en la cuenta de Google que administra Firebase y Play Console.
+- 🔴 App Check, primero mirando sin bloquear.
+- 🔴 Achicar las fotos de documentos y comprobantes.
+- 🟡 Borrar los datos del celular al cerrar sesión, sin perder lo que falta enviar.
+- 🟡 Apagar la copia de Android en la nube para los datos de la app, y encabezados de protección en la web.
+
+**Antes del primer cobro (aprobado, AF-196):**
+
+- 🔴 Hacer cumplir los límites de todos los planes, en las reglas y en la pantalla: que Pro Apícola no sirva para usar todo.
+- 🔴 Medir los GB de cada usuario y poner tope por plan.
+- 🔴 Respuesta del contador.
+
+**Plan B:** `docs/MIGRACION_SQL.md`, secciones 7 y 8.

@@ -1167,6 +1167,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Ideas de un tester (sección 25.86). Matriz AF-215 consejos de siembra, AF-216 vender lo que produce el campo y AF-217 maquinaria. La publicidad queda como idea, sin AF.
 - Inundaciones en Entre Ríos: carpeta para el certificado de emergencia (sección 25.87). Sin AF nuevo: el reporte en PDF del AF-131 pasa a 🔴 enero en versión chica; el aviso del plazo amplía AF-183. Se difunde cuando Google apruebe la app.
 - Hortalizas en La Plata (sección 25.88). Sin AF nuevo: la versión chica del AF-144 pasa a 🔴 enero, si la confirman 2 o 3 quinteros.
+- Listos para cobrar y crecer: límites por plan, seguridad y plan B (sección 25.89). Sin AF nuevo: amplía AF-196 (cobro) y AF-051 (camino a SQL).
 - Todo lo de esta fecha se programa después de la prueba con los testers, salvo que se indique otra etapa.
 
 ---
@@ -2797,3 +2798,43 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 **Antes de programar:** hablar con 2 o 3 quinteros: qué anotan, en qué miden, a quién le venden y cómo reparten con el mediero. Si no lo confirman, no se programa.
 
 **Criterio:** no va en la versión que están probando los testers. Agricultura extensiva no cambia: las opciones nuevas aparecen solo al elegir una hortaliza. La app ayuda a ordenar los datos para las Buenas Prácticas Agrícolas, el RENSPA y el DTV-e, pero no certifica ni hace el trámite.
+
+### 25.89. Listos para cobrar y crecer: límites, seguridad y plan B (23/12/2026)
+
+**Fuente:** pedido del usuario del 23/12/2026 y revisión de solo lectura del código y las reglas de ese día. **Estado:** los límites por plan, aprobados por el usuario ("sisi"); los arreglos de seguridad y los GB por plan son propuestas a confirmar. Matriz AF-196 y AF-051.
+
+**Límites por plan. Obligatorio antes del primer cobro:**
+
+Hoy la app muestra los límites, pero no los hace cumplir. Así, cualquiera podría pagar Pro Apícola (US$ 4,99) y usar todo.
+
+| | Pro Apícola | Pro Productor |
+|---|---|---|
+| Abejas | Todo, colmenas sin límite | Todo, colmenas sin límite |
+| Vacas y cultivos | Lo mismo que gratis en Esencial | Completo |
+| 10 personas y 10 GB | Solo para el campo de abejas | Para todos sus campos |
+
+- El productor que también tiene abejas paga un solo plan: Pro Productor.
+- Nunca se borra ni se esconde lo que ya cargó. Al llegar al límite, la app avisa y ofrece el plan que corresponde.
+- Emergencias y alertas, siempre gratis.
+- El control va en las reglas de Firebase, no solo en la pantalla, y con sus pruebas.
+
+**Seguridad, revisión del 23/12/2026:**
+
+| Tema | Cómo está | Qué falta |
+|---|---|---|
+| Permisos de la base y de los archivos | Todo cerrado por defecto; cada uno ve lo suyo o lo que le autorizaron | — |
+| Planes | Solo el administrador puede cambiar el plan de un usuario | Que lo cambie Google Play por medio de un servidor, nunca la app |
+| Conexión sin cifrar | Apagada en Android | — |
+| Llave de firma | Fuera de GitHub | Confirmar que haya copia fuera de la PC |
+| Copia de seguridad de la base | No se ve en el código; se mira en la consola | Confirmar o prender la copia automática |
+| App Check (que solo la app oficial use la base) | No está | Prenderlo primero mirando, sin bloquear |
+| Archivos por usuario | Hasta 20 MB cada uno, sin tope total | Medir lo usado y poner tope por plan |
+| Datos en el celular al cerrar sesión | Quedan guardados en el teléfono | Borrarlos al cerrar sesión, sin perder lo que falta enviar |
+| Copia de Android en la nube | Prendida por defecto | Apagarla para los datos de la app |
+| Página web | Sin encabezados de protección | Agregarlos |
+
+**Espacio por suscriptor:** guardar 10 GB cuesta cerca de US$ 0,26 por mes y 50 GB cerca de US$ 1,30, con el precio de lista de Firebase (US$ 0,026 por GB; bajar archivos se cobra aparte). Se puede dar más espacio más adelante sin perder plata. Primero hay que achicar las fotos de documentos y comprobantes: hoy se achican solo las del Mercado.
+
+**Plan B:** primero se crece dentro de Firebase. Si no alcanza, se pasa a SQL por módulos, según `docs/MIGRACION_SQL.md`. Señales para decidir (propuesta): que Firebase cueste más del 10% de lo que se cobra durante tres meses seguidos, o que los informes que piden los productores no se puedan hacer con Firestore.
+
+**Criterio:** no migrar por las dudas. Seguridad y copia de seguridad van antes que la publicidad; los límites, antes que el cobro.
