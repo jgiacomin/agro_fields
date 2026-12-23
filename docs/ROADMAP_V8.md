@@ -4036,3 +4036,25 @@ Después: AF-124 "otros brokers pueden ofrecerlo", publicar por clientes, AF-122
 🟡 **Revisión de pantallas y huella al abrir la app** — programado; falta la prueba en el celular. Después: commit y unir `android-firma`, `moneda-uyu` y `revision-pantallas` a main.
 
 **Pendiente antes del ~15/12:** identidad en Play Console → crear la app, subir el `.aab`, prueba cerrada (12+ testers, 14 días), tercera huella SHA-1 en Firebase; conectar agrofields.com.ar. 🟡 Enero: web y Google Play en inglés y portugués (AF-048), AF-175, AF-176.
+
+## Pendientes de pantallas y web (anotados el 23/12/2026)
+
+Aprobados por el usuario el 22/12/2026. Todavía sin programar. Primero se mira el código y se le pregunta antes de cambiar.
+
+**Mirar en el código, sin cambiar nada:**
+
+- ✅ Que el QR de cada colmena no cambie nunca: revisado el 23/12/2026, lleva el identificador fijo de la colmena (Concepto 25.85).
+- 🟡 Por qué "Monte" no tiene lápiz en la pantalla de Apicultura.
+- 🟡 Por qué el potrero 1 dice "aguanta 0,8" en Apicultura y "0,9" en Ganadería.
+
+**Pantallas (Agricultura no se toca: es el modelo):**
+
+- 🟡 Ganadería: una sola lista "Potreros y corrales", con cabezas, hectáreas y estado en el renglón; un solo "Editar" y "¿Qué animales hay acá?" adentro de la ficha, con la explicación de EV.
+- 🟡 Apicultura: solo apiarios y colmenas; sacar los potreros, "¿Qué animales hay acá?" y "+ Cargar potrero o corral".
+- 🟡 Campos mixtos: el lugar se carga una vez y se marca para siembra, animales o las dos cosas. No se borra nada; si el uso no está claro, la app le pregunta al dueño.
+- 🟡 Cargar animales: varios tipos en la misma carga ("+ Agregar otro"); varios orígenes por animal, con aviso si la suma no da; capitalización aparte, en "¿De quién son?"; botón "No sé" en el origen.
+- 🟡 Inicio del usuario nuevo: que el botón naranja principal sea cargar el campo, no "Ver el Mercado".
+
+**Página web:**
+
+- 🟡 Poner la frase "No prometemos lluvia. Te mostramos la probabilidad, y vos decidís.", con "Próximamente" hasta que la alerta exista (AF-203).

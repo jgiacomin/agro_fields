@@ -1154,7 +1154,18 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Papeles del apicultor (sección 25.78). Matriz AF-209: 🟢 después de la prueba con los testers, sin fecha.
 - "Encontré un enjambre" (sección 25.79). Matriz AF-210: 🟢 después de la prueba con los testers, sin fecha.
 - Ficha de la reina: virgen o fecundada y tipo de abeja (sección 25.70). Sin AF nuevo: amplía AF-204.
+- Cultivos que necesitan abejas (sección 25.80). Matriz AF-211 "Busco / Ofrezco colmenas": 🟢 después de la prueba con los testers, sin fecha. El cartel en el cultivo amplía AF-207; las abejas sin aguijón para Brasil amplían AF-190 y se ligan a AF-048.
 - Regla para cada pantalla, a partir de Virgilio: observar, anotar y decidir a tiempo (sección 25.27). Sin AF nuevo. Las mejoras que salen de los poemas quedan como ideas sin fecha.
+
+### Incorporaciones del 23/12/2026
+
+- Mis apiarios, "Hoy te toca" y "Tu última visita" (sección 25.81). Matriz AF-212 "Mis apiarios"; "Hoy te toca" y la alerta de clima amplían AF-203; la lluvia por apiario amplía AF-168; "Anotar para todas" amplía AF-190; subir desde Excel amplía AF-147.
+- Gastos de la colmena y el núcleo (sección 25.82). Matriz AF-213; el costo por kilo sigue en AF-200.
+- Armar un núcleo (sección 25.83). Matriz AF-214.
+- Aviso "Colmena brava" y color de la reina según el año (sección 25.84). Sin AF nuevo: amplían AF-204 y AF-203.
+- QR de la colmena que dure años y QR en el frasco de miel (sección 25.85). Sin AF nuevo: amplían AF-190 y AF-194.
+- Ideas de un tester (sección 25.86). Matriz AF-215 consejos de siembra, AF-216 vender lo que produce el campo y AF-217 maquinaria. La publicidad queda como idea, sin AF.
+- Todo lo de esta fecha se programa después de la prueba con los testers, salvo que se indique otra etapa.
 
 ---
 
@@ -2611,3 +2622,127 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | 3. Cerrar | El que avisó marca "Resuelto" |
 
 **Criterio:** la dirección exacta se comparte solo cuando el dueño elige a quién. La app conecta; no hace el rescate ni garantiza a quien lo hace. Siempre muestra: "No te acerques ni las rocíes. Si picaron a alguien y se siente mal, llamá a emergencias." Se puede unir a los servicios para apicultores (AF-206).
+
+### 25.80. Cultivos que necesitan abejas (nota de Brasil, 21/12/2026)
+
+**Fuente:** nota en portugués compartida en Facebook, que pasó el usuario el 21/12/2026. Resume dos revisiones científicas, publicadas en las revistas Apidologie y Journal of Economic Entomology. Se leyó la nota, no los trabajos originales. **Estado:** aprobado por el usuario el 21/12/2026 ("si dale"); no es especificación técnica. Matriz AF-207 y AF-211.
+
+**Síntesis:** muchos cultivos rinden menos si no los visitan las abejas. Eso une a las dos mitades de Agro Fields: el agricultor necesita colmenas y el apicultor necesita flores.
+
+| Dependencia | Cuánto puede bajar la cosecha sin polinizadores, según la nota | Ejemplos |
+|---|---|---|
+| Esencial | 90 a 100% | Zapallo, melón, sandía, maracuyá |
+| Grande | 40 a 90% | Girasol, tomate, pepino, palta, durazno, ciruela, cereza |
+| Modesta | 10 a 40% | Soja, canola, algodón, café, naranja, frutilla |
+| No dependen de animales | — | Trigo, maíz y arroz (los poliniza el viento) |
+
+**Ideas aprobadas:**
+
+| Idea | Cómo se ve | Matriz |
+|---|---|---|
+| Cartel en el cultivo | En la ficha de un cultivo de la lista: "El girasol rinde más con abejas cerca". Sin porcentajes | Amplía AF-207 |
+| Busco / Ofrezco colmenas | El agricultor publica "Busco colmenas para mi girasol" (cultivo, zona aproximada, fecha de floración); el apicultor, "Ofrezco colmenas" (cuántas y desde cuándo). Arreglan por el chat | AF-211 |
+| Abejas sin aguijón (Brasil) | La nota destaca a Melipona y Trigona. En Brasil hay quien cría esas abejas y sus cajas son distintas: preguntarles qué anotan antes de traducir la parte de colmenas | Amplía AF-190; ligada a AF-048 |
+
+**Criterio:** los datos son de Brasil y la nota aclara que en soja falta estudiar más, porque depende de la variedad. La app no promete cuánto va a aumentar la cosecha ni dice cuántas colmenas poner. Antes de programar el cartel, un agrónomo revisa la lista para Argentina.
+
+### 25.81. Mis apiarios, "Hoy te toca" y "Tu última visita" (22/12/2026)
+
+**Fuente:** charlas del usuario con Claude del 22/12/2026. Un apicultor con 500 colmenas le contó que, al arrancar, le costó saber dónde estaban sus apiarios. La alerta de clima sale de un reel de apicultores a quienes el tiempo les complicó la carga y la descarga. **Estado:** aprobado por el usuario el 22/12/2026; no es especificación técnica. Matriz AF-212, AF-203, AF-190, AF-168 y AF-147.
+
+**Síntesis:** que el apicultor abra la app y vea dónde están sus apiarios, qué hizo la última vez y qué le toca hoy.
+
+| Parte | Cómo se ve | Matriz |
+|---|---|---|
+| Mis apiarios | El dueño marca el lugar una sola vez, con el GPS (también sin señal) o con el dedo en el mapa. Nombre, cantidad de colmenas, dueño del campo, teléfono y cómo se entra. Botón "Cómo llegar". Lista con los más atrasados arriba | AF-212 |
+| Mudé las colmenas | Elige un apiario ya guardado o marca uno nuevo; el lugar anterior queda en la historia | AF-212 |
+| Tu última visita | Fecha, qué se hizo y qué quedó pendiente en ese apiario | AF-203 |
+| Hoy te toca | Un solo aviso a la mañana, a la hora que elija, con lo del día y qué llevar | AF-203 |
+| ¿Cuándo volvés? | Al terminar: 7, 15 o 21 días, u otra fecha | AF-203 |
+| Alerta de clima | Solo si hay una tarea anotada: "Mañana, apiario La Loma: 70% de probabilidad de lluvia", con la fuente y la hora. Botones "Cambiar el día" y "Lo dejo igual" | AF-203 |
+| No se pudo por el clima | Marca el motivo (lluvia, calor, viento, camino cortado) y pasa la tarea a otro día | AF-203 |
+| Lluvia por apiario | Ver cuánto llovió en cada apiario | AF-168 |
+| Anotar para todas | Un mismo trabajo (alimento, tratamiento, alzas) se anota una vez para todo el apiario; se pueden sacar las que quedaron afuera | AF-190 |
+| Subir desde un Excel | Carga de apiarios y colmenas para quien ya tiene una planilla u otro sistema | AF-147 |
+
+**Criterio:** la ubicación es privada, porque se roban colmenas: la marca y la corrige solo el dueño; el ayudante autorizado ve el lugar y cómo llegar; los demás no ven nada. La app no sigue al apicultor. El clima se muestra como probabilidad, nunca como promesa. Los avisos tienen que funcionar sin señal con lo último que se cargó.
+
+**Idea a futuro:** una API para productores muy grandes, solo si uno la pide y se sabe qué sistema usa.
+
+### 25.82. Gastos de la colmena y el núcleo (22/12/2026)
+
+**Fuente:** propuesta del usuario del 22/12/2026. **Estado:** aprobado por el usuario ("sisi"); no es especificación técnica. Matriz AF-213.
+
+**Síntesis:** el apicultor sabe cuánta miel sacó, pero muchas veces no sabe cuánto le costó. Toca un grupo y pone el monto; el detalle es opcional y los grupos más usados aparecen primero.
+
+| Grupo | Ejemplos |
+|---|---|
+| Cajones y cuadros | Cajones, alzas, pisos, techos, cuadros, alambre, pintura |
+| Cera | Estampada, base plástica, estampado de la cera propia |
+| Núcleos y reinas | Núcleos, paquetes, reinas, celdas reales |
+| Alimento | Azúcar, jarabe, proteínas, vitaminas, alimentadores |
+| Sanidad | Tratamientos, análisis, desinfección |
+| Trabajo en el apiario | Humo (ahumador y combustible), traje, guantes, pinza |
+| Cosecha y venta | Sala de extracción, tambores, frascos, etiquetas, fletes |
+| Viajes y otros | Combustible, mano de obra, alquiler del lugar, seguro, trámites |
+
+**Cómo funciona:** el gasto va al apiario entero (la app lo reparte entre las colmenas) o a una sola colmena. Lo que dura varios años se separa de lo que se gasta en el año. El núcleo puede ser comprado (precio) o hecho en casa (colmena de origen y lo gastado). Se puede anotar un pago con miel, que cuenta según el precio de la miel. Al marcar una colmena como muerta, se suma esa pérdida.
+
+**Gratis:** anotar gastos, pagos con miel y colmenas muertas. **Pro Apícola:** costo por colmena, costo por kilo de miel (AF-200) y comparar núcleo comprado con hecho en casa.
+
+**Criterio:** usar los gastos que la app ya tiene (GAP-ECO-01), no hacer otro sistema aparte. Antes de programar, un apicultor revisa la lista y los nombres.
+
+### 25.83. Armar un núcleo (22/12/2026)
+
+**Fuente:** publicación sobre núcleos con reina fecundada que pasó el usuario el 22/12/2026. **Estado:** aprobado por el usuario ("exacto"); no es especificación técnica. Matriz AF-214.
+
+**Síntesis:** armar un núcleo es un trabajo con pasos y fechas. El apicultor lo anota en el momento, con el celular, y queda guardado aunque no haya señal.
+
+| Paso | Detalle |
+|---|---|
+| Qué guarda | Fecha, colmena de origen, cuadros de cría abierta y cerrada, miel, tipo de reina (fecundada, virgen o celda real) y a qué apiario se llevó |
+| Qué crea solo | Número y QR del núcleo, y la Ficha de la reina |
+| Primer aviso | A los 3 días: "Fijate si hay celdas reales y soltá la reina" |
+| Segundo aviso | Una semana después: "¿Ya hay huevos?" |
+| Qué muestra después | Cuántos núcleos prosperaron, cuántos no y cuánto costó cada uno |
+
+**Criterio:** los días se pueden cambiar, porque cada apicultor trabaja a su manera; los que vienen puestos los revisa un apicultor antes de programar. Se une con la Ficha de la reina (AF-204), "Vi celdas reales" (25.74) y los gastos (25.82).
+
+### 25.84. Colmena brava y color de la reina (22/12/2026)
+
+**Fuente:** publicación de CAMPOBELO sobre tipos de abeja y consulta del usuario sobre un video, ambas del 22/12/2026. **Estado:** aprobado por el usuario; no es especificación técnica. Sin AF nuevo: amplía AF-204 y AF-203.
+
+- **Aviso "Colmena brava":** aparece solo si el apicultor puntuó la colmena como brava en la revisión: "Colmena brava: andá con equipo completo, acompañado y lejos de gente y animales". También se ve en "Hoy te toca", antes de salir. No se deduce del tipo de abeja.
+- **Color de la reina según el año:** con el año de nacimiento, la app muestra el color de marca: blanco (1 y 6), amarillo (2 y 7), rojo (3 y 8), verde (4 y 9) y azul (5 y 0). Una reina de 2026 va con blanco.
+- **¿Es una reina nueva?:** si en la revisión aparece sin marca o de otro color, la app pregunta. Si es nueva, abre otra ficha y la anterior queda en la historia.
+
+### 25.85. QR que dure años y QR en el frasco (22/12/2026)
+
+**Fuente:** charlas del usuario con Claude del 22/12/2026. **Estado:** aprobado por el usuario; no es especificación técnica. Sin AF nuevo: amplía AF-190 y AF-194.
+
+**QR de la colmena (AF-190):** se queda, porque da la información de cada colmena. El dibujo no cambia nunca; lo que cambia es la información dentro de la app.
+
+| Tema | Detalle |
+|---|---|
+| Revisión del código (23/12/2026, solo lectura) | El QR lleva el código y el identificador fijo de la colmena, no datos que cambian. La app abre la ficha con ese identificador, y sigue siendo la misma si la colmena se muda. **No cambiar ese formato:** dejaría sin uso las etiquetas ya impresas |
+| Número grande al lado del QR | Ya está en la etiqueta; falta agrandarlo y poder escribirlo a mano si el QR no se lee |
+| Volver a imprimir | Si la etiqueta se rompe, sale otra igual y no se pierde la historia |
+| Material | Cartelito en la app: "Para que dure, pedí poliéster con cinta de resina o chapita grabada". El papel común y la impresión térmica directa sirven solo para probar |
+| Chip NFC | Idea a futuro |
+
+**QR en el frasco (AF-194, 🟢 marzo):** cada lote de miel tiene un QR para pegar en el envase. Al escanearlo se abre una página pública, sin iniciar sesión, con la presentación del productor o la empresa (logo, foto, historia corta), los datos del lote (zona, flores, fecha de cosecha) como "declarado por el productor", los contactos que él elija y un botón "Quiero comprar o distribuir". Sirve también como publicidad en la góndola o con el distribuidor.
+
+**Criterio:** nunca muestra la ubicación exacta del apiario. El QR del frasco sigue funcionando aunque se termine el plan pago. La app no crea códigos de barras ni tablas nutricionales.
+
+### 25.86. Ideas de un tester (21/12/2026)
+
+**Fuente:** mensajes de un tester de la prueba cerrada, que pasó el usuario el 21/12/2026. Dijo que la app es completa y muy ampliable. **Estado:** anotado con aprobación del usuario; no es especificación técnica. Todo para después de la prueba con los testers.
+
+| Idea | Cómo se haría | Matriz |
+|---|---|---|
+| Consejos de siembra por estación | Qué se siembra en la zona cada mes, como orientación y con la fuente a la vista (por ejemplo, el INTA) | AF-215 |
+| Comprar y vender lo que produce el campo | Avisos con contacto directo, sin manejar la plata. Se une con el Mercado y con "Vender mi miel" | AF-216 |
+| Maquinaria como módulo aparte | Ficha de cada máquina, horas de uso, aviso de service, gastos y en qué lote trabajó | AF-217 |
+| Publicidad | Más adelante, cuando haya muchos usuarios. Siempre con el cartel "Publicidad" y separada de los consejos | Sin AF por ahora |
+
+**Criterio:** un mal consejo de siembra le cuesta plata al productor: no se publica sin fuente. Publicidad de agroquímicos: antes, revisar la ley, las reglas de Google Play y el efecto en los apicultores. Maquinaria: no poner precio hasta preguntar a 3 o 4 personas que tengan máquinas si la usarían.
