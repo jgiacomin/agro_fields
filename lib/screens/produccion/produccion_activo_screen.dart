@@ -529,6 +529,21 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
         .toList();
     final lotesConCultivo =
         cultivos.map((c) => c.grupo.unidadInicialId).whereType<String>().toSet();
+    // 23/12/2026: lotes con algo todavía en pie (o sin sembrar). Si todo lo
+    // del lote ya se cosechó, se ofrece "¿Qué sembraste después?".
+    final lotesConCultivoEnPie = cultivos
+        .where((c) => !_yaCosechado(c.resumen))
+        .map((c) => c.grupo.unidadInicialId)
+        .whereType<String>()
+        .toSet();
+    // 23/12/2026: en Ganadería cada potrero sale una sola vez, con sus
+    // animales, sus hectáreas y su estado. Lo demás está en su ficha.
+    final listaUnica = _actividad == 'ganaderia';
+    final carga = listaUnica ? _carga : null;
+    final cargaPorLugar = <String, CargaPotrero>{
+      if (carga != null)
+        for (final p in carga.potreros) p.unidad.unidadId: p,
+    };
 
     return Scaffold(
       appBar: BarraCampo(
@@ -615,13 +630,18 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                               : esApicultura
                               ? 'Todavía no hay colmenas. Tocá "+ Cargar '
                                   'colmenas" y poné cuántas tenés.'
+                              : listaUnica
+                              ? 'Todavía no hay animales. Tocá "+ Cargar '
+                                  'animales" o tocá un potrero de la lista.'
                               : 'Todavía no hay animales. Tocá "+ Cargar '
                                   'animales" o "¿Qué animales hay acá?" en '
                                   'un potrero.',
                         ),
                       ...rodeos.map(_tarjetaRodeo),
                       // AF-126: carga animal por potrero (solo ganadería).
-                      if (rodeos.any((r) => r.grupo.esGanadero)) ...[
+                      // 23/12/2026: en Ganadería va en la lista de potreros.
+                      if (!listaUnica &&
+                          rodeos.any((r) => r.grupo.esGanadero)) ...[
                         const SizedBox(height: 8),
                         _tarjetaCarga(),
                       ],
@@ -680,6 +700,13 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                           child: Column(
                             children: [
                               for (var i = 0; i < lugaresVisibles.length; i++)
+                                if (listaUnica)
+                                  _filaPotrero(
+                                    lugaresVisibles[i],
+                                    cargaPorLugar[lugaresVisibles[i].unidadId],
+                                    ultima: i == lugaresVisibles.length - 1,
+                                  )
+                                else
                                 _filaUnidad(
                                   lugaresVisibles[i],
                                   ultima: i == lugaresVisibles.length - 1,
@@ -693,11 +720,25 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
                                         .contains(lugaresVisibles[i]),
                                     tieneCultivo: lotesConCultivo
                                         .contains(lugaresVisibles[i].unidadId),
+                                    cultivoEnPie: lotesConCultivoEnPie
+                                        .contains(lugaresVisibles[i].unidadId),
                                     tieneAnimales: lugaresConAnimales
                                         .contains(lugaresVisibles[i].unidadId),
                                   ),
                                 ),
                             ],
+                          ),
+                        ),
+                      if ((carga?.cabezasSinUbicacion ?? 0) > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            '${carga!.cabezasSinUbicacion} cabezas no dicen en '
+                            'qué potrero están.',
+                            style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.4,
+                                color: EstiloProduccion.texto),
                           ),
                         ),
                       ..._seccionOtrosLugares(),
@@ -735,7 +776,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
       ));
 
   /// Carga fácil (16/12/2026): el botón grande de un lugar vacío.
-  /// Lote vacío: "¿Qué sembraste acá?". Potrero, corral, galpón o
+  /// Lote vacío: "¿Qué sembraste acá?"; si ya se cosechó, "¿Qué sembraste
+  /// después?" (por ejemplo, maíz de segunda después del trigo). Potrero, corral, galpón o
   /// estanque vacío: "¿Qué animales hay acá?".
   Widget? _accionLugar(
     UnidadProductiva u, {
@@ -743,11 +785,15 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     required bool verAnimales,
     required bool esLoteAgricola,
     required bool tieneCultivo,
+    required bool cultivoEnPie,
     required bool tieneAnimales,
   }) {
-    if (verCultivos && esLoteAgricola && !tieneCultivo) {
+    if (verCultivos && esLoteAgricola && !cultivoEnPie) {
       return BotonGrande(
-        texto: '¿Qué sembraste acá?',
+        texto: tieneCultivo
+            ? '¿Qué sembraste después?'
+            : '¿Qué sembraste acá?',
+        contorno: tieneCultivo,
         onPressed: () => _nuevoCultivo(loteId: u.unidadId),
       );
     }
@@ -1337,8 +1383,8 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
     );
   }
 
-  Widget _filaCarga(CargaPotrero p) {
-    final (color, fondo, texto) = switch (p.estado) {
+  /// Color, fondo y palabra de cada estado de la carga animal.
+  static (Color, Color, String) _estiloEstado(EstadoCarga e) => switch (e) {
       EstadoCarga.bien => (
           EstiloProduccion.verde,
           EstiloProduccion.verdeClaro,
@@ -1360,6 +1406,251 @@ class _ProduccionActivoScreenState extends State<ProduccionActivoScreen> {
           'Falta un dato'
         ),
     };
+
+  Widget _chipEstado(EstadoCarga e) {
+    final (color, fondo, texto) = _estiloEstado(e);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color),
+      ),
+      child: Text(texto,
+          style: TextStyle(
+              fontSize: 15, fontWeight: FontWeight.w700, color: color)),
+    );
+  }
+
+  /// true si el cultivo ya se cosechó entero.
+  static bool _yaCosechado(ResumenCultivo r) =>
+      r.haCosechadas > 0 && r.haCosechadas >= r.haSembradas;
+
+  String _textoHa(double ha) => '${conPuntosDeMiles(_dec(ha))}\u00A0ha';
+
+  String _textoCabezas(int n) =>
+      '${conPuntosDeMiles('$n')} ${palabraCantidad('ganaderia', n)}';
+
+  /// 23/12/2026: un potrero en un solo renglón: nombre, estado, cabezas y
+  /// hectáreas. Al tocarlo se abre su ficha.
+  Widget _filaPotrero(UnidadProductiva u, CargaPotrero? p,
+      {required bool ultima}) {
+    final datos = [
+      p == null ? 'Sin animales' : _textoCabezas(p.cabezas),
+      if ((u.superficieHa ?? 0) > 0) _textoHa(u.superficieHa!),
+    ].join(' · ');
+    return InkWell(
+      onTap: () => _abrirFichaPotrero(u, p),
+      hoverColor: const Color(0x3DD96A2B),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          border: ultima
+              ? null
+              : const Border(bottom: BorderSide(color: Color(0xFFEEF0EA))),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Con letra grande, el estado baja al otro renglón.
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(u.nombre,
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700)),
+                      if (p != null) _chipEstado(p.estado),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(datos,
+                      style: const TextStyle(
+                          fontSize: 16, color: EstiloProduccion.textoSuave)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.chevron_right,
+                color: EstiloProduccion.textoSuave),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 23/12/2026: la ficha del potrero: qué hay, cuánto entra, un solo
+  /// "Editar" y la explicación de la cuenta. Lo que se elige se hace
+  /// después de cerrarla.
+  Future<void> _abrirFichaPotrero(UnidadProductiva u, CargaPotrero? p) async {
+    final rodeosAca = [
+      for (final r in rodeos)
+        if (r.existencias.porUnidad.containsKey(u.unidadId)) r,
+    ];
+    final enVacas = p == null ? null : textoCargaEnVacas(p);
+    final accion = await showModalBottomSheet<Future<void> Function()>(
+      context: context,
+      backgroundColor: EstiloProduccion.fondo,
+      showDragHandle: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(u.nombre,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.w700)),
+                  if (p != null) _chipEstado(p.estado),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  nombreTipoUnidad(u.tipo),
+                  if ((u.superficieHa ?? 0) > 0) _textoHa(u.superficieHa!),
+                  if (u.capacidad != null) 'entran ${u.capacidad} animales',
+                  if ((u.receptividadEvHa ?? 0) > 0)
+                    'da ${_dec(u.receptividadEvHa!, decimales: 2)} vacas por ha',
+                ].join(' · '),
+                style: const TextStyle(
+                    fontSize: 16,
+                    height: 1.4,
+                    color: EstiloProduccion.textoSuave),
+              ),
+              if (p != null && enVacas != null) ...[
+                const SizedBox(height: 14),
+                Text(enVacas.cuenta,
+                    style: const TextStyle(
+                        fontSize: 17,
+                        height: 1.4,
+                        color: EstiloProduccion.texto)),
+                Text(
+                  // En la ficha no se toca el renglón: se toca "Editar".
+                  switch (p.estado) {
+                    EstadoCarga.sinHectareas =>
+                      'Faltan las hectáreas. Cargalas en "Editar".',
+                    EstadoCarga.sinReceptividad =>
+                      'Falta cuántas vacas por hectárea da. Cargalo en '
+                          '"Editar".',
+                    _ => enVacas.remate,
+                  },
+                  style: TextStyle(
+                      fontSize: 18,
+                      height: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: _estiloEstado(p.estado).$1),
+                ),
+              ],
+              const SizedBox(height: 16),
+              if (rodeosAca.isEmpty)
+                BotonGrande(
+                  texto: '¿Qué animales hay acá?',
+                  onPressed: () => Navigator.of(ctx).pop(() => _nuevosAnimales(
+                      unidadId: u.unidadId, actividad: 'ganaderia')),
+                )
+              else
+                for (final r in rodeosAca)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: TarjetaBlanca(
+                      onTap: () =>
+                          Navigator.of(ctx).pop(() => abrir(DetalleRodeoScreen(
+                                grupo: r.grupo,
+                                unidades: unidades,
+                              ))),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(r.grupo.nombre,
+                                      style: const TextStyle(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _textoAnimales(r.existencias
+                                            .porUnidad[u.unidadId] ??
+                                        const {}),
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        height: 1.4,
+                                        color: EstiloProduccion.textoSuave),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right,
+                                color: EstiloProduccion.textoSuave),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 10),
+              BotonGrande(
+                texto: 'Editar',
+                icono: Icons.edit_outlined,
+                contorno: true,
+                onPressed: () =>
+                    Navigator.of(ctx).pop(() => _editarCarga(u)),
+              ),
+              if (p != null) ...[
+                const SizedBox(height: 16),
+                Text(
+                  [
+                    if (p.evPorHa != null && p.receptividad != null)
+                      'Hay ${_dec(p.evPorHa!, decimales: 2)} y da para '
+                          '${_dec(p.receptividad!, decimales: 2)} vacas por '
+                          'hectárea.',
+                    if (p.categoriasSinTabla.isNotEmpty)
+                      '${p.categoriasSinTabla.join(', ')}: se cuenta como una '
+                          'vaca cada uno.',
+                    'No todos los animales comen lo mismo. Se cuenta así: '
+                        'vaca 1 · toro 1,3 · novillo 0,9 · vaquillona 0,8 · '
+                        'novillito 0,7 · ternero/a 0,5. Es orientativo: hacé '
+                        'la cuenta con tu ingeniero.',
+                  ].join('\n\n'),
+                  style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.4,
+                      color: EstiloProduccion.textoSuave),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (accion != null && mounted) await accion();
+  }
+
+  /// "Vacas: 50 · Terneros: 40".
+  String _textoAnimales(Map<String, int> categorias) => categorias.entries
+      .map((e) => '${nombreCategoria(e.key, cantidad: e.value)}: '
+          '${conPuntosDeMiles('${e.value}')}')
+      .join(' · ');
+
+  Widget _filaCarga(CargaPotrero p) {
+    final (color, fondo, texto) = _estiloEstado(p.estado);
     // 21/12/2026: primero en vacas, que es como lo piensa el productor;
     // la cuenta en EV por hectárea queda abajo, en letra chica.
     // (\u00A0 y \u2060 no dejan partir la línea en "EV/ha").

@@ -1438,13 +1438,18 @@ class _DetalleActivoAgroScreenState extends State<DetalleActivoAgroScreen> {
 
   Widget _grilla(
       List<(IconData, String, String, Color, VoidCallback?)> modulos) {
+    // 23/12/2026: con la letra del teléfono en grande, tarjetas más anchas
+    // y más altas, para que el texto no se corte.
+    final escala = (MediaQuery.textScalerOf(context).scale(14) / 14)
+        .clamp(1.0, 1.5)
+        .toDouble();
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: modulos.length,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 280,
-        mainAxisExtent: 94,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: escala > 1.2 ? 520 : 280,
+        mainAxisExtent: 94 * escala,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
       ),

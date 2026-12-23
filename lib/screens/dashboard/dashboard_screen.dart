@@ -843,16 +843,24 @@ debugPrint(
     ];
 
     // Tres columnas, en el celular y en la compu (como la demo aprobada).
+    // 23/12/2026: con la letra del teléfono en grande, dos columnas en el
+    // celular y cuadros más altos en la compu, para que no se corte.
+    final ancha = MediaQuery.sizeOf(context).width > 600;
     return GridView.count(
-      crossAxisCount: 3,
+      crossAxisCount: _letraGrande && !ancha ? 2 : 3,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: MediaQuery.sizeOf(context).width > 600 ? 2.2 : 1.0,
+      childAspectRatio:
+          ancha ? (_letraGrande ? 1.6 : 2.2) : (_letraGrande ? 1.1 : 1.0),
       children: [for (final b in botones) _cuadroBoton(b)],
     );
   }
+
+  /// true si la persona usa la letra del teléfono bastante más grande que
+  /// la normal.
+  bool get _letraGrande => MediaQuery.textScalerOf(context).scale(14) > 17;
 
   Widget _cuadroBoton(_Boton b) {
     final fondo = b.destacado ? AgroTema.terracota : Colors.white;
@@ -1206,11 +1214,14 @@ debugPrint(
               children: [
                 Icon(icono, color: color),
                 const SizedBox(height: 2),
-                Text(
-                  texto,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: color),
+                // Si no entra, se achica un poco en vez de cortarse.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    texto,
+                    maxLines: 1,
+                    style: TextStyle(fontSize: 12, color: color),
+                  ),
                 ),
               ],
             ),
@@ -1224,7 +1235,7 @@ debugPrint(
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 66,
+          height: _letraGrande ? 82 : 66,
           child: Row(
             children: [
               item(Icons.home, 'Inicio', null, activo: true),

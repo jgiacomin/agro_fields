@@ -140,6 +140,78 @@ void main() {
       expect(r.hayDiscrepancias, isFalse);
     });
 
+    test('corregir 500 por 50: cuenta solo el corregido', () {
+      final mal = ev('e1', TipoEventoProductivo.alta,
+          cantidad: 500, categoria: 'vaca', unidad: 'p1');
+      final r = calcularExistencias([
+        mal,
+        mal.conCantidadCorregida(
+            eventoId: 'e2',
+            cantidad: 50,
+            cargadoPor: 'dueno',
+            fechaCarga: DateTime(2026, 12, 23)),
+      ]);
+
+      expect(r.porUnidad, {
+        'p1': {'vaca': 50},
+      });
+      expect(r.hayDiscrepancias, isFalse);
+    });
+
+    test('corregir dos veces: vale la ultima', () {
+      final uno = ev('e1', TipoEventoProductivo.alta,
+          cantidad: 500, categoria: 'vaca', unidad: 'p1');
+      final dos = uno.conCantidadCorregida(
+          eventoId: 'e2',
+          cantidad: 5,
+          cargadoPor: 'dueno',
+          fechaCarga: DateTime(2026, 12, 23));
+      final tres = dos.conCantidadCorregida(
+          eventoId: 'e3',
+          cantidad: 50,
+          cargadoPor: 'dueno',
+          fechaCarga: DateTime(2026, 12, 24));
+
+      expect(calcularExistencias([uno, dos, tres]).totalCabezas, 50);
+    });
+
+    test('corregir una entrada del mismo dia que una venta: no da error', () {
+      final dia = DateTime(2026, 5, 1);
+      final entrada = ev('a', TipoEventoProductivo.alta,
+          cantidad: 500, categoria: 'vaca', unidad: 'p1', fecha: dia);
+      final venta = ev('b', TipoEventoProductivo.baja,
+          cantidad: 10, categoria: 'vaca', unidad: 'p1', fecha: dia);
+      final r = calcularExistencias([
+        entrada,
+        venta,
+        entrada.conCantidadCorregida(
+            eventoId: 'z',
+            cantidad: 50,
+            cargadoPor: 'dueno',
+            fechaCarga: DateTime(2026, 12, 23)),
+      ]);
+
+      expect(r.totalCabezas, 40);
+      expect(r.hayDiscrepancias, isFalse);
+    });
+
+    test('corregir para abajo de lo vendido: queda la discrepancia', () {
+      final entrada = ev('e1', TipoEventoProductivo.alta,
+          cantidad: 50, categoria: 'vaca', unidad: 'p1');
+      final r = calcularExistencias([
+        entrada,
+        ev('e2', TipoEventoProductivo.baja,
+            cantidad: 20, categoria: 'vaca', unidad: 'p1'),
+        entrada.conCantidadCorregida(
+            eventoId: 'e3',
+            cantidad: 5,
+            cargadoPor: 'dueno',
+            fechaCarga: DateTime(2026, 12, 23)),
+      ]);
+
+      expect(r.discrepancias.single.eventoId, 'e2');
+    });
+
     test('un evento incompleto no se cuenta y queda como discrepancia', () {
       final r = calcularExistencias([
         ev('e1', TipoEventoProductivo.alta, cantidad: 10, unidad: 'p1'),

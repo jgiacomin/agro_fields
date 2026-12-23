@@ -66,9 +66,11 @@ class BotonGrande extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
+                // 23/12/2026: si no entra, pasa a otro renglón (antes se
+                // cortaba con la letra del teléfono en grande).
                 child: Text(
                   texto,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontSize: 17, fontWeight: FontWeight.w700),
                 ),
@@ -79,7 +81,7 @@ class BotonGrande extends StatelessWidget {
         ? Row(
             children: [
               const SizedBox(width: 24),
-              Expanded(child: Center(child: contenido)),
+              Expanded(child: Center(heightFactor: 1, child: contenido)),
               const Icon(Icons.chevron_right, size: 26),
             ],
           )
@@ -90,13 +92,17 @@ class BotonGrande extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
     );
 
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
+    const margenes = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+
+    // 23/12/2026: 54 de alto como mínimo; con letra grande, crece.
+    return ConstrainedBox(
+      constraints:
+          const BoxConstraints(minWidth: double.infinity, minHeight: 54),
       child: contorno
           ? OutlinedButton(
               onPressed: ocupado ? null : onPressed,
               style: OutlinedButton.styleFrom(
+                padding: margenes,
                 backgroundColor: Colors.white,
                 foregroundColor: EstiloProduccion.terracota,
                 side: const BorderSide(
@@ -125,6 +131,7 @@ class BotonGrande extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: ocupado ? null : onPressed,
                 style: ElevatedButton.styleFrom(
+                  padding: margenes,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
@@ -150,44 +157,43 @@ class TituloSeccion extends StatelessWidget {
   Widget build(BuildContext context) {
     // Como en la demo: la banda oscura sigue hacia la derecha con un
     // pedazo del paisaje que se funde con el fondo.
+    // 23/12/2026: el alto lo da la banda; con letra grande, crece.
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: SizedBox(
-        height: 44,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ShaderMask(
-                  shaderCallback: (r) => const LinearGradient(
-                    colors: [Color(0x00000000), Color(0xCC000000)],
-                    stops: [0.25, 1.0],
-                  ).createShader(r),
-                  blendMode: BlendMode.dstIn,
-                  child: Image.asset(
-                    'assets/encabezado_campo.jpg',
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0.4, 0.9),
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: ShaderMask(
+                shaderCallback: (r) => const LinearGradient(
+                  colors: [Color(0x00000000), Color(0xCC000000)],
+                  stops: [0.25, 1.0],
+                ).createShader(r),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset(
+                  'assets/encabezado_campo.jpg',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0.4, 0.9),
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _bandaTitulo(),
-            ),
-          ],
-        ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: _bandaTitulo(),
+          ),
+        ],
       ),
     );
   }
 
   Widget _bandaTitulo() {
     return Container(
-          height: 44,
-          padding: const EdgeInsets.fromLTRB(16, 9, 26, 9),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.fromLTRB(16, 8, 26, 8),
           decoration: const BoxDecoration(
             color: EstiloProduccion.texto,
             borderRadius: BorderRadius.only(
@@ -210,8 +216,6 @@ class TituloSeccion extends StatelessWidget {
               Flexible(
                 child: Text(
                   texto,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,

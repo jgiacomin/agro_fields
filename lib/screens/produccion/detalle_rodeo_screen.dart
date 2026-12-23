@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/activos/evento_productivo_model.dart';
 import '../../models/activos/grupo_productivo_model.dart';
 import '../../models/activos/unidad_productiva_model.dart';
+import '../../services/calculo_agricola.dart' show eventosVigentes;
 import '../../services/calculo_existencias.dart';
 import '../../services/calculo_rodeo.dart';
 import '../../services/produccion_service.dart';
@@ -11,6 +12,8 @@ import 'anotar_rodeo.dart';
 import 'colmenas_screen.dart';
 import 'produccion_estilo.dart';
 import '../../widgets/barra_campo.dart';
+import '../../core/utils/guardado_offline.dart';
+import '../../core/utils/leer_numero.dart';
 import '../../core/utils/mensaje_error.dart';
 
 /// Pantalla 3 (paso 6a, GAP-PROD-01): el detalle de un rodeo.
@@ -223,7 +226,8 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                       : 'Revisá: ${_resumen(evento)} del '
                           '${fechaCorta(evento.fechaHecho)}. Salen más '
                           'animales de los que había, o falta cargar una '
-                          'entrada.';
+                          'entrada. Si escribiste mal un número, corregilo '
+                          'con el lápiz, abajo en Historia.';
                   return Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
@@ -478,6 +482,186 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
     );
   }
 
+  // ---------------------------------------------------------------
+  // CORREGIR UNA CANTIDAD MAL ESCRITA (23/12/2026, lo pidió un tester)
+  // ---------------------------------------------------------------
+
+  bool _corrigiendo = false;
+
+  /// "Habías puesto 500. ¿Cuántos son?". El dato viejo no se borra: queda
+  /// en "Ver historial". Es para errores al escribir, no para ventas ni
+  /// muertes.
+  Future<void> _corregirCantidad(EventoProductivo e) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null || _corrigiendo) return;
+    final antes = e.cantidad!;
+    final mensajero = ScaffoldMessenger.of(context);
+    void avisar(String t) =>
+        mensajero.showSnackBar(SnackBar(content: Text(t)));
+
+    final campo = TextEditingController();
+    final escrito = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Corregir cantidad'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_resumen(e),
+                  style: const TextStyle(
+                      fontSize: 16, color: EstiloProduccion.textoSuave)),
+              EtiquetaCampo('Habías puesto $antes. ¿Cuántos son?'),
+              TextField(
+                controller: campo,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(
+                    fontSize: 24, fontWeight: FontWeight.w700),
+                decoration: decoracionCampo(ayuda: 'Ej.: 50'),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Es solo para un número mal escrito. Si se vendieron, '
+                'murieron o entraron más, usá "+ Anotar lo que hiciste".',
+                style: TextStyle(fontSize: 15, height: 1.4),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, campo.text),
+              child: const Text('Seguir')),
+        ],
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => campo.dispose());
+    if (escrito == null || !mounted) return;
+
+    final nueva = leerEnteroCampo(escrito);
+    if (nueva == null || nueva <= 0) {
+      avisar('Poné un número entero, de 1 para arriba. Por ejemplo: 50.');
+      return;
+    }
+    if (nueva == antes) {
+      avisar('Es la misma cantidad: no se cambió nada.');
+      return;
+    }
+
+    final corregido = e.conCantidadCorregida(
+      eventoId: _servicio.nuevoIdEvento(),
+      cantidad: nueva,
+      cargadoPor: uid,
+      fechaCarga: DateTime.now(),
+    );
+    // Se prueba la cuenta ANTES de guardar.
+    final prueba = calcularExistencias(
+      [...eventos, corregido],
+      unidadInicialId: widget.grupo.unidadInicialId,
+    );
+    if (prueba.discrepancias.length > existencias.discrepancias.length) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('La cuenta no cierra'),
+          content: Text(
+            'Con $nueva saldrían más animales de los que hay. Fijate si '
+            'también está mal alguna salida o algún traslado, y corregí '
+            'primero ese renglón.',
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
+          actions: [
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Entendido')),
+          ],
+        ),
+      );
+      return;
+    }
+
+    final seguro = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('¿Cambiar de $antes a $nueva?'),
+        content: Text(
+          'El total va a quedar en ${prueba.totalCabezas} '
+          '${palabraCantidad(widget.grupo.actividad, prueba.totalCabezas)}.',
+          style: const TextStyle(fontSize: 16, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('No')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sí, cambiar')),
+        ],
+      ),
+    );
+    if (seguro != true || !mounted) return;
+
+    setState(() => _corrigiendo = true);
+    try {
+      final resultado = await _servicio.registrarEvento(corregido);
+      huboCambios = true;
+      if (!mounted) return;
+      avisarGuardado(mensajero, resultado);
+      await cargar();
+    } catch (err) {
+      avisar(mensajeDeError('No se pudo guardar', err));
+    } finally {
+      if (mounted) setState(() => _corrigiendo = false);
+    }
+  }
+
+  /// Lo que decía antes un renglón corregido, de lo más nuevo a lo más viejo.
+  Future<void> _verHistorial(EventoProductivo e) async {
+    final porId = {for (final x in eventos) x.eventoId: x};
+    final anteriores = <EventoProductivo>[];
+    final vistos = <String>{e.eventoId};
+    var actual = porId[e.corrigeEventoId];
+    while (actual != null && vistos.add(actual.eventoId)) {
+      anteriores.add(actual);
+      actual = porId[actual.corrigeEventoId];
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Antes decía'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final a in anteriores)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '${_resumen(a)}\nCargado el ${fechaCorta(a.fechaCarga)}',
+                    style: const TextStyle(fontSize: 16, height: 1.4),
+                  ),
+                ),
+              const Text('Esto ya no se cuenta.',
+                  style: TextStyle(
+                      fontSize: 15, color: EstiloProduccion.textoSuave)),
+            ],
+          ),
+        ),
+        actions: [
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cerrar')),
+        ],
+      ),
+    );
+  }
+
   Widget _historia() {
     if (eventos.isEmpty) {
       return const Text(
@@ -488,7 +672,8 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final conProblema = existencias.discrepancias.map((d) => d.eventoId).toSet();
-    final recientes = eventos.reversed.toList();
+    // Se muestra solo lo que vale hoy; lo corregido, en "Ver historial".
+    final recientes = eventosVigentes(eventos).reversed.toList();
 
     return TarjetaBlanca(
       child: Column(
@@ -504,6 +689,9 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                         bottom: BorderSide(color: Color(0xFFEEF0EA)),
                       ),
               ),
+              child: Row(
+                children: [
+                  Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -529,6 +717,28 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
                       color: EstiloProduccion.textoSuave,
                     ),
                   ),
+                  if (recientes[i].corrigeEventoId != null)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          alignment: Alignment.centerLeft),
+                      onPressed: () => _verHistorial(recientes[i]),
+                      child: const Text('Corregido · Ver historial',
+                          style: TextStyle(fontSize: 15)),
+                    ),
+                ],
+              ),
+                  ),
+                  if (cuentaParaExistencias(recientes[i].tipo) &&
+                      (recientes[i].cantidad ?? 0) > 0)
+                    IconButton(
+                      tooltip: 'Corregir cantidad',
+                      icon: const Icon(Icons.edit_outlined,
+                          color: EstiloProduccion.terracota),
+                      onPressed: _corrigiendo
+                          ? null
+                          : () => _corregirCantidad(recientes[i]),
+                    ),
                 ],
               ),
             ),

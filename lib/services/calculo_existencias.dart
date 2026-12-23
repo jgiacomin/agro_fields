@@ -1,4 +1,5 @@
 import '../models/activos/evento_productivo_model.dart';
+import 'calculo_agricola.dart' show eventosVigentes;
 
 /// Calculo de existencias (paso 6a-2, GAP-PROD-01).
 ///
@@ -62,6 +63,9 @@ class ResultadoExistencias {
 ///
 /// [unidadInicialId] es donde arranco el grupo: se usa cuando un alta, una
 /// baja o un cambio de categoria no dicen en que unidad pasaron.
+///
+/// 23/12/2026: si un evento corrige a otro, cuenta solo el corregido (antes
+/// se sumaban los dos).
 ResultadoExistencias calcularExistencias(
   List<EventoProductivo> eventos, {
   String? unidadInicialId,
@@ -69,13 +73,28 @@ ResultadoExistencias calcularExistencias(
   final porUnidad = <String, Map<String, int>>{};
   final discrepancias = <DiscrepanciaExistencia>[];
 
+  // Una correccion ocupa el lugar del original: si dos cosas pasaron en la
+  // misma fecha, vale el orden en que se cargaron la primera vez.
+  final porId = {for (final e in eventos) e.eventoId: e};
+  EventoProductivo original(EventoProductivo e) {
+    var actual = e;
+    final vistos = <String>{e.eventoId};
+    while (true) {
+      final anterior = porId[actual.corrigeEventoId];
+      if (anterior == null || !vistos.add(anterior.eventoId)) return actual;
+      actual = anterior;
+    }
+  }
+
   // Se recorren en el orden en que pasaron.
-  final ordenados = [...eventos]..sort((a, b) {
+  final ordenados = eventosVigentes(eventos)..sort((a, b) {
       final porFecha = a.fechaHecho.compareTo(b.fechaHecho);
       if (porFecha != 0) return porFecha;
-      final porCarga = a.fechaCarga.compareTo(b.fechaCarga);
+      final oa = original(a);
+      final ob = original(b);
+      final porCarga = oa.fechaCarga.compareTo(ob.fechaCarga);
       if (porCarga != 0) return porCarga;
-      return a.eventoId.compareTo(b.eventoId);
+      return oa.eventoId.compareTo(ob.eventoId);
     });
 
   String lugar(EventoProductivo e) {
@@ -102,7 +121,7 @@ ResultadoExistencias calcularExistencias(
   }
 
   for (final e in ordenados) {
-    if (!_cuentaParaExistencias(e.tipo)) continue;
+    if (!cuentaParaExistencias(e.tipo)) continue;
 
     final errores = e.validar();
     if (errores.isNotEmpty) {
@@ -153,7 +172,7 @@ ResultadoExistencias calcularExistencias(
 
 /// Solo estos tipos cambian cuantos animales hay o donde estan.
 /// La sanidad, el pesaje, etc. no mueven existencias.
-bool _cuentaParaExistencias(TipoEventoProductivo tipo) {
+bool cuentaParaExistencias(TipoEventoProductivo tipo) {
   return tipo == TipoEventoProductivo.alta ||
       tipo == TipoEventoProductivo.baja ||
       tipo == TipoEventoProductivo.movimiento ||

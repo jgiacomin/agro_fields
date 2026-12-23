@@ -251,6 +251,40 @@ class EventoProductivo {
     return null;
   }
 
+  /// 23/12/2026: el mismo evento con otra cantidad, para corregir un error
+  /// al escribir. Es un evento nuevo que dice a cuál corrige: el original no
+  /// se cambia ni se borra. Sirve para los que mueven existencias (entrada,
+  /// salida, traslado y cambio de categoría).
+  EventoProductivo conCantidadCorregida({
+    required String eventoId,
+    required int cantidad,
+    required String cargadoPor,
+    required DateTime fechaCarga,
+  }) =>
+      EventoProductivo(
+        eventoId: eventoId,
+        corrigeEventoId: this.eventoId,
+        cantidad: cantidad,
+        cargadoPor: cargadoPor,
+        fechaCarga: fechaCarga,
+        activoAgroId: activoAgroId,
+        grupoId: grupoId,
+        tipo: tipo,
+        fechaHecho: fechaHecho,
+        unidadId: unidadId,
+        evidenciaIds: evidenciaIds,
+        trabajoId: trabajoId,
+        observaciones: observaciones,
+        categoria: categoria,
+        categoriaNueva: categoriaNueva,
+        origen: origen,
+        motivo: motivo,
+        unidadOrigenId: unidadOrigenId,
+        unidadDestinoId: unidadDestinoId,
+        responsable: responsable,
+        pesoPromedioKg: pesoPromedioKg,
+      );
+
   bool get esDelLanzamiento => tiposEventoLanzamiento.contains(tipo);
 
   /// Revisa que el evento tenga lo minimo segun su tipo.
