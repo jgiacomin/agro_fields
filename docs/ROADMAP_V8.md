@@ -4064,3 +4064,8 @@ Aprobados por el usuario el 22/12/2026. Todavía sin programar. Primero se mira 
 - 🔴 Enero: "Armar la carpeta para el certificado" (PDF y lista "¿Qué me falta?"), AF-131. Después de los arreglos de pantallas.
 - 🟡 Enero si llega: fecha límite del trámite con aviso en la campanita, AF-183.
 - 🟢 Cuando Google apruebe la app: difundir la ayuda en emergencias (antes, durante y después).
+
+**Hortalizas en La Plata (aprobado el 23/12/2026, Concepto 25.88):**
+
+- 🔴 Primero: hablar con 2 o 3 quinteros.
+- 🔴 Enero, si lo confirman: versión chica del AF-144. No va en la versión de los testers.

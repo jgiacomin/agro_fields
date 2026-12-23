@@ -1166,6 +1166,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - QR de la colmena que dure años y QR en el frasco de miel (sección 25.85). Sin AF nuevo: amplían AF-190 y AF-194.
 - Ideas de un tester (sección 25.86). Matriz AF-215 consejos de siembra, AF-216 vender lo que produce el campo y AF-217 maquinaria. La publicidad queda como idea, sin AF.
 - Inundaciones en Entre Ríos: carpeta para el certificado de emergencia (sección 25.87). Sin AF nuevo: el reporte en PDF del AF-131 pasa a 🔴 enero en versión chica; el aviso del plazo amplía AF-183. Se difunde cuando Google apruebe la app.
+- Hortalizas en La Plata (sección 25.88). Sin AF nuevo: la versión chica del AF-144 pasa a 🔴 enero, si la confirman 2 o 3 quinteros.
 - Todo lo de esta fecha se programa después de la prueba con los testers, salvo que se indique otra etapa.
 
 ---
@@ -2775,3 +2776,24 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 **Difusión, cuando Google apruebe la app:** mostrar en la web, en los grupos y en las visitas la ayuda completa: antes, durante y después. Mensaje de base: "Cuando sube el agua, tener todo anotado vale". Solo se muestra lo que la app ya hace; la carpeta se difunde recién cuando esté programada y probada. Hablar con respeto: hay gente que perdió mucho, y no se usan fotos de personas afectadas sin permiso. Posibles aliados: sociedades rurales, cooperativas y colegios de profesionales, que ya intervienen en el trámite.
 
 **Criterio:** la app no hace el trámite, no firma y no promete el certificado: ordena los datos y la provincia decide. Los datos van como "declarado por el productor". Los requisitos cambian en cada provincia y se confirman con la fuente oficial. Ayudar en una emergencia es gratis: no va en un plan pago.
+
+### 25.88. Hortalizas en La Plata (23/12/2026)
+
+**Fuente:** idea del usuario del 23/12/2026. Datos del Relevamiento Florihortícola Platense 2025, tomados de notas de El Día, Infocielo y 0221; Senasa para las Buenas Prácticas Agrícolas. Confirmar con el informe original antes de usarlos en la web. **Estado:** aprobado por el usuario el 23/12/2026 ("dale"); no es especificación técnica. Amplía el caso 25.22. Matriz AF-144.
+
+**Síntesis:** en el partido de La Plata hay 2.285 quintas de flores, frutas, hortalizas y viveros, con más de 6.200 personas trabajando y la mayor superficie bajo cubierta del país. Están cerca, así que se las puede visitar. Hoy la app les sirve a medias, porque está pensada para cultivos extensivos.
+
+| Lo que necesita un quintero | Ya existe | Falta | Etapa |
+|---|---|---|---|
+| Varios cultivos por año en el mismo lugar | Sí: "¿Qué sembraste después?" (23/12/2026) | — | ✅ programado, falta la versión para los testers |
+| Anotar lo que aplicó | Aplicaciones | — | ✅ |
+| Elegir la hortaliza | Solo "otro" | Tomate, lechuga, morrón y demás en la lista | 🔴 enero (AF-144) |
+| Medir | Solo hectáreas | Metros cuadrados | 🔴 enero (AF-144) |
+| Contar lo cosechado | Toneladas, kilos y quintales | Cajón, jaula o atado; cambia también las reglas de Firestore | 🔴 enero (AF-144) |
+| Cosechar muchas veces la misma planta | La app avisa "Revisar" si las hectáreas cosechadas pasan a las sembradas | Cosecha por pasadas, sin ese aviso | 🔴 enero (AF-144) |
+| Cargar el invernadero | El tipo existe, pero Agricultura ofrece solo "Lote" | Ofrecer "Invernadero" | 🔴 enero (AF-144) |
+| Venta al mercado y reparto con el mediero | — | A diseñar | 🟢 después |
+
+**Antes de programar:** hablar con 2 o 3 quinteros: qué anotan, en qué miden, a quién le venden y cómo reparten con el mediero. Si no lo confirman, no se programa.
+
+**Criterio:** no va en la versión que están probando los testers. Agricultura extensiva no cambia: las opciones nuevas aparecen solo al elegir una hortaliza. La app ayuda a ordenar los datos para las Buenas Prácticas Agrícolas, el RENSPA y el DTV-e, pero no certifica ni hace el trámite.
