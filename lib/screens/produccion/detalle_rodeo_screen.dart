@@ -762,7 +762,12 @@ class _DetalleRodeoScreenState extends State<DetalleRodeoScreen> {
           partes.add(
               '$cantidad ${nombreCategoria(categoria, cantidad: cantidad).toLowerCase()}');
         }
-        if (e.origen != null) partes.add(nombreOrigenPara(act, e.origen!));
+        if (e.origen != null) {
+          // 23/12/2026: en la historia, "No sé" solo no se entiende.
+          partes.add(e.origen == OrigenAlta.desconocido
+              ? 'No se sabe de dónde vienen'
+              : nombreOrigenPara(act, e.origen!));
+        }
         if (e.motivo != null) partes.add(nombreMotivoPara(act, e.motivo!));
         break;
       case TipoEventoProductivo.movimiento:

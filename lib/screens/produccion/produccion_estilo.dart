@@ -682,6 +682,8 @@ String nombreOrigen(OrigenAlta origen) {
       return 'Hotelería';
     case OrigenAlta.otro:
       return 'Otro';
+    case OrigenAlta.desconocido:
+      return 'No sé';
   }
 }
 
@@ -758,7 +760,12 @@ String nombreTipoEventoPara(String actividad, TipoEventoProductivo tipo) {
 
 /// De dónde vienen: en apicultura no hay capitalización ni hotelería.
 List<OrigenAlta> origenesPara(String actividad) => _esApicola(actividad)
-    ? const [OrigenAlta.compra, OrigenAlta.nacimiento, OrigenAlta.otro]
+    ? const [
+        OrigenAlta.compra,
+        OrigenAlta.nacimiento,
+        OrigenAlta.otro,
+        OrigenAlta.desconocido,
+      ]
     : OrigenAlta.values;
 
 String nombreOrigenPara(String actividad, OrigenAlta origen) {

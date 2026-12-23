@@ -127,6 +127,15 @@ void main() {
       expect(leido.toMap()['movimientoStockId'], 'mov1');
     });
 
+    test('origen "No sé": se acepta y se guarda sin inventar', () {
+      final e =
+          evento(TipoEventoProductivo.alta, origen: OrigenAlta.desconocido);
+      expect(e.validar(), isEmpty);
+      expect(e.toMap()['origen'], 'desconocido');
+      expect(EventoProductivo.fromMap(e.toMap(), 'ev5').origen,
+          OrigenAlta.desconocido);
+    });
+
     test('declarado no es verificado: por defecto queda declarado', () {
       final leido = EventoProductivo.fromMap({'tipo': 'baja'}, 'ev2');
       expect(leido.estadoDato, EstadoDatoEvento.declarado);

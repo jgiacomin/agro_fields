@@ -36,6 +36,8 @@ enum OrigenAlta {
   capitalizacion,
   hoteleria,
   otro,
+  // 23/12/2026: "No sé". Se guarda así, sin inventar un origen.
+  desconocido,
 }
 
 /// Motivo de una baja.

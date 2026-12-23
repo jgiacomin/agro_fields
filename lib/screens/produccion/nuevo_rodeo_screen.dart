@@ -160,8 +160,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
           'por ejemplo 60.';
     }
     if (c.origen == null) {
-      return '$cual: elegí de dónde vienen (por ejemplo, '
-          '${_nombreOrigen(_origenes.first)}).';
+      return '$cual: elegí de dónde vienen. Si no sabés, tocá "No sé".';
     }
     return null;
   }
@@ -190,7 +189,7 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
         OrigenAlta.compra ||
         OrigenAlta.nacimiento =>
           TenenciaAnimales.propios,
-        OrigenAlta.otro || null => null,
+        OrigenAlta.otro || OrigenAlta.desconocido || null => null,
       };
 
   Set<TenenciaAnimales> get _tenenciasDeOrigen =>
@@ -616,8 +615,15 @@ class _NuevoRodeoScreenState extends State<NuevoRodeoScreen> {
             elegida: c.origen,
             etiqueta: _nombreOrigen,
             alElegir: (o) => setState(() {
+              final antes = _tenenciaDe(c.origen);
               c.origen = o;
               _tenenciaSegunOrigen();
+              // Si pasa de "Compra" a "No sé", tampoco se sabe de quién son.
+              if (_tenenciasDeOrigen.isEmpty &&
+                  antes != null &&
+                  tenencia == antes) {
+                tenencia = TenenciaAnimales.desconocida;
+              }
             }),
           ),
         ],

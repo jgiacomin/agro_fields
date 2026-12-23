@@ -168,6 +168,36 @@ class _CamposScreenState extends State<CamposScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
                 _filtros(),
+                // 23/12/2026: aparte y como llave, porque junto a los otros
+                // botones parecía que había dos opciones elegidas.
+                if (_filtro != 'alquiler') ...[
+                  const SizedBox(height: 14),
+                  TarjetaBlanca(
+                    colorFondo: _soloEscriturados
+                        ? AgroTema.verdeClaro
+                        : const Color(0xFFFFFAF2),
+                    colorBorde: _soloEscriturados
+                        ? AgroTema.verde
+                        : const Color(0xFFE6D6BC),
+                    child: SwitchListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 14),
+                      secondary: const Icon(Icons.description_outlined,
+                          color: AgroTema.verde),
+                      title: const Text(
+                        'Solo escriturados',
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: AgroTema.pizarra),
+                      ),
+                      activeTrackColor: AgroTema.verde,
+                      value: _soloEscriturados,
+                      onChanged: (v) =>
+                          setState(() => _soloEscriturados = v),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 // MERC-3D (01/12/2026): publicar arrancando desde el Mercado.
                 BotonGrande(
@@ -254,24 +284,12 @@ class _CamposScreenState extends State<CamposScreen> {
               fontWeight: FontWeight.w600,
               color: _filtro == valor ? Colors.white : AgroTema.pizarra,
             ),
-            onSelected: (_) => setState(() => _filtro = valor),
+            onSelected: (_) => setState(() {
+              _filtro = valor;
+              // La escritura importa para comprar: en alquiler no se filtra.
+              if (valor == 'alquiler') _soloEscriturados = false;
+            }),
           ),
-        // AF-169: se suma a la operación elegida.
-        FilterChip(
-          label: const Text("Solo escriturados"),
-          selected: _soloEscriturados,
-          showCheckmark: true,
-          checkmarkColor: Colors.white,
-          selectedColor: AgroTema.verde,
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: AgroTema.borde),
-          labelStyle: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: _soloEscriturados ? Colors.white : AgroTema.pizarra,
-          ),
-          onSelected: (v) => setState(() => _soloEscriturados = v),
-        ),
       ],
     );
   }
@@ -660,6 +678,27 @@ class _TarjetaCampo extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: AgroTema.verde,
                       ),
+                    ),
+                  ],
+                  // 23/12/2026: así se ve por qué aparece al filtrar.
+                  if (campo.situacionTitulo == 'escriturado') ...[
+                    const SizedBox(height: 6),
+                    const Row(
+                      children: [
+                        Icon(Icons.description_outlined,
+                            size: 18, color: AgroTema.verde),
+                        SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Escriturado, según quien publica',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AgroTema.verde,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                   // GAP-MERC-01 H (25/11/2026): cuándo se publicó (la fecha
