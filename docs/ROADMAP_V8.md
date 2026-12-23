@@ -4058,3 +4058,9 @@ Aprobados por el usuario el 22/12/2026. Todavía sin programar. Primero se mira 
 **Página web:**
 
 - 🟡 Poner la frase "No prometemos lluvia. Te mostramos la probabilidad, y vos decidís.", con "Próximamente" hasta que la alerta exista (AF-203).
+
+**Emergencias (aprobado el 23/12/2026, Concepto 25.87):**
+
+- 🔴 Enero: "Armar la carpeta para el certificado" (PDF y lista "¿Qué me falta?"), AF-131. Después de los arreglos de pantallas.
+- 🟡 Enero si llega: fecha límite del trámite con aviso en la campanita, AF-183.
+- 🟢 Cuando Google apruebe la app: difundir la ayuda en emergencias (antes, durante y después).

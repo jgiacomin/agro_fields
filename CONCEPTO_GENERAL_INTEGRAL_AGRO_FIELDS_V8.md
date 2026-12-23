@@ -1165,6 +1165,7 @@ Nota: en la conversación del 27-28/11/2026 estos casos se habían nombrado como
 - Aviso "Colmena brava" y color de la reina según el año (sección 25.84). Sin AF nuevo: amplían AF-204 y AF-203.
 - QR de la colmena que dure años y QR en el frasco de miel (sección 25.85). Sin AF nuevo: amplían AF-190 y AF-194.
 - Ideas de un tester (sección 25.86). Matriz AF-215 consejos de siembra, AF-216 vender lo que produce el campo y AF-217 maquinaria. La publicidad queda como idea, sin AF.
+- Inundaciones en Entre Ríos: carpeta para el certificado de emergencia (sección 25.87). Sin AF nuevo: el reporte en PDF del AF-131 pasa a 🔴 enero en versión chica; el aviso del plazo amplía AF-183. Se difunde cuando Google apruebe la app.
 - Todo lo de esta fecha se programa después de la prueba con los testers, salvo que se indique otra etapa.
 
 ---
@@ -2746,3 +2747,31 @@ El pago anual existe porque el apicultor cobra cuando vende la miel, una o dos v
 | Publicidad | Más adelante, cuando haya muchos usuarios. Siempre con el cartel "Publicidad" y separada de los consejos | Sin AF por ahora |
 
 **Criterio:** un mal consejo de siembra le cuesta plata al productor: no se publica sin fuente. Publicidad de agroquímicos: antes, revisar la ley, las reglas de Google Play y el efecto en los apicultores. Maquinaria: no poner precio hasta preguntar a 3 o 4 personas que tengan máquinas si la usarían.
+
+### 25.87. Emergencia por inundaciones en Entre Ríos: la carpeta para el certificado (23/12/2026)
+
+**Fuente:** nota de Infobae del 23/12/2026 que pasó el usuario (Resolución 2196/2026) y notas de Elonce y Génesis 24 sobre el decreto provincial 3692/2026. No se leyeron la resolución ni el decreto originales: confirmar con ellos antes de publicar datos. **Estado:** aprobado por el usuario el 23/12/2026 ("dale"); no es especificación técnica. Matriz AF-131 y AF-183.
+
+**Síntesis:** la Nación reconoció la emergencia para ganaderos y apicultores de seis departamentos de Entre Ríos por las crecidas del Paraná y el Uruguay. El beneficio no llega solo: el productor tiene que juntar papeles, conseguir la firma de un profesional y presentar todo en un plazo corto (45 días corridos en este caso, con posible prórroga). Quien no llega, se queda sin la ayuda. Agro Fields puede hacer la diferencia ahí.
+
+**Lo que la app ya tiene para una emergencia:**
+
+| Antes | Durante | Después |
+|---|---|---|
+| Plan de emergencia: lugares seguros, caminos, contactos y vecino que puede recibir (AF-139) | Registrar la emergencia, con hectáreas y gravedad (AF-092) | Guía "¿Te dañó el clima? Qué hacer", en Emergencias y en el menú (AF-183) |
+| Alertas oficiales, a un toque (AF-111) | "Trasladar animales" con los destinos del plan (AF-139) | Historia del campo con lo que pasó |
+| Marca "disponible para recibir" (AF-092) | Anotar sin señal | Documentos del campo y profesional invitado |
+
+**Lo que falta:**
+
+| Idea | Cómo se ve | Etapa |
+|---|---|---|
+| Armar la carpeta para el certificado | Botón en cada emergencia registrada. Arma un PDF con el campo, los animales por categoría o las colmenas, las hectáreas afectadas, las pérdidas y las fotos | 🔴 enero, versión chica (AF-131) |
+| ¿Qué me falta? | Lista con lo que ya está y lo que falta: CUIT, constancia de ARCA, RENSPA o RENAPA, partidas inmobiliarias, prueba de propiedad o alquiler, firma del profesional y aval de una entidad | 🔴 enero, con la carpeta (AF-131) |
+| Daños de la emergencia | Animales muertos, colmenas perdidas y porcentaje de pérdida que estima el productor, unidos a la emergencia | 🔴 enero (AF-131, ya previsto) |
+| Pasársela al profesional | El ingeniero o veterinario invitado la revisa y la firma fuera de la app | 🔴 enero: compartir el PDF (AF-131) |
+| ¿Cuántos días me quedan? | El productor pone la fecha límite de su provincia y la campanita avisa | 🟡 enero si llega (AF-183) |
+
+**Difusión, cuando Google apruebe la app:** mostrar en la web, en los grupos y en las visitas la ayuda completa: antes, durante y después. Mensaje de base: "Cuando sube el agua, tener todo anotado vale". Solo se muestra lo que la app ya hace; la carpeta se difunde recién cuando esté programada y probada. Hablar con respeto: hay gente que perdió mucho, y no se usan fotos de personas afectadas sin permiso. Posibles aliados: sociedades rurales, cooperativas y colegios de profesionales, que ya intervienen en el trámite.
+
+**Criterio:** la app no hace el trámite, no firma y no promete el certificado: ordena los datos y la provincia decide. Los datos van como "declarado por el productor". Los requisitos cambian en cada provincia y se confirman con la fuente oficial. Ayudar en una emergencia es gratis: no va en un plan pago.
