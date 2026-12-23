@@ -317,6 +317,25 @@ class _ElegirPlanState extends State<_ElegirPlan> {
                       ],
                     ),
                   ),
+                // 23/12/2026: el que tiene campo y abejas paga un solo plan.
+                if (_plan == TipoPlan.proApicola) ...[
+                  const SizedBox(height: 14),
+                  const Text(
+                    '¿También tenés vacas o cultivos? Te conviene Pro '
+                    'Productor: incluye todo.',
+                    style: TextStyle(
+                        fontSize: 16,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  BotonGrande(
+                    texto: 'Ver Pro Productor',
+                    contorno: true,
+                    onPressed: () =>
+                        setState(() => _plan = TipoPlan.proProductor),
+                  ),
+                ],
               ],
             ),
           ),
